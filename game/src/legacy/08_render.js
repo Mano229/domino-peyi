@@ -62,7 +62,7 @@ function render(){
  setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
  if(S.phase==="play"){if(G.mk){G.mk=null;closeModal()}}
  else{if(G.tuto&&G.tuto.cur)coachHide();const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},S.res&&!S.res.blocked&&S.res.w!=null&&S.phase==="mancheEnd"?1800:1100)}}
- tutoTick();turnAlert();
+ tutoTick();turnAlert();turnChime();
  }catch(e){console.error(e)}
 }
 function banner(S){

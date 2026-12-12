@@ -1,8 +1,8 @@
 /* ---------- musique & sons ---------- */
-let AC=null,MG,SG,NB;
+let AC=null,MG,SG,VG,NB;
 function audio(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
- if(!AC){try{AC=new C();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);MG=AC.createGain();SG=AC.createGain();MG.connect(comp);SG.connect(comp);MG.gain.value=SV.mvol*.7;SG.gain.value=SV.svol;NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
+ if(!AC){try{AC=new C();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);MG=AC.createGain();SG=AC.createGain();MG.connect(comp);SG.connect(comp);VG=AC.createGain();VG.connect(comp);VG.gain.value=SV.vvol;MG.gain.value=musLevel();SG.gain.value=SV.svol;NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
  if(AC.state==="suspended")AC.resume().catch(()=>{});
  if(typeof SMPL!=="undefined"&&!SMPL.go)setTimeout(smpLoad,50);
  return AC;
@@ -26,6 +26,7 @@ const CT={M:[0,4,7],m:[0,3,7],"7":[0,4,7,10]};
 const TR={
  zouk:{bpm:116,sw:0,prog:[[60,"M"],[57,"m"],[53,"M"],[55,"M"]],p:{kick:"x..x..x.x..x..x.",tibwa:"x.xx.x.xx.xx.x.x",shak:"..x...x...x...x.",rim:"....x.......x...",bass:"x..x..x.x..x..x.",keys:"..x...x...x...x."},lead:"pan",scale:[60,62,64,67,69,72,74,76,79],k:5},
  biguine:{bpm:132,sw:.18,prog:[[65,"M"],[62,"7"],[67,"m"],[60,"7"]],p:{kick:"x.......x.......",tibwa:"x.x.xx.xx.x.xx.x",shak:"x.x.x.x.x.x.x.x.",rim:"....x.......x.x.",bass:"x...x...x...x...",keys:"..x...x...x...x."},lead:"clar",walk:true,scale:[65,67,69,72,74,77,79,81],k:6},
+ lakou:{bpm:88,sw:.12,prog:[[60,"M"],[65,"M"],[57,"m"],[62,"7"]],p:{tibwa:"x...x...x...x.x.",shak:"..x...x...x...x.",bass:"x.......x.....x.",keys:"x.......x......."},lead:"pan",scale:[60,62,64,67,69,72,74,76],k:2,soft:1},
  bele:{bpm:104,sw:.1,prog:[[57,"m"],[55,"M"],[53,"M"],[52,"M"]],p:{tanb:"x..x..x...x.x...",tanh:"..x...x.x..x..xx",tibwa:"x.x.x.xxx.x.x.xx",bass:"x.......x.......",keys:"x...............",shak:"..x...x...x...x."},lead:"pan",scale:[57,60,62,64,67,69,72],k:3}
 };
 const MU={timer:null,step:0,next:0,mot:null,nn:{},ln:67};

@@ -4,7 +4,7 @@ const SCR=["home","career","fam","lobby","shop","rank","profile","settings"];
 let curScr="home";
 function show(id){
  const prev=curScr;curScr=id;
- const g=id==="game";if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
+ const g=id==="game";musScene(g?"game":"menu");if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
  if(g){requestAnimationFrame(()=>render())}else if(prev!==id)screenIn($("#"+id),id==="home"?-1:1);
@@ -42,7 +42,7 @@ function refresh(){
  setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
  $("#vibRow").hidden=!navigator.vibrate;
- $("#mvol").value=SV.mvol;$("#svol").value=SV.svol;
+ $("#mvol").value=SV.mvol;$("#svol").value=SV.svol;$("#vvol").value=SV.vvol;setSeg("mmenu",SV.mmenu);
  $("#hot4").hidden=segVal("hFmt")==="3";
  setH($("#miniD"),tileAB(6,5,1,"",'style="--s:20px"')+tileAB(4,4,1,"",'style="--s:20px"'));
 }
@@ -82,7 +82,8 @@ function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVI
 let firstTouch=false;
 document.addEventListener("pointerdown",()=>{if(firstTouch)return;firstTouch=true;audio();musStart()},{capture:true});
 $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=sg.dataset.g;setSeg(g,b.dataset.v);SFX.tick();const v=b.dataset.v;
- if(g==="track"){SV.track=v;save();musStop();musStart()}
+ if(g==="track"){SV.track=v;save();musScene(MUS.scene||"menu",true,true)}
+ else if(g==="mmenu"){SV.mmenu=v;save();musScene(MUS.scene||"menu",true)}
  else if(g==="speed"){SV.speed=+v;save()}
  else if(g==="locale"){SV.locale=normalizeLocale(v);save();applyLocale(SV.locale);setSeg("locale",SV.locale);toast(tr(SV.locale,"draftNotice"))}
  else if(g==="vib"){SV.vib=v==="1";save();vib(30)}
@@ -95,7 +96,8 @@ $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest
  else if(g==="hFmt")refresh();
  else if(["qMode","qLvl","qFmt","qFs"].includes(g)){SV.q[{qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs"}[g]]=v;save()}
  else if(g==="lLvl"&&NET&&NET.role==="host"){NET.lv=+v}}));
-$("#mvol").oninput=e=>{SV.mvol=+e.target.value;save();if(MG)MG.gain.value=SV.mvol*.7;if(MEL&&!MSRC)MEL.volume=Math.min(1,SV.mvol)};
+$("#mvol").oninput=e=>{SV.mvol=+e.target.value;save();if(MG)MG.gain.value=musLevel();if(MEL&&!MSRC)MEL.volume=Math.min(1,musLevel()/.7)};
+$("#vvol").oninput=e=>{SV.vvol=+e.target.value;save();if(VG)VG.gain.value=SV.vvol};$("#vvol").onchange=()=>VOX("domino",null);
 $("#svol").oninput=e=>{SV.svol=+e.target.value;save();if(SG)SG.gain.value=SV.svol};
 $("#svol").onchange=()=>SFX.clack();
 const go=(id,f)=>$(id).onclick=()=>{SFX.tick();f()};

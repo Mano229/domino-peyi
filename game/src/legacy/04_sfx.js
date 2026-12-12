@@ -13,11 +13,11 @@ const SFX={
  win(){vib([30,40,30]);if(!audio())return;const t=AC.currentTime;[72,76,79,84].forEach((m,k)=>{const f=mf(m);osc("sine",f,t+k*.11,.004,.3,.5,SG);osc("sine",f*2,t+k*.11,.004,.1,.3,SG)})},
  lose(){if(!audio())return;const t=AC.currentTime;[67,64,60].forEach((m,k)=>osc("triangle",mf(m),t+k*.16,.01,.25,.35,SG))},
  pig(){vib([60,60,60]);if(!audio())return;smp(["impact_punch_heavy_000"],.8);const t=AC.currentTime;[0,.28].forEach(d=>osc("sawtooth",260,t+d,.02,.25,.2,SG,900,90))},
- tick(){if(!audio())return;osc("sine",880,AC.currentTime,.002,.08,.05,SG)},
+ tick(){if(!audio()||performance.now()-UIS.t<150)return;osc("sine",880,AC.currentTime,.002,.08,.05,SG)},
  note(k){if(!audio())return;const sc=[72,74,76,79,81,84,86,88,91,93,96,98,100],f=mf(sc[Math.min(k,sc.length-1)]),t=AC.currentTime;osc("sine",f,t,.003,.16,.22,SG);osc("triangle",f*2,t,.003,.04,.12,SG)},
  whoosh(){if(!audio())return;noise(AC.currentTime,"bandpass",900,.8,.4,.35,SG)}
 };
 let tT=0;
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;t.style.animation="none";void t.offsetWidth;t.style.animation="";clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,2600)}
-function modal(html){$("#mbox").innerHTML=html;$("#modal").hidden=false;document.body.classList.add("mopen")}
+function modal(html){if($("#modal").hidden)uiSound("pop");$("#mbox").innerHTML=html;$("#modal").hidden=false;document.body.classList.add("mopen")}
 function closeModal(){$("#modal").hidden=true;document.body.classList.remove("mopen")}

@@ -1,18 +1,19 @@
 
 /* musique enregistrée (fichiers) avec repli sur la musique générée */
 const MFILE={zouk:MB+"music/zouk.mp3",kompa:MB+"music/kompa.mp3",biguine:MB+"music/biguine.mp3"};
-const MSYN={zouk:"zouk",kompa:"zouk",biguine:"biguine",bele:"bele"};
+const MSYN={zouk:"zouk",kompa:"zouk",biguine:"biguine",bele:"bele",lakou:"lakou"};
 let MEL=null,MSRC=null,MBAD={};
 function musFile(k){
- if(!MEL){MEL=new Audio();MEL.crossOrigin="anonymous";MEL.loop=true;MEL.preload="auto";try{MSRC=AC.createMediaElementSource(MEL);MSRC.connect(MG)}catch(e){MSRC=null}
-  MEL.addEventListener("error",()=>{const k2=MEL.dataset.k;if(k2){MBAD[k2]=1;if(SV.track===k2&&!MU.timer)musSynth(k2)}})}
- if(!MSRC)MEL.volume=Math.min(1,SV.mvol);
+ if(!MEL){MEL=new Audio();MEL.crossOrigin="anonymous";MEL.loop=true;MEL.preload="auto";try{MSRC=AC.createMediaElementSource(MEL);musNormInit(MSRC)}catch(e){MSRC=null}
+  MEL.addEventListener("error",()=>{const k2=MEL.dataset.k;if(k2){MBAD[k2]=1;if(MUS.k===k2&&!MU.timer)musSynth(k2)}})}
+ if(!MSRC)MEL.volume=Math.min(1,musLevel()/.7);
  MEL.dataset.k=k;if(!MEL.src.endsWith(MFILE[k]))MEL.src=MFILE[k];MEL.play().catch(()=>{});
 }
 function musSynth(k){const tr=TR[MSYN[k]];if(!tr||MU.timer)return;MU.trk=MSYN[k];MU.step=0;MU.mot=null;MU.nn={};MU.next=AC.currentTime+.1;MU.timer=setInterval(musTick,30)}
-function musStart(){if(SV.track==="off"||!MSYN[SV.track])return;if(!audio())return;if(MBAD[SV.track]||!MFILE[SV.track])musSynth(SV.track);else musFile(SV.track)}
+function musStart(){musScene(document.body.classList.contains("ingame")?"game":"menu",true)}
+function musPlay(k){if(k==="off"||!MSYN[k])return;if(!audio())return;if(MBAD[k]||!MFILE[k])musSynth(k);else musFile(k)}
 function musStop(){clearInterval(MU.timer);MU.timer=null;if(MEL)MEL.pause()}
-document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});if(MEL)MEL.pause()}else{AC.resume().catch(()=>{});if(MEL&&SV.track!=="off"&&!MBAD[SV.track]&&MEL.src)MEL.play().catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});if(MEL)MEL.pause()}else{AC.resume().catch(()=>{});if(MEL&&MUS.k&&MFILE[MUS.k]&&!MBAD[MUS.k]&&MEL.src&&!MU.timer)MEL.play().catch(()=>{})}});
 function vib(ms){if(SV.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* voix */
 const VB={},VBAD={};let vLast=0;
@@ -39,9 +40,9 @@ function vpreload(){if(!audio())return;["h1","h2","f1"].forEach(vload)}
 function avOfSeat(si){try{if(G&&si!=null&&G.S.seats[si])return seatAv(G.S.seats[si])}catch(e){}return SV.av}
 function VOX(k,si){if(!SV.voice||!VOXT[k])return;const now=Date.now();if(now-vLast<450)return;vLast=now;
  if(!audio())return;
- const say=()=>{try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOXT[k]);u.lang="fr-FR";u.rate=1.1;u.pitch=.85;u.volume=Math.min(1,SV.svol+.1);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+ const say=()=>{try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOXT[k]);u.lang="fr-FR";u.rate=1.1;u.pitch=.85;u.volume=Math.min(1,SV.vvol);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
  const v=VSET[avOfSeat(si)]||VSET[0];
- const playSeg=(x,rate)=>{const s=AC.createBufferSource();s.buffer=x[0];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=1.35;s.connect(g);g.connect(SG);s.start(0,x[1],x[2]);duck(x[2]/rate)};
+ const playSeg=(x,rate)=>{const s=AC.createBufferSource();s.buffer=x[0];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=voxGain(x);s.connect(g);g.connect(VG||SG);s.start(0,x[1],x[2]);duck(x[2]/rate)};
  vload(v[0]).then(m=>{if(m&&m[k]){playSeg(m[k],v[1]);return}
   return vload("h1").then(m2=>{if(m2&&m2[k])playSeg(m2[k],v[0]==="f1"?1.22:v[1]);else say()})}).catch(say);
 }

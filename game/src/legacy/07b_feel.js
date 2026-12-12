@@ -59,7 +59,7 @@ function sweepChain(){
 function thinkHand(el,on,seed){const kids=el.children;for(let j=0;j<kids.length;j++)kids[j].classList.toggle("hv",on&&j===seed%kids.length);el.classList.toggle("think",on)}
 
 /* la musique baisse quand un perso parle */
-function duck(sec){if(!AC||!MG||!MSRC&&MEL)return;const t=AC.currentTime,base=SV.mvol*.7;try{MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.setTargetAtTime(base*.35,t,.05);MG.gain.setTargetAtTime(base,t+sec+.15,.3)}catch(e){}}
+function duck(sec){if(!AC||!MG||!MSRC&&MEL)return;const t=AC.currentTime,base=musLevel();try{MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.setTargetAtTime(base*.35,t,.05);MG.gain.setTargetAtTime(base,t+sec+.15,.3)}catch(e){}}
 
 /* ambiance du lakou : grillons et vent léger, sous le volume des sons */
 const AMB={g:null,w:null,lfo:null,t:null};

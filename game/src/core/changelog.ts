@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.8.0',
+    date: '2026-12-12',
+    items: [
+      'Musique douce « Lakou » dans les menus, ta musique en partie, avec un fondu entre les deux',
+      'Volume des morceaux égalisé automatiquement, et toutes les voix au même niveau',
+      'Nouveau réglage : volume des voix séparé des bruitages',
+      'Sons pour les boutons, les bascules, le retour et les fenêtres, et un petit carillon quand c’est ton tour',
+    ],
+  },
+  {
     v: '3.7.0',
     date: '2026-12-12',
     items: [
