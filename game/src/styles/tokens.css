@@ -115,3 +115,43 @@ body .pill button[aria-pressed='true'] {
 .drag-ghost { transition: filter 0.1s; will-change: transform; }
 #felt.drop-on { box-shadow: inset 0 0 0 3px #f5b71c, inset 0 0 40px #f5b71c55; transition: box-shadow 0.2s; }
 .fly-coin { width: 28px; height: 28px; }
+
+/* ---------- 3.3 : ressenti ---------- */
+/* flash du « Domino ! » */
+.flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#fff8 0,#ffe14a33 40%,transparent 70%);pointer-events:none;z-index:15;animation:flash .45s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+#chain .t.big{z-index:5}
+/* ramassage des dominos */
+.sweep{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* l'adversaire hésite */
+.oh i.hv{animation:hes 1.4s ease-in-out infinite;box-shadow:0 2px 0 #9c9174,0 0 8px #ffe14a88}
+@keyframes hes{0%,100%{transform:none}25%{transform:translateY(-7px) rotate(-6deg)}50%{transform:translateY(-3px)}75%{transform:translateY(-8px) rotate(5deg)}}
+/* persos qui respirent */
+.fr>.ava{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 90%}
+#opB .fr>.ava{animation-delay:-1.3s}#opC .fr>.ava{animation-delay:-2.4s}.meb .fr>.ava{animation-delay:-.7s}
+@keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-1.5px) scale(1.025)}}
+/* tes dominos jouables flottent */
+.hand .ht.ok{animation:bob 2.6s ease-in-out infinite}
+.hand .ht.ok:nth-child(2n){animation-delay:-.9s}.hand .ht.ok:nth-child(3n){animation-delay:-1.7s}
+@keyframes bob{0%,100%{transform:translateY(-14px)}50%{transform:translateY(-18px)}}
+/* feuilles qui passent */
+#leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#leaves i{position:absolute;left:-20px;width:var(--sz);height:calc(var(--sz)*.55);border-radius:60% 0 60% 0;background:var(--hue);opacity:.32;animation:leaf linear infinite}
+@keyframes leaf{from{transform:translateX(0) translateY(0) rotate(var(--r))}50%{transform:translateX(55vw) translateY(14px) rotate(calc(var(--r) + 200deg))}to{transform:translateX(115vw) translateY(-6px) rotate(calc(var(--r) + 420deg))}}
+/* matière de la table : grain léger et vignette */
+#felt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
+ background:radial-gradient(ellipse at center,transparent 55%,#0000002e 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#chain{z-index:1}
+/* ardoise à la craie */
+.ends .sl,.ends b{background:#2f3a33;color:#f4f1e6;border:2px solid #8a5a2b;border-radius:7px;padding:0 8px;text-shadow:0 0 1px #fff9,1px 1px 0 #0003;font-weight:400}
+.ends .sl{font-size:13px;letter-spacing:.5px;align-self:flex-start}
+.ends>span:empty{min-width:1px}
+/* comptage des points */
+.mrow .ct{display:inline-block;opacity:.45;transition:opacity .15s,transform .15s}
+.mrow .ct.on{opacity:1;transform:translateY(-2px)}
+#mbox .mrow .pt{color:#c98a00;display:inline-block}
+.mrow.win.lit{box-shadow:0 0 0 2px var(--jon),0 0 18px #f5b71c88;border-radius:12px;transition:box-shadow .3s}
+/* quand une fenêtre s'ouvre, le reste s'efface */
+#game{transition:filter .3s}
+body.mopen #game{filter:brightness(.62) saturate(.75)}
+@media (prefers-reduced-motion: reduce){.fr>.ava,.hand .ht.ok,.oh i.hv,#leaves i{animation:none}}

@@ -4,7 +4,7 @@ const SCR=["home","career","fam","lobby","shop","rank","profile","settings"];
 let curScr="home";
 function show(id){
  const prev=curScr;curScr=id;
- const g=id==="game";$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
+ const g=id==="game";if(g){ambLeaves();ambStart()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
  if(g){requestAnimationFrame(()=>render())}else if(prev!==id)screenIn($("#"+id),id==="home"?-1:1);

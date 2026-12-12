@@ -12,7 +12,8 @@ function render(){
  if(!G)return;const S=G.S;
  try{
  for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass")SFX.pass()}}}
- if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)setTimeout(()=>SFX.clack(),300);G.lastClk=S.clk}
+ if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)G.clkSnd=1;G.lastClk=S.clk}
+ if(S.manche!==G.sweepM){if(G.sweepM!=null)sweepChain();G.sweepM=S.manche}
  if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{banner(S);SFX.shuffle()},S.manche===1?3100:250)}
  const v=G.view<0?0:G.view;
  $("#felt").style.background=(TABLES.find(t=>t.id===(G.table||SV.table))||TABLES[0]).bg;
@@ -24,10 +25,10 @@ function render(){
  $("#game").classList.toggle("four",S.n===4);
  $("#opC").hidden=$("#ohC").hidden=S.n===3;
  spots().forEach(([k,i])=>{const e=$("#op"+k);e.className="opp"+(S.phase==="play"&&S.turn===i?" on":"")+(S.pz[i]?" pz":"");setH(e,oppHTML(i));
-  setH($("#oh"+k),rev?`<div class="reveal">${S.hands[i].map(id=>tileH(id,1)).join("")}</div>`:S.hands[i].map(()=>'<i class="back3"></i>').join(""))});
+  const oh=$("#oh"+k);setH(oh,rev?`<div class="reveal">${S.hands[i].map(id=>tileH(id,1)).join("")}</div>`:S.hands[i].map(()=>'<i class="back3"></i>').join(""));thinkHand(oh,!rev&&S.phase==="play"&&S.turn===i,S.tc*7+i)});
  setH($("#order"),'<i class="fl"></i>'+RN(S.n).map(k=>(S.turn+k)%S.n).map(i=>`<span class="av${i===S.turn&&S.phase==="play"?" on":""}${mates(S,v,i)||i===v&&S.team?" mt":""}">${avHTML(seatAv(S.seats[i]),S.seats[i].n,S.seats[i].c)}</span>`).join(""));
- layoutChain(S);flyTile(S,v);
- setH($("#ends"),S.chain.length?`<span>◀<b>${La(S)}</b></span><span><b>${Rb(S)}</b>▶</span>`:"");
+ layoutChain(S);{const fl=flyTile(S,v);if(G.clkSnd){G.clkSnd=0;if(!fl)setTimeout(()=>SFX.clack(),300)}}
+ setH($("#ends"),`<span>${S.chain.length?`◀<b>${La(S)}</b>`:""}</span><span class="sl">Manch ${S.manche}</span><span>${S.chain.length?`<b>${Rb(S)}</b>▶`:""}</span>`);
  const my=vis&&S.phase==="play"&&S.turn===v&&!G.pending&&S.seats[v].k!=="ai"&&S.seats[v].k!=="away",os=my?opts(S,v):[];
  if(!my){G.pend=null;G.swap=false}
  const hand=S.hands[v]||[];
@@ -60,7 +61,7 @@ function render(){
  if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
  setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
  if(S.phase==="play"){if(G.mk){G.mk=null;closeModal()}}
- else{const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},1100)}}
+ else{const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},S.res&&!S.res.blocked&&S.res.w!=null&&S.phase==="mancheEnd"?1800:1100)}}
  }catch(e){console.error(e)}
 }
 function banner(S){
@@ -80,12 +81,12 @@ function finishPartie(){if(!G||!ctl())return;clearTimeout(G.autoT);G.S.phase="pa
 function mancheModal(){
  const S=G.S,r=S.res,me=meSeat(),key=S.gid+":"+S.manche,myU=me>=0?unitOf(S,me):[],myWin=r.w!=null&&myU.includes(r.w);
  if(!G.aw[key+"m"]){G.aw[key+"m"]=1;const M=SV.ms[bucket()];
-  if(!r.blocked&&r.w!=null){SFX.slam();setTimeout(()=>{shake($(".tbl"),7);const lt=$("#chain .t.new");if(lt){const q=lt.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2)}},320)}
   if(myWin){SV.coins+=10;M.mw++;misAdd("m");badge("first");if(r.blocked)badge("ferme");SFX.win()}
   else if(r.w!=null){if(G.kind==="hot"&&S.seats[r.w].k!=="ai")SFX.win();else SFX.lose()}save()}
  const nm=i=>S.seats[i].n,who=i=>S.team?"l'équipe de "+nm(i):nm(i);
  const title=!r.blocked?(myWin&&G.kind!=="hot"?"Domino ! Ou genyen !":"Domino ! "+who(r.w)+(S.team?" gagne":" genyen")):(r.w==null?(S.fs?"Fèmé ! Manche nulle":"Fèmé ! Égalité"):(myWin&&G.kind!=="hot"?"Fèmé ! Tu gagnes aux points":"Fèmé ! "+who(r.w)+" gagne aux points"));
- const rows=S.seats.map((s,i)=>`<div class="mrow"><span class="av">${avHTML(seatAv(s),s.n,s.c)}</span><span class="nm">${esc(s.n)}${S.team?`<small> · É${i%2+1}</small>`:""}</span>${stars(S.w[i])}<span class="tl">${S.hands[i].map(id=>tileH(id,1)).join("")}</span><span class="pt">${r.pts[i]} pts</span></div>`).join("");
+ const anim=!G.aw[key+"c"]&&!RM();G.aw[key+"c"]=1;const wu=r.w!=null?unitOf(S,r.w):[];
+ const rows=S.seats.map((s,i)=>`<div class="mrow${wu.includes(i)?" win":""}"><span class="av">${avHTML(seatAv(s),s.n,s.c)}</span><span class="nm">${esc(s.n)}${S.team?`<small> · É${i%2+1}</small>`:""}</span>${stars(S.w[i])}<span class="tl">${S.hands[i].map(id=>`<span class="ct${anim?"":" on"}" data-v="${sum(id)}">${tileH(id,1)}</span>`).join("")}</span><span class="pt" data-to="${r.pts[i]}">${anim&&S.hands[i].length?0:r.pts[i]} pts</span></div>`).join("");
  let coach="";
  coachSeats().forEach(cs=>{const C=G.co[cs];if(!C||C.m!==S.manche||!C.tot)return;const tips=C.log.sort((x,y)=>y.gap-x.gap).slice(0,2);
   coach+=`<h3 class="lil">Kòch${coachSeats().length>1?" · "+esc(nm(cs)):""}</h3><div class="coach"><p><b>${C.good}/${C.tot}</b> bons choix quand il y avait plusieurs coups possibles.</p>${tips.length?tips.map(x=>"<p>"+esc(x.txt)+"</p>").join(""):"<p>Rien à redire, bien joué.</p>"}${r.w!==cs&&r.pts[cs]>=15?`<p>Il restait ${r.pts[cs]} points en main : pose les gros dominos plus tôt.</p>`:""}</div>`});
@@ -94,10 +95,10 @@ function mancheModal(){
  if(ctl()){btn=`<div class="mact"><button class="b3" data-a="${end?"partie":"next"}">${end?"Voir le résultat":"Manche suivante"}</button></div>`;
   if(G.kind==="host"){clearTimeout(G.autoT);const man=S.manche;G.autoT=setTimeout(()=>{if(G&&G.S===S&&S.phase==="mancheEnd"&&S.manche===man){end?finishPartie():nextManche()}},15000);btn+=`<p class="wait">Suite automatique dans 15 secondes.</p>`}}
  else btn=`<p class="wait">${end?"Résultat dans quelques secondes…":"Manche suivante dans 15 secondes…"}</p>`;
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">MANCHE ${S.manche}</span><h2>${esc(title)}</h2>${autoTxt}${rows}${coach}${btn}`);popIn($$("#mbox .stars i.f"));
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">MANCHE ${S.manche}</span><h2>${esc(title)}</h2>${autoTxt}${rows}${coach}${btn}`);popIn($$("#mbox .stars i.f"));if(anim)countSeq();
 }
 const PIG=`<svg class="pigrun" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="46" rx="40" ry="26" fill="#f6a5b8"/><circle cx="96" cy="38" r="20" fill="#f6a5b8"/><path d="M88 18l6 10-12 2z" fill="#e98aa1"/><ellipse cx="110" cy="42" rx="8" ry="7" fill="#e98aa1"/><circle cx="108" cy="41" r="1.6" fill="#7a2c3e"/><circle cx="113" cy="43" r="1.6" fill="#7a2c3e"/><circle cx="96" cy="32" r="2.6" fill="#222"/><rect x="30" y="64" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="48" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="70" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><path d="M20 40q-10-4-6 6q4 6-4 8" stroke="#e98aa1" stroke-width="3" fill="none"/><ellipse cx="50" cy="56" rx="14" ry="6" fill="#7a4a24" opacity=".8"/><ellipse cx="75" cy="30" rx="8" ry="4" fill="#7a4a24" opacity=".7"/></svg>`;
-function showShame(list){setTimeout(()=>boom("pig"),500);setTimeout(()=>shake($("#game"),10,420),250);
+function showShame(list){setTimeout(()=>boom("pig"),500);setTimeout(()=>{if(!RM())shake($("#game"),12,520)},250);
  const S=G.S,me=meSeat(),meIs=me>=0&&list.includes(me)&&G.kind!=="hot";
  SFX.pig();setTimeout(()=>SFX.pig(),800);setTimeout(()=>{const c=G?champOf(G.S):-1;VOX("kochon",c>=0?c:null)},300);setTimeout(boo,1200);
  const tx=meIs?pick(["Sé ou ki kochon ! Alé lavé kò'w nan labou a !","Zéro pwen… ou ka fè lafimen !","Bonda manman'w, pa menm an manche !"]):pick(["Kochon ! Kochon ! Hou ! Hou !","Bonda manman'w, zéro pwen !","Alé lavé kò'w nan labou a !","Zéro manche… ou ka santi kochon !"]);
@@ -141,17 +142,26 @@ function leaveGame(abandon){
 
 /* le domino posé vole depuis la main du joueur, tourne et retombe sur la table */
 function flyTile(S,v){
- if(G.flyClk===S.clk||S.hb==null||!S.clk)return;G.flyClk=S.clk;
- const t=$("#chain .t.new");if(!t||!t.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ if(G.flyClk===S.clk||S.hb==null||!S.clk)return false;G.flyClk=S.clk;
+ const t=$("#chain .t.new"),c=S.chain[S.hi],dbl=c!=null&&Math.floor(c/10)===c%10,fin=S.phase==="mancheEnd"&&S.res&&!S.res.blocked&&S.res.w!=null,lvl=fin?3:dbl?2:1;
+ const later=()=>{setTimeout(()=>impact(lvl,t),300);return true};
+ if(!t||!t.animate||RM())return later();
  const da=G.dropAt&&Date.now()-G.dropAt.t<1500?G.dropAt:null;G.dropAt=null;let src=null;if(S.hb===v)src=da?{getBoundingClientRect:()=>({left:da.x,top:da.y,width:1,height:1})}:$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
- if(!src)return;const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return;
+ if(!src)return later();const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return later();
  const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2),r=(Math.random()<.5?-1:1)*(140+Math.random()*80);
- t.classList.add("fly");
+ /* trajet, élan au-dessus de la table (anticipation), claquement, arrêt net (hit-stop), écrasement, retour */
+ const D=fin?1150:dbl?580:500,up=fin?-26:dbl?-20:-14;
+ t.classList.add("fly");if(fin)t.classList.add("big");
  const an=t.animate([{transform:`translate(${dx}px,${dy}px) rotate(${r}deg) scale(1.35)`,opacity:.2,filter:"drop-shadow(0 26px 14px #0006)"},
-  {offset:.7,transform:"translate(0,-10px) rotate(0deg) scale(1.12)",opacity:1,filter:"drop-shadow(0 16px 10px #0005)"},
-  {offset:.86,transform:"translate(0,1px) scale(.97)",filter:"drop-shadow(0 3px 3px #0006)"},
-  {transform:"none",filter:"none"}],{duration:430,easing:"cubic-bezier(.25,.7,.35,1)"});
- an.onfinish=()=>{t.classList.remove("fly");const p=document.createElement("i");p.className="puff";p.style.left=t.style.left;p.style.top=t.style.top;p.style.width=t.offsetWidth+"px";p.style.height=t.offsetHeight+"px";t.parentNode&&t.parentNode.appendChild(p);setTimeout(()=>p.remove(),600)};
+  {offset:.52,transform:`translate(0,${up}px) rotate(0deg) scale(${fin?1.3:1.16})`,opacity:1,filter:"drop-shadow(0 18px 12px #0005)"},
+  {offset:.7,transform:`translate(0,${up-4}px) scale(${fin?1.34:1.19})`,filter:"drop-shadow(0 22px 14px #0005)"},
+  {offset:.78,transform:"translate(0,1px) scale(1.07,.88)",filter:"drop-shadow(0 2px 2px #0007)"},
+  {offset:.88,transform:"translate(0,1px) scale(1.07,.88)",filter:"drop-shadow(0 2px 2px #0007)"},
+  {offset:.95,transform:"scale(.98,1.03)"},
+  {transform:"none",filter:"none"}],{duration:D,easing:"cubic-bezier(.3,.7,.4,1)"});
+ setTimeout(()=>impact(lvl,t),D*.78);
+ an.onfinish=()=>{t.classList.remove("fly","big");const p=document.createElement("i");p.className="puff";p.style.left=t.style.left;p.style.top=t.style.top;p.style.width=t.offsetWidth+"px";p.style.height=t.offsetHeight+"px";t.parentNode&&t.parentNode.appendChild(p);setTimeout(()=>p.remove(),600)};
+ return true;
 }
 
 /* carte de résultat à partager (WhatsApp…) : image dessinée sur un canvas */

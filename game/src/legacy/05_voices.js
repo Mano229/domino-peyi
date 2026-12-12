@@ -41,7 +41,7 @@ function VOX(k,si){if(!SV.voice||!VOXT[k])return;const now=Date.now();if(now-vLa
  if(!audio())return;
  const say=()=>{try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOXT[k]);u.lang="fr-FR";u.rate=1.1;u.pitch=.85;u.volume=Math.min(1,SV.svol+.1);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
  const v=VSET[avOfSeat(si)]||VSET[0];
- const playSeg=(x,rate)=>{const s=AC.createBufferSource();s.buffer=x[0];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=1.35;s.connect(g);g.connect(SG);s.start(0,x[1],x[2])};
+ const playSeg=(x,rate)=>{const s=AC.createBufferSource();s.buffer=x[0];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=1.35;s.connect(g);g.connect(SG);s.start(0,x[1],x[2]);duck(x[2]/rate)};
  vload(v[0]).then(m=>{if(m&&m[k]){playSeg(m[k],v[1]);return}
   return vload("h1").then(m2=>{if(m2&&m2[k])playSeg(m2[k],v[0]==="f1"?1.22:v[1]);else say()})}).catch(say);
 }

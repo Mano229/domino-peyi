@@ -71,8 +71,8 @@ for (const fmt of ['3', '4']) {
     const t = await page.$('.ht.ok');
     if (t) {
       try {
-        await t.click({ timeout: 800 }); await page.waitForTimeout(40);
-        const side = await page.$('#act button[data-s]'); if (side) await side.click({ timeout: 800 });
+        await t.click({ timeout: 800, force: true }); await page.waitForTimeout(40);
+        const side = await page.$('#act button[data-s]'); if (side) await side.click({ timeout: 800, force: true });
         played++;
       } catch {}
     }

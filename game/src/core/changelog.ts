@@ -7,6 +7,20 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.3.0',
+    date: '2026-12-12',
+    items: [
+      'Le domino prend son élan, claque, s’écrase : plus fort pour un double, encore plus pour « Domino ! »',
+      'Ralenti et flash sur le dernier domino de la manche',
+      'Les points se comptent domino par domino, avec une note qui monte',
+      'Les ordis réfléchissent plus quand ils ont le choix, et hésitent sur un domino',
+      'Les voisins sautent et le verre tremble quand on claque',
+      'Ambiance du lakou : grillons, vent, feuilles qui passent, persos qui respirent',
+      'La musique baisse quand un perso parle',
+      'Ardoise à la craie, dominos ramassés entre les manches',
+    ],
+  },
+  {
     v: '3.2.0',
     date: '2026-12-12',
     items: [

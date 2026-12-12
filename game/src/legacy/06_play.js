@@ -13,7 +13,8 @@ function startGame(kind,seats,mode,lvl,table,ru){
  deal(G.S);show("game");vsScreen();G.hold=Date.now()+5600;commit();setTimeout(()=>{if(G)render()},5700);
 }
 function commit(){if(!G)return;if(G.kind==="host")hostPub();render();schedule()}
-function delay(){return(1500+Math.random()*900)*SV.speed+Math.max(0,G.hold-Date.now())}
+/* l'ordi réfléchit plus longtemps quand il a le choix */
+function delay(){const S=G.S;let n=2;try{if(S.phase==="play")n=opts(S,S.turn).length}catch(e){}const base=n<=1?950:n===2?1450:1850;return(base+Math.random()*900)*SV.speed+Math.max(0,G.hold-Date.now())}
 function schedule(){
  const S=G.S,tok=++G.tok;
  if(S.phase!=="play")return;
