@@ -1,0 +1,477 @@
+/* Table en vraie 3D (three.js) : les dominos posés, la lumière, les ombres et les chutes.
+   Le tapis, le cadre et l'interface restent en HTML ; ce module dessine seulement les dominos
+   par-dessus le tapis, dans un canvas transparent, et ne calcule une image que quand quelque chose bouge. */
+import {
+  CanvasTexture,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
+  Raycaster,
+  Scene,
+  ShadowMaterial,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/** Un domino posé, en pixels du tapis (même repère que la mise en page HTML). */
+export interface Tile3D {
+  id: number;
+  a: number;
+  b: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** Couleurs du skin : [fond (couleur ou dégradé CSS), points, trait]. */
+export type Skin = [string, string, string];
+
+export interface Table3D {
+  set(tiles: Tile3D[], skin: Skin): void;
+  drop(id: number, from: { x: number; y: number } | null, dur: number, big: boolean): void;
+  bump(id: number, lvl: number): void;
+  screenOf(id: number): { x: number; y: number } | null;
+  sweep(): void;
+  dispose(): void;
+}
+
+const K = 0.01; // 1 px du tapis = 0,01 unité
+const TILT = (26 * Math.PI) / 180;
+const PIP: Record<number, number[]> = {
+  0: [],
+  1: [4],
+  2: [2, 6],
+  3: [2, 4, 6],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 1, 2, 6, 7, 8],
+};
+
+interface Piece {
+  g: Group;
+  body: Mesh;
+  face: Mesh;
+  base: Vector3; // échelle de repos
+  pos: Vector3; // position cible
+  rotY: number;
+  busy: boolean;
+}
+interface Anim {
+  t0: number;
+  dur: number;
+  step: (k: number) => void;
+  done?: () => void;
+}
+
+const ease = {
+  out: (k: number) => 1 - Math.pow(1 - k, 3),
+  inn: (k: number) => k * k * k,
+  io: (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+};
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+function webglOk(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+export async function createTable3D(host: HTMLElement): Promise<Table3D | null> {
+  if (!webglOk()) return null;
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch {
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const cv = renderer.domElement;
+  cv.className = 't3d';
+  cv.setAttribute('aria-hidden', 'true');
+  host.insertBefore(cv, host.querySelector('#chain'));
+
+  const scene = new Scene();
+  const cam = new PerspectiveCamera(30, 1, 0.1, 100);
+  scene.add(new HemisphereLight(0xfff4e0, 0x5a3418, 1.35));
+  const sun = new DirectionalLight(0xfff1d6, 2.1);
+  sun.position.set(-3, 9, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.radius = 4;
+  sun.shadow.bias = -0.0008;
+  scene.add(sun, sun.target);
+  const floor = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.32 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const unit = new RoundedBoxGeometry(2, 0.34, 1, 3, 0.09);
+  const faceGeo = new PlaneGeometry(1.9, 0.9);
+  const pieces = new Map<number, Piece>();
+  const tex = new Map<string, CanvasTexture>();
+  let bodyMat = new MeshStandardMaterial({ color: 0xfbf6e6, roughness: 0.45 });
+  let skinKey = '';
+  let skin: Skin = ['#fbf6e6', '#111', '#d8ccb0'];
+  let W = 1;
+  let H = 1;
+  let sc = 1; // taille d'un domino (pixels « s » de la mise en page) en unités
+  let anims: Anim[] = [];
+  let raf = 0;
+  let dirty = true;
+  const now0 = () => performance.now();
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function hexes(s: string): string[] {
+    return s.match(/#[0-9a-f]{3,8}\b/gi) || ['#fbf6e6'];
+  }
+  function faceTex(lo: number, hi: number): CanvasTexture {
+    const k = skinKey + ':' + lo + hi;
+    let t = tex.get(k);
+    if (t) return t;
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 128;
+    const x = c.getContext('2d')!;
+    const cols = hexes(skin[0]);
+    if (cols.length > 1) {
+      const gr = x.createLinearGradient(0, 0, 256, 128);
+      cols.forEach((h, i) => gr.addColorStop(i / (cols.length - 1), h.slice(0, 7)));
+      x.fillStyle = gr;
+    } else x.fillStyle = cols[0];
+    x.fillRect(0, 0, 256, 128);
+    x.fillStyle = skin[2];
+    x.fillRect(126, 14, 4, 100);
+    const pip = (cx: number, cy: number) => {
+      x.fillStyle = skin[1];
+      x.beginPath();
+      x.arc(cx, cy, 10, 0, Math.PI * 2);
+      x.fill();
+      x.fillStyle = '#00000040';
+      x.beginPath();
+      x.arc(cx - 1.5, cy - 1.5, 8.5, Math.PI, Math.PI * 1.5);
+      x.lineTo(cx, cy);
+      x.fill();
+      x.fillStyle = '#ffffff30';
+      x.beginPath();
+      x.arc(cx + 2, cy + 3, 9, 0, Math.PI);
+      x.fill();
+    };
+    [lo, hi].forEach((n, half) =>
+      (PIP[n] || []).forEach((p) => pip(half * 128 + 30 + (p % 3) * 34, 30 + Math.floor(p / 3) * 34)),
+    );
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    tex.set(k, t);
+    return t;
+  }
+
+  /* place la caméra pour que tout le tapis tienne dans l'image malgré l'inclinaison */
+  function fit() {
+    W = Math.max(1, host.clientWidth);
+    H = Math.max(1, host.clientHeight);
+    renderer.setSize(W, H, false);
+    cam.aspect = W / H;
+    const hw = (W / 2) * K;
+    const hh = (H / 2) * K;
+    const corners = [
+      new Vector3(-hw, 0, -hh),
+      new Vector3(hw, 0, -hh),
+      new Vector3(-hw, 0, hh),
+      new Vector3(hw, 0, hh),
+    ];
+    let lo = 1;
+    let hi = 200;
+    for (let it = 0; it < 30; it++) {
+      const d = (lo + hi) / 2;
+      cam.position.set(0, d * Math.cos(TILT), d * Math.sin(TILT));
+      cam.lookAt(0, 0, 0);
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      const ok = corners.every((c) => {
+        const p = c.clone().project(cam);
+        return Math.abs(p.x) <= 0.97 && Math.abs(p.y) <= 0.97;
+      });
+      if (ok) hi = d;
+      else lo = d;
+    }
+    cam.position.set(0, hi * Math.cos(TILT), hi * Math.sin(TILT));
+    cam.lookAt(0, 0, 0);
+    cam.updateProjectionMatrix();
+    const sh = sun.shadow.camera;
+    sh.left = -hw - 1;
+    sh.right = hw + 1;
+    sh.top = hh + 1;
+    sh.bottom = -hh - 1;
+    sh.updateProjectionMatrix();
+    dirty = true;
+    kick();
+  }
+
+  function kick() {
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function loop() {
+    raf = 0;
+    const now = now0();
+    anims = anims.filter((a) => {
+      const k = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
+      if (now < a.t0) return true;
+      a.step(k);
+      if (k >= 1) {
+        a.done?.();
+        return false;
+      }
+      return true;
+    });
+    if (anims.length || dirty) {
+      renderer.render(scene, cam);
+      dirty = false;
+    }
+    if (anims.length) kick();
+  }
+  function anim(dur: number, step: (k: number) => void, delay = 0, done?: () => void) {
+    anims.push({ t0: now0() + delay, dur: Math.max(1, dur), step, done });
+    kick();
+  }
+
+  function world(t: Tile3D): Vector3 {
+    return new Vector3((t.x + t.w / 2 - W / 2) * K, 0.17 * sc, (t.y + t.h / 2 - H / 2) * K);
+  }
+  function make(id: number): Piece {
+    const body = new Mesh(unit, bodyMat);
+    body.castShadow = true;
+    const face = new Mesh(faceGeo, new MeshStandardMaterial({ roughness: 0.5 }));
+    face.rotation.x = -Math.PI / 2;
+    face.position.y = 0.171;
+    const g = new Group();
+    g.add(body, face);
+    scene.add(g);
+    const p: Piece = { g, body, face, base: new Vector3(1, 1, 1), pos: new Vector3(), rotY: 0, busy: false };
+    pieces.set(id, p);
+    return p;
+  }
+
+  const api: Table3D = {
+    set(tiles, sk) {
+      const key = sk.join('|');
+      if (key !== skinKey) {
+        skinKey = key;
+        skin = sk;
+        tex.forEach((t) => t.dispose());
+        tex.clear();
+        bodyMat.dispose();
+        bodyMat = new MeshStandardMaterial({ color: hexes(sk[0])[0].slice(0, 7), roughness: 0.45 });
+        pieces.forEach((p) => (p.body.material = bodyMat));
+        pieces.forEach((p, id) => {
+          const m = p.face.material as MeshStandardMaterial;
+          m.map = faceTex(Math.min(Math.floor(id / 10), id % 10), Math.max(Math.floor(id / 10), id % 10));
+          m.needsUpdate = true;
+        });
+      }
+      if (tiles.length) sc = Math.min(...tiles.map((t) => Math.min(t.w, t.h))) * K;
+      const seen = new Set<number>();
+      for (const t of tiles) {
+        seen.add(t.id);
+        const fresh = !pieces.has(t.id);
+        const p = pieces.get(t.id) || make(t.id);
+        const lo = Math.min(t.a, t.b);
+        const hi = Math.max(t.a, t.b);
+        if (fresh) {
+          const m = p.face.material as MeshStandardMaterial;
+          m.map = faceTex(lo, hi);
+          m.needsUpdate = true;
+        }
+        const vert = t.h > t.w;
+        const s = Math.min(t.w, t.h) * K;
+        p.base.set(s, s, s);
+        p.rotY = (vert ? Math.PI / 2 : 0) + (t.a > t.b ? Math.PI : 0);
+        const to = world(t);
+        const from = p.g.position.clone();
+        p.pos.copy(to);
+        if (fresh || reduce()) {
+          p.g.position.copy(to);
+          p.g.rotation.set(0, p.rotY, 0);
+          p.g.scale.copy(p.base);
+        } else if (!p.busy && from.distanceTo(to) > 1e-4) {
+          const s0 = p.g.scale.clone();
+          anim(260, (k) => {
+            const e = ease.io(k);
+            p.g.position.lerpVectors(from, to, e);
+            p.g.scale.lerpVectors(s0, p.base, e);
+          });
+          p.g.rotation.set(0, p.rotY, 0);
+        } else if (!p.busy) p.g.scale.copy(p.base);
+      }
+      pieces.forEach((p, id) => {
+        if (!seen.has(id)) {
+          scene.remove(p.g);
+          (p.face.material as MeshStandardMaterial).dispose();
+          pieces.delete(id);
+        }
+      });
+      dirty = true;
+      kick();
+    },
+
+    drop(id, from, dur, big) {
+      const p = pieces.get(id);
+      if (!p || reduce()) return;
+      const to = p.pos.clone();
+      const lift = (big ? 1.6 : 1) * 0.9 * sc + 0.12;
+      let start = to.clone().add(new Vector3(0, 2.2, 0.6));
+      if (from) {
+        const r = cv.getBoundingClientRect();
+        const ray = new Raycaster();
+        ray.setFromCamera(
+          new Vector2(((from.x - r.left) / r.width) * 2 - 1, -((from.y - r.top) / r.height) * 2 + 1),
+          cam,
+        );
+        const hit = new Vector3();
+        if (ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -1.4), hit)) start = hit;
+      }
+      const spinY = (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 1.4);
+      const spinX = (Math.random() - 0.5) * 1.2;
+      const b = p.base;
+      const S = big ? 1.3 : 1.16;
+      p.busy = true;
+      p.g.position.copy(start);
+      anim(
+        dur,
+        (k) => {
+          const g = p.g;
+          if (k < 0.52) {
+            const e = ease.out(k / 0.52);
+            g.position.lerpVectors(start, to, e);
+            g.position.y = lerp(start.y, to.y + lift, e) + Math.sin(e * Math.PI) * 0.35;
+            g.rotation.set(spinX * (1 - e), p.rotY + spinY * (1 - e), 0);
+            g.scale.copy(b).multiplyScalar(lerp(1.35, S, e));
+          } else if (k < 0.7) {
+            const e = ease.io((k - 0.52) / 0.18);
+            g.position.set(to.x, to.y + lift + 0.08 * sc * e, to.z);
+            g.rotation.set(0, p.rotY, 0);
+            g.scale.copy(b).multiplyScalar(S + 0.03 * e);
+          } else if (k < 0.78) {
+            const e = ease.inn((k - 0.7) / 0.08);
+            g.position.set(to.x, to.y + (lift + 0.08 * sc) * (1 - e), to.z);
+            g.scale.copy(b).multiplyScalar(lerp(S + 0.03, 1, e));
+          } else if (k < 0.88) {
+            g.position.copy(to);
+            g.scale.set(b.x * 1.07, b.y * 0.62, b.z * 1.07);
+          } else {
+            const e = ease.out((k - 0.88) / 0.12);
+            g.position.copy(to);
+            g.scale.set(
+              lerp(b.x * 1.07, b.x, e),
+              lerp(b.y * 0.62, b.y, e) + Math.sin(e * Math.PI) * b.y * 0.12,
+              lerp(b.z * 1.07, b.z, e),
+            );
+          }
+        },
+        0,
+        () => {
+          p.busy = false;
+          p.g.position.copy(to);
+          p.g.rotation.set(0, p.rotY, 0);
+          p.g.scale.copy(b);
+        },
+      );
+    },
+
+    bump(id, lvl) {
+      const c = pieces.get(id);
+      if (!c || reduce()) return;
+      [...pieces.entries()]
+        .filter(([k, p]) => k !== id && !p.busy)
+        .map(([, p]) => [p, p.pos.distanceTo(c.pos)] as const)
+        .sort((x, y) => x[1] - y[1])
+        .slice(0, 2 + lvl * 2)
+        .forEach(([p, d], i) => {
+          const h = (0.25 + lvl * 0.14) * sc;
+          const tilt = (Math.random() - 0.5) * 0.12 * lvl;
+          anim(
+            240,
+            (k) => {
+              const s = Math.sin(k * Math.PI);
+              p.g.position.y = p.pos.y + h * s;
+              p.g.rotation.set(tilt * s, p.rotY, -tilt * s);
+            },
+            i * 26 + Math.min(110, d * 60),
+            () => {
+              p.g.position.copy(p.pos);
+              p.g.rotation.set(0, p.rotY, 0);
+            },
+          );
+        });
+    },
+
+    screenOf(id) {
+      const p = pieces.get(id);
+      if (!p) return null;
+      const r = cv.getBoundingClientRect();
+      const v = p.pos.clone().project(cam);
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+
+    sweep() {
+      const all = [...pieces.values()];
+      pieces.clear();
+      if (!all.length) return;
+      if (reduce()) {
+        all.forEach((p) => scene.remove(p.g));
+        dirty = true;
+        kick();
+        return;
+      }
+      all.forEach((p, i) => {
+        const from = p.g.position.clone();
+        const to = new Vector3(0, 0.4, 0);
+        const s0 = p.g.scale.clone();
+        const spin = (Math.random() - 0.5) * 5;
+        anim(
+          480,
+          (k) => {
+            const e = ease.inn(k);
+            p.g.position.lerpVectors(from, to, e);
+            p.g.rotation.set(0, p.rotY + spin * e, 0);
+            p.g.scale.copy(s0).multiplyScalar(1 - e * 0.85);
+          },
+          i * 14,
+          () => {
+            scene.remove(p.g);
+            (p.face.material as MeshStandardMaterial).dispose();
+          },
+        );
+      });
+    },
+
+    dispose() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      tex.forEach((t) => t.dispose());
+      renderer.dispose();
+      cv.remove();
+    },
+  };
+
+  const ro = new ResizeObserver(() => fit());
+  ro.observe(host);
+  cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  fit();
+  return api;
+}

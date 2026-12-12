@@ -145,8 +145,9 @@ function flyTile(S,v){
  if(G.flyClk===S.clk||S.hb==null||!S.clk)return false;G.flyClk=S.clk;
  const t=$("#chain .t.new"),c=S.chain[S.hi],dbl=c!=null&&Math.floor(c/10)===c%10,fin=S.phase==="mancheEnd"&&S.res&&!S.res.blocked&&S.res.w!=null,lvl=fin?3:dbl?2:1;
  const later=()=>{setTimeout(()=>impact(lvl,t),300);return true};
- if(!t||!t.animate||RM())return later();
+ if(RM()||!T3&&(!t||!t.animate))return later();
  const da=G.dropAt&&Date.now()-G.dropAt.t<1500?G.dropAt:null;G.dropAt=null;let src=null;if(S.hb===v)src=da?{getBoundingClientRect:()=>({left:da.x,top:da.y,width:1,height:1})}:$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
+ if(T3){const D=fin?1150:dbl?580:500;let f=null;if(src){const a=src.getBoundingClientRect();f={x:a.left+a.width/2,y:a.top+a.height/2}}T3.drop(c,f,D,fin);setTimeout(()=>impact(lvl,t),D*.78);return true}
  if(!src)return later();const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return later();
  const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2),r=(Math.random()<.5?-1:1)*(140+Math.random()*80);
  /* trajet, élan au-dessus de la table (anticipation), claquement, arrêt net (hit-stop), écrasement, retour */

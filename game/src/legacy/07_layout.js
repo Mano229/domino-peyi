@@ -1,12 +1,13 @@
 /* serpent de dominos */
 function layoutChain(S){
  const felt=$("#felt"),W=felt.clientWidth,H=felt.clientHeight,box=$("#chain");
- if(!S.chain.length){setH(box,`<div class="empty">${S.forced!=null?esc(S.seats[S.turn].n)+" ouvre avec le "+tt(S.forced):""}</div>`);return}
+ if(!S.chain.length){if(T3)T3.set([],t3Skin());setH(box,`<div class="empty">${S.forced!=null?esc(S.seats[S.turn].n)+" ouvre avec le "+tt(S.forced):""}</div>`);return}
  const n=S.chain.length;let s=Math.min(30,Math.floor(H/7)),pos;
  for(;s>=9;s--){pos=tryLay(S.chain,s,W,H);if(pos)break}
  if(!pos)pos=tryLay(S.chain,9,W,1e5);
  const minY=Math.min(...pos.map(p=>p.y)),maxY=Math.max(...pos.map(p=>p.y+p.h)),oy=(H-(maxY-minY))/2-minY-8;
  const minX=Math.min(...pos.map(p=>p.x)),maxX=Math.max(...pos.map(p=>p.x+p.w)),ox=pos.rows===1?(W-(maxX-minX))/2-minX:0;
+ if(T3)T3.set(pos.map((p,k)=>{const c=S.chain[k],a=Math.floor(c/10),b=c%10;return{id:c,a:p.flip?b:a,b:p.flip?a:b,x:p.x+ox,y:p.y+oy,w:p.w,h:p.h}}),t3Skin());
  setH(box,pos.map((p,k)=>{const c=S.chain[k],a=Math.floor(c/10),b=c%10,d=a===b;const x=p.flip?b:a,y=p.flip?a:b;return tileAB(x,y,d,k===S.hi&&S.clk?" new":"",`style="--s:${s}px;left:${(p.x+ox).toFixed(1)}px;top:${(p.y+oy).toFixed(1)}px"`)}).join(""));
 }
 function tryLay(chain,s,W,H){

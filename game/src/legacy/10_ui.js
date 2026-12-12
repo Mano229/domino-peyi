@@ -4,7 +4,7 @@ const SCR=["home","career","fam","lobby","shop","rank","profile","settings"];
 let curScr="home";
 function show(id){
  const prev=curScr;curScr=id;
- const g=id==="game";if(g){ambLeaves();ambStart()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
+ const g=id==="game";if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
  if(g){requestAnimationFrame(()=>render())}else if(prev!==id)screenIn($("#"+id),id==="home"?-1:1);
@@ -35,7 +35,7 @@ function refresh(){
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
- setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
+ setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
  $("#vibRow").hidden=!navigator.vibrate;
  $("#mvol").value=SV.mvol;$("#svol").value=SV.svol;
@@ -80,6 +80,7 @@ $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest
  if(g==="track"){SV.track=v;save();musStop();musStart()}
  else if(g==="speed"){SV.speed=+v;save()}
  else if(g==="vib"){SV.vib=v==="1";save();vib(30)}
+ else if(g==="t3"){SV.t3=v==="1";save();t3Apply()}
  else if(g==="voice"){SV.voice=v==="1";save();if(SV.voice)VOX("domino")}
  else if(g==="rankOn"){const on=v==="1";if(on===SV.rank)return;SV.rank=on;save();if(on){syncPlayer();toast("Tu apparais au classement")}else unpublish().then(ok=>toast(ok?"Ta ligne a été supprimée du classement":"Suppression impossible pour le moment, réessaie plus tard"))}
  else if(g==="shopTab"){shopTab=v;refresh()}

@@ -155,3 +155,8 @@ body .pill button[aria-pressed='true'] {
 #game{transition:filter .3s}
 body.mopen #game{filter:brightness(.62) saturate(.75)}
 @media (prefers-reduced-motion: reduce){.fr>.ava,.hand .ht.ok,.oh i.hv,#leaves i{animation:none}}
+
+/* ---------- 3.4 : table en 3D ---------- */
+.t3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#felt.t3 #chain{z-index:2}
+#felt.t3 #chain .t{visibility:hidden}

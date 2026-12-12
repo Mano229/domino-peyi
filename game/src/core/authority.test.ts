@@ -10,18 +10,30 @@ const seats: Seat[] = [
 
 describe('autorité multijoueur', () => {
   it('accepte seulement une révision strictement suivante', () => {
-    expect(validateAuthorityEnvelope({
-      roomId: 'room-1',
-      playerId: 'player-11111111',
-      revision: 4,
-      action: { t: 'pass' },
-    }, 3, 3)).toBe(true);
-    expect(validateAuthorityEnvelope({
-      roomId: 'room-1',
-      playerId: 'player-11111111',
-      revision: 3,
-      action: { t: 'pass' },
-    }, 3, 3)).toBe(false);
+    expect(
+      validateAuthorityEnvelope(
+        {
+          roomId: 'room-1',
+          playerId: 'player-11111111',
+          revision: 4,
+          action: { t: 'pass' },
+        },
+        3,
+        3,
+      ),
+    ).toBe(true);
+    expect(
+      validateAuthorityEnvelope(
+        {
+          roomId: 'room-1',
+          playerId: 'player-11111111',
+          revision: 3,
+          action: { t: 'pass' },
+        },
+        3,
+        3,
+      ),
+    ).toBe(false);
   });
 
   it('rejette un siège qui ne tient pas le tour', () => {

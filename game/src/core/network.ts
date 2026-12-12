@@ -50,7 +50,9 @@ export const toEngineAction = (value: SequencedAction): Action =>
 export const acceptNetworkSequence = (last: number, incoming: number): boolean =>
   Number.isInteger(incoming) && incoming > last;
 
-export const isJoinPayload = (value: unknown): value is {
+export const isJoinPayload = (
+  value: unknown,
+): value is {
   id: string;
   n: string;
   av: number;
@@ -74,14 +76,21 @@ export const isLobbyPayload = (value: unknown): value is Record<string, unknown>
   if (!isRecord(value)) return false;
   if (typeof value.code !== 'string' || !/^[A-Z]{4,6}$/.test(value.code)) return false;
   if (!Array.isArray(value.seats) || value.seats.length > 4) return false;
-  if (!value.seats.every((seat) => {
-    if (!isRecord(seat)) return false;
-    return typeof seat.n === 'string' && seat.n.length <= 14 &&
-      Number.isInteger(seat.av) && (seat.av as number) >= 0 && (seat.av as number) < 10 &&
-      (seat.p == null || isPlayerId(seat.p));
-  })) return false;
-  if (!isRecord(value.fmt) || !Number.isInteger(value.fmt.n) ||
-    (value.fmt.n !== 3 && value.fmt.n !== 4)) return false;
+  if (
+    !value.seats.every((seat) => {
+      if (!isRecord(seat)) return false;
+      return (
+        typeof seat.n === 'string' &&
+        seat.n.length <= 14 &&
+        Number.isInteger(seat.av) &&
+        (seat.av as number) >= 0 &&
+        (seat.av as number) < 10 &&
+        (seat.p == null || isPlayerId(seat.p))
+      );
+    })
+  )
+    return false;
+  if (!isRecord(value.fmt) || !Number.isInteger(value.fmt.n) || (value.fmt.n !== 3 && value.fmt.n !== 4)) return false;
   if (value.hpk != null && (!isPublicKey(value.hpk) || value.hpk === '')) return false;
   return true;
 };
@@ -90,20 +99,35 @@ export const isStatePayload = (value: unknown): value is Record<string, unknown>
   if (!isRecord(value) || !isRecord(value.S)) return false;
   const state = value.S;
   if (value.hpk != null && (!isPublicKey(value.hpk) || value.hpk === '')) return false;
-  if (!Number.isInteger(state.turn) || (state.turn as number) < 0 || (state.turn as number) >= (state.n as number)) return false;
+  if (!Number.isInteger(state.turn) || (state.turn as number) < 0 || (state.turn as number) >= (state.n as number))
+    return false;
   if (typeof state.phase !== 'string' || !['play', 'mancheEnd', 'partieEnd'].includes(state.phase)) return false;
-  if (!Array.isArray(state.seats) || !state.seats.every((seat) => {
-    if (!isRecord(seat)) return false;
-    return typeof seat.n === 'string' && seat.n.length <= 14 &&
-      typeof seat.k === 'string' &&
-      (seat.p == null || isPlayerId(seat.p));
-  })) return false;
+  if (
+    !Array.isArray(state.seats) ||
+    !state.seats.every((seat) => {
+      if (!isRecord(seat)) return false;
+      return (
+        typeof seat.n === 'string' &&
+        seat.n.length <= 14 &&
+        typeof seat.k === 'string' &&
+        (seat.p == null || isPlayerId(seat.p))
+      );
+    })
+  )
+    return false;
   if (!Array.isArray(state.hands) || !Array.isArray(state.chain) || !Array.isArray(state.dead)) return false;
-  if (!state.hands.every((hand: unknown) =>
-    Array.isArray(hand) ? hand.every((id) => Number.isInteger(id) && (id as number) >= -1 && (id as number) < 28)
-      : Number.isInteger(hand) && (hand as number) >= 0 && (hand as number) <= 7)) return false;
-  if (!state.chain.every((id: unknown) => Number.isInteger(id) && (id as number) >= 0 && (id as number) <= 66)) return false;
-  if (!state.dead.every((id: unknown) => Number.isInteger(id) && (id as number) >= -1 && (id as number) < 28)) return false;
+  if (
+    !state.hands.every((hand: unknown) =>
+      Array.isArray(hand)
+        ? hand.every((id) => Number.isInteger(id) && (id as number) >= -1 && (id as number) < 28)
+        : Number.isInteger(hand) && (hand as number) >= 0 && (hand as number) <= 7,
+    )
+  )
+    return false;
+  if (!state.chain.every((id: unknown) => Number.isInteger(id) && (id as number) >= 0 && (id as number) <= 66))
+    return false;
+  if (!state.dead.every((id: unknown) => Number.isInteger(id) && (id as number) >= -1 && (id as number) < 28))
+    return false;
   return (
     typeof state.gid === 'string' &&
     typeof state.n === 'number' &&

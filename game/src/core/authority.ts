@@ -14,8 +14,7 @@ export interface AuthorityResult {
   state: State;
 }
 
-const isRevision = (value: number): boolean =>
-  Number.isSafeInteger(value) && value >= 0;
+const isRevision = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
 
 export function applyAuthoritativeAction(
   state: State,

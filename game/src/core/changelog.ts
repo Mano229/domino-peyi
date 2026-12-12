@@ -7,6 +7,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.4.0',
+    date: '2026-12-12',
+    items: [
+      'La table passe en vraie 3D : dominos en relief, lumière, ombres et perspective',
+      'Les dominos tombent du joueur sur la table en tournant, puis claquent',
+      'Réglage « Table en 3D » pour revenir à la table plate sur les vieux téléphones',
+    ],
+  },
+  {
     v: '3.3.0',
     date: '2026-12-12',
     items: [

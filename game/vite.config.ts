@@ -53,6 +53,6 @@ function legacy(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [legacy()],
-  build: { target: 'es2020', outDir: 'dist', assetsInlineLimit: 0, sourcemap: true },
+  build: { target: 'es2020', outDir: 'dist', assetsInlineLimit: 0, sourcemap: true, chunkSizeWarningLimit: 600 },
   test: { include: ['src/**/*.test.ts'] },
 });

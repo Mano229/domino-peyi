@@ -1,12 +1,24 @@
 /* ---------- ressenti : impacts gradués, comptage, IA qui hésite, ambiance du lakou ---------- */
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* ---------- table 3D (three.js), chargée seulement quand on joue ---------- */
+let T3=null,T3P=null;
+function t3Skin(){const k=SKV[SV.skin]||SKV.ivwa;return[k[0],k[1],k[2]]}
+function t3Apply(){
+ const felt=$("#felt");if(!felt)return;
+ if(!SV.t3){if(T3){T3.dispose();T3=null}T3P=null;felt.classList.remove("t3");return}
+ if(T3P)return;
+ T3P=import("/src/three/table3d.ts").then(m=>m.createTable3D(felt)).then(t=>{if(!t||!SV.t3){if(t)t.dispose();T3P=null;return}T3=t;felt.classList.add("t3");if(G){const b=$("#chain");if(b)b.__h="";render()}}).catch(e=>{console.warn("table 3D indisponible",e);T3P=null});
+}
+const t3Id=()=>{const S=G&&G.S;return S&&S.hi!=null?S.chain[S.hi]:null};
+
 /* force d'un coup : 1 pose, 2 double, 3 « Domino ! », 4 cochon */
 function impact(lvl,t){
  if(lvl>=3)SFX.slam();else if(lvl===2){SFX.clack();setTimeout(()=>{if(audio())smp(["impact_wood_heavy_001"],.55,1.15)},45)}else SFX.clack();
  if(RM())return;
  const tb=$(".tbl");if(tb)shake(tb,[0,2,4,8,12][lvl],170+lvl*70);
- if(t&&t.isConnected){
+ if(T3){const id=t3Id(),q=id!=null&&T3.screenOf(id);if(q&&lvl>=2)burst(q.x,q.y,undefined,lvl*6);if(id!=null)T3.bump(id,lvl)}
+ else if(t&&t.isConnected){
   const q=t.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
   if(lvl>=2)burst(x,y,undefined,lvl*6);
   /* réactions secondaires : les dominos voisins sautillent */
@@ -34,6 +46,7 @@ function countSeq(){
 
 /* ramassage des dominos quand une nouvelle manche commence */
 function sweepChain(){
+ if(T3){T3.sweep();return}
  if(RM())return;const box=$("#chain"),old=[...box.querySelectorAll(".t")];if(!old.length)return;
  const W=box.clientWidth,H=box.clientHeight,ov=document.createElement("div");ov.className="sweep";
  old.forEach(e=>{const c=e.cloneNode(true);c.classList.remove("new","fly");ov.appendChild(c)});box.parentNode.appendChild(ov);
