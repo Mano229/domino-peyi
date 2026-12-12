@@ -35,7 +35,7 @@ jobs:
         run: |
           cd tests && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
           cd .. && node tests/smoke.mjs game/dist
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: game/dist
