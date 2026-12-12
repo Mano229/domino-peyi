@@ -34,6 +34,7 @@ function legacy(): Plugin {
         "import { CHANGELOG } from '/src/core/changelog';",
         "import { icon } from '/src/ui/icons';",
         "import { logoSvg } from '/src/ui/logo';",
+        "import { isJoinPayload, isLobbyPayload, isStatePayload, isPlayerId, parseNetworkAction, acceptNetworkSequence, toEngineAction } from '/src/core/network';",
         "import { shake, countUp, flyCoins, burst, screenIn, popIn, enableDrag } from '/src/ui/juice';",
         "import { La, Rb, UNITS, unitOf, mates, RN, say, newState, deal, opts, advance, place, pass, usePow, champOf, endManche, cochons, evalMove, aiPick, applyAct } from '/src/core/engine';",
         `const DP_VERSION = ${JSON.stringify(pkg.version)};`,
