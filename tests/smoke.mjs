@@ -20,6 +20,16 @@ const failedFormats = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 for (const fmt of ['3', '4']) {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  await page.addInitScript(seed => {
+    let state = seed >>> 0;
+    Math.random = () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let value = state;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }, Number(fmt));
   let reachedEnd = false;
   page.on('pageerror', e => errors.push(`[${fmt} joueurs] ${e.message}`));
   await page.goto('http://localhost:8790/index.html');
@@ -27,11 +37,13 @@ for (const fmt of ['3', '4']) {
   if (await page.isVisible('#wName')) {
     await page.fill('#wName', 'Test');
     await page.click('button[data-a=welcome]');
-    await page.waitForTimeout(200);
-    await page.click('#mbox button[data-a=close]', { timeout: 1500 }).catch(() => {});
+    await page.locator('#mbox button[data-a=close]').click({ timeout: 5000 });
   }
-  await page.click(`[data-g=qFmt] button[data-v="${fmt}"]`).catch(() => {});
+  await page.click(`[data-g=qFmt] button[data-v="${fmt}"]`);
   await page.click('#qGo');
+  await page.waitForFunction(() => !document.querySelector('#game')?.hidden);
+  const isFourPlayerGame = await page.locator('#game').evaluate(el => el.classList.contains('four'));
+  if (isFourPlayerGame !== (fmt === '4')) throw new Error(`Le format ${fmt} joueurs n'a pas été appliqué`);
   await page.waitForTimeout(3500);
   let played = 0;
   for (let i = 0; i < 400; i++) {
@@ -43,7 +55,11 @@ for (const fmt of ['3', '4']) {
         played++;
       } catch {}
     }
-    if (await page.isVisible('#modal:not([hidden]) button[data-a]')) { reachedEnd = true; break; }
+    const resultTitle = (await page.locator('#mbox .sign').textContent().catch(() => '')) || '';
+    if (!await page.locator('#modal').evaluate(el => el.hidden) && /^(MANCHE|FIN DE PARTIE)/.test(resultTitle.trim())) {
+      reachedEnd = true;
+      break;
+    }
     await page.waitForTimeout(250);
   }
   console.log(`${fmt} joueurs : ${played} dominos posés, fin de manche atteinte : ${reachedEnd}`);

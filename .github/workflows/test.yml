@@ -6,8 +6,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -34,7 +32,7 @@ jobs:
         run: cd game && npx vite build
       - name: Jouer des parties dans un vrai navigateur
         run: |
-          cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+          cd tests && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
           cd .. && node tests/smoke.mjs game/dist
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
@@ -44,6 +42,9 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
