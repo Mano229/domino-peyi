@@ -34,6 +34,7 @@ function refresh(){
  setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
+ setH($("#prRank"),rankPanelHTML());setH($("#prHist"),histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
  setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
  setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
@@ -120,6 +121,7 @@ $("#shopItems").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)re
  if(kind==="sk")SV.skin=id;else if(kind==="vr")SV.glass=id;else SV.table=id;save();refresh()};
 $("#prName").oninput=e=>{const v=e.target.value.trim();SV.name=v?clean(v):"";save();$("#tName").textContent=myName().toUpperCase()};
 $("#prName").onchange=()=>syncPlayer();
+$("#profile").addEventListener("click",e=>{const b=e.target.closest("#prRank button[data-a]");if(!b)return;SFX.tick();if(b.dataset.a==="kes")openChest(+b.dataset.i||0);else if(b.dataset.a==="card")shareCard()});
 $("#prAvs").onclick=e=>{const b=e.target.closest("button[data-av]");if(!b)return;SV.av=+b.dataset.av;save();syncPlayer();SFX.tick();refresh()};
 go("#reset",()=>modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TOUT EFFACER ?</span><p style="text-align:center;margin-top:10px">Tes pièces, trophées, carrière, achats et badges seront perdus sur ce téléphone, et ta ligne sera retirée du classement.</p><div class="mact"><button class="b3 g" data-a="close">Annuler</button><button class="b3 r" data-a="reset">Effacer</button></div>`));
 $("#hand").onclick=e=>{const b=e.target.closest(".ht");if(!b||!G)return;if(b.classList.contains("ok"))SFX.pick();const S=G.S,v=G.view,id=S.hands[v][+b.dataset.k];if(id==null||id<0)return;
@@ -150,6 +152,8 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="reset"){const pid=SV.pid,sec=SV.sec;unpublish();try{localStorage.removeItem(KEY)}catch(e){}SV=JSON.parse(JSON.stringify(DEF));SV.pid=pid;SV.sec=sec;save();closeModal();show("home");welcome()}
  else if(a==="welcome"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);SV.welcomed=true;save();syncPlayer();closeModal();refresh();setTimeout(firstMinute,150)}
  else if(a==="tuto")startTuto();
+ else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);
+ else if(a==="card")shareCard();
  else if(a==="rulesTxt")modal(RULES);
  else if(a==="tutoEnd")tutoFinish();
  else if(a==="tutoPlay"){closeModal();$("#qGo").click()}};
@@ -166,7 +170,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp"}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
 fillIcons();refresh();show("home");
-if(!SV.welcomed||!SV.name)welcome();else syncPlayer();
+{const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
 /*DEV*/window.__net=()=>NET&&NET.L;window.__vc=VC;window.__dp={get G(){return G},get SV(){return SV},aiStep,opts,startGame,deal,applyAct,evalMove,champOf,cochons,showShame,shareResult};/*END*/

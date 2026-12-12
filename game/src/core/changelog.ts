@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.6.0',
+    date: '2026-12-12',
+    items: [
+      'Rangs : Bronz, Lajan, Lò, Platin, Dyaman, avec 3 divisions chacun (sauf Dyaman)',
+      'Saisons d’un mois : récompense selon ton meilleur rang, puis tu gardes 40 % de tes points',
+      'Kès à gagner à chaque victoire (meilleur kès si tu mets quelqu’un cochon) : pièces et parfois des dominos, une table ou un verre',
+      'Historique de tes 20 dernières parties et carte de joueur à partager',
+    ],
+  },
+  {
     v: '3.5.0',
     date: '2026-12-12',
     items: [

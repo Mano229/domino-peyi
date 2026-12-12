@@ -174,3 +174,43 @@ body.mopen #game{filter:brightness(.62) saturate(.75)}
 .fm{display:flex;gap:12px;align-items:center;margin:12px 0}
 .fm .ava{width:72px;height:72px;border-radius:16px;flex:none}
 @media (prefers-reduced-motion: reduce){#coach .cring,#coach .cbub{animation:none}}
+
+/* ---------- 3.6 : rangs, kès, istwa ---------- */
+.trk{display:grid;place-items:center;margin-left:2px;filter:drop-shadow(0 2px 0 #0005)}
+.rkbig{display:flex;gap:14px;align-items:center;margin:10px 0}
+.rkbig .rkm{flex:none;filter:drop-shadow(0 4px 0 #0004)}
+.rkinfo{flex:1;display:grid;gap:4px}
+.rkinfo b{font-size:24px;color:var(--lank)}
+.rkinfo small{color:var(--bwa)}
+.rkinfo .bar{height:12px;border-radius:8px;background:#3a1f0e22;overflow:hidden}
+.rkinfo .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--jon),#ffd451);border-radius:8px}
+.kslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.kslot{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;background:#3a1f0e10;border:2px dashed #6b3a1e44;font:inherit;color:var(--lank);min-height:84px;align-content:center}
+button.kslot{border:2px solid var(--bwa);background:#fff8e8;cursor:pointer;animation:kbob 2.2s ease-in-out infinite}
+button.kslot:nth-child(2){animation-delay:-.6s}button.kslot:nth-child(3){animation-delay:-1.2s}
+.kslot small{font-size:11px;text-align:center;line-height:1.1}
+.kslot .kes{width:48px;height:42px}
+@keyframes kbob{50%{transform:translateY(-3px) rotate(-2deg)}}
+.kopen{display:grid;justify-items:center;gap:10px;margin:12px 0}
+.kopen .kes{width:150px;height:130px;filter:drop-shadow(0 8px 0 #0003)}
+.kes.shake{animation:kshake .9s ease-in}
+@keyframes kshake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg) scale(1.04)}60%{transform:rotate(-8deg) scale(1.08)}80%{transform:rotate(8deg) scale(1.12)}}
+.kes .lid{transform-origin:40px 30px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.kes.open .lid{transform:translateY(-14px) rotate(-18deg)}
+.kloot{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.loot{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--jon);border-radius:16px;padding:8px 14px;box-shadow:0 4px 0 #0002}
+.loot b{font-size:28px;color:var(--lank)}
+.loot.it{flex-direction:column;gap:0;border-color:var(--vet)}
+.loot.it b{font-size:20px}.loot.it small{color:var(--bwa);font-size:12px}
+.promo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;padding:6px 12px;border-radius:14px;background:#f5b71c22;border:2px solid var(--jon)}
+.promo b{font-size:20px;color:var(--lank)}
+.kwin{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.kwin .kes{width:46px;height:40px}
+.hrow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:#fff;margin:6px 0;border-left:6px solid #aaa}
+.hrow.w{border-left-color:var(--vet)}.hrow.l{border-left-color:var(--wouj)}.hrow.n{border-left-color:var(--jon)}
+.hres{font-family:"Lilita One";font-size:16px}.hrow.w .hres{color:var(--vet)}.hrow.l .hres{color:var(--wouj)}
+.hop{font-size:13px;color:var(--lank);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdt{font-family:"Lilita One";color:#c98a00}
+.hrow small{grid-column:1/-1;color:#6b3a1e99;font-size:11px}
+@media (prefers-reduced-motion: reduce){button.kslot,.kes.shake{animation:none}}
+.rkm{display:block}.rkbig>div{flex:1;min-width:0}

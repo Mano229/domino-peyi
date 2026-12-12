@@ -99,7 +99,7 @@ input{user-select:text;-webkit-user-select:text}
 
 <div class="app" id="menus">
 <header class="topbar" id="topbar">
- <button class="pcard" id="goProf"><div class="pav"><div class="ava" id="tAv"></div></div><div class="pinfo"><span class="pname lil ol" style="--o:#123a75" id="tName"></span><span class="ptro lil"><i class="cup"></i><span id="tTro">0</span></span></div></button>
+ <button class="pcard" id="goProf"><div class="pav"><div class="ava" id="tAv"></div></div><div class="pinfo"><span class="pname lil ol" style="--o:#123a75" id="tName"></span><span class="ptro lil"><i class="cup"></i><span id="tTro">0</span></span></div><span class="trk" id="tRank"></span></button>
  <div class="road" id="road"><span class="tag">PROCHAIN DÉBLOCAGE</span><i class="cup big"></i><div class="bar"><i id="rdFill"></i><span id="rdTxt"></span></div><div class="gift"></div><span class="lil" id="rdGift" style="font-size:15px"></span></div>
  <div style="display:flex;gap:10px;align-items:flex-start"><div class="coins"><span class="coin"></span><b id="tCoins">0</b></div><button class="gear" id="goSet" aria-label="Paramètres"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
@@ -291,12 +291,14 @@ input{user-select:text;-webkit-user-select:text}
 <section class="scr scroll" id="profile" hidden>
  <div class="hdr" style="margin-bottom:0"><button class="back back-b" aria-label="Retour">‹</button><h2 class="ol">Profil</h2></div>
  <div class="prof">
+  <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">RANG</span><div id="prRank"></div></div>
   <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">TON JOUEUR</span>
    <p class="lab">Pseudo</p><input class="fld" id="prName" maxlength="14" aria-label="Pseudo">
    <div class="avs" id="prAvs"></div>
    <div class="pill" data-g="prTab" style="margin-top:12px;display:flex;justify-content:center"><button data-v="solo" aria-pressed="true">KARYÈ &amp; SOLO</button><button data-v="net">EN LIGNE</button><button data-v="hot">MÊME TÉL.</button></div>
    <div class="stats" id="prStats" style="margin-top:10px"></div>
   </div>
+  <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">ISTWA</span><div id="prHist"></div></div>
   <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">BADJ</span><div id="prBadges"></div></div>
  </div>
 </section>

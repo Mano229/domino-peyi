@@ -124,7 +124,7 @@ function partieModal(){
   if(me>=0&&coch.includes(me))M.cochd++;
   if(totGames()>=10)badge("ten");
   if(G.kind==="hot")dt=0;
-  SV.coins+=gain;addTro(dt);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
+  SV.coins+=gain;addTro(dt);G.rk=rankAfter(win,nul,dt,nC,S,me);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
   if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen",(me+1)%S.n),300)}else if(!nul)SFX.lose();
  }
  const nm=i=>esc(S.seats[i].n);
@@ -132,13 +132,13 @@ function partieModal(){
  const shb=`<button class="b3 bl" data-a="shareres">Partager</button>`;
  const btns=ctl()?`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}<button class="b3" data-a="again">Rejouer</button></div>`:`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}</div><p class="wait">L'hôte peut relancer une partie.</p>`;
  const title=nul?"Partie nulle : égalité en tête":win&&G.kind!=="hot"?"Ou genyen pati a !":nm(c)+(S.team?" et son équipier gagnent":" gagne la partie");
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${stars(S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${btns}`);popIn($$("#mbox .stars i.f"));
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${stars(S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${rankLineHTML(G.rk)}${btns}`);popIn($$("#mbox .stars i.f"));
 }
 function nextManche(){if(!G)return;clearTimeout(G.autoT);deal(G.S);G.hold=Date.now()+3000;commit();setTimeout(()=>{if(G)render()},3100)}
 function rematch(){const o=G.S;clearTimeout(G.autoT);G.S=newState(o.seats.map(s=>Object.assign({},s)),o.mode,{team:o.team,fs:o.fs?"nul":"pts"});Object.assign(G,{co:{},okKey:"",lastClk:0,seenMsg:0,mk:null,lastManche:0,ended:false});deal(G.S);closeModal();vsScreen();G.hold=Date.now()+5600;commit()}
 function leaveGame(abandon){
  if(typeof coachHide==="function")coachHide();
- if(G&&abandon&&!G.ended&&!(G.tuto&&!G.tuto.real)&&G.kind!=="hot"&&meSeat()>=0&&G.S.seats[meSeat()]){SV.ms[bucket()].games++;addTro(-3);save();syncPlayer();setTimeout(()=>toast("Abandon : −3 trophées"),300)}
+ if(G&&abandon&&!G.ended&&!(G.tuto&&!G.tuto.real)&&G.kind!=="hot"&&meSeat()>=0&&G.S.seats[meSeat()]){SV.ms[bucket()].games++;addTro(-3);addSP(-3);{const S=G.S,me=meSeat();histAdd({r:"a",mode:S.mode,n:S.n,team:!!S.team,opp:S.seats.filter((_,i)=>i!==me).map(s=>s.n),dt:-3})}save();syncPlayer();setTimeout(()=>toast("Abandon : −3 trophées"),300)}
  if(G&&G.kind==="host"&&NET&&NET.L)NET.L.send("end",{});
  netLeave();const back=G&&G.lvl!=null;if(G)clearTimeout(G.autoT);G=null;closeModal();$("#cover").hidden=true;$("#vsBox").innerHTML="";$("#bnBox").innerHTML="";$("#shame").hidden=true;show(back?"career":"home");
 }
