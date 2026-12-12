@@ -56,6 +56,18 @@ for (const fmt of ['3', '4']) {
     await page.locator('#mbox button[data-a=rulesTxt]').click({ timeout: 5000 });
     await page.locator('#mbox button[data-a=close]').click({ timeout: 5000 });
   }
+  await page.click('#goSet');
+  await page.click('[data-g=locale] button[data-v=mq]');
+  if (await page.evaluate(() => document.documentElement.lang) !== 'fr-x-martinique') {
+    throw new Error('La langue créole Matinik n’a pas été appliquée');
+  }
+  await page.reload();
+  await page.waitForTimeout(500);
+  await page.addScriptTag({ content: axe.source });
+  await page.click('#goSet');
+  const mqPressed = await page.getAttribute('[data-g=locale] button[data-v=mq]', 'aria-pressed');
+  if (mqPressed !== 'true') throw new Error('La langue sélectionnée n’a pas été sauvegardée');
+  await page.locator('#settings .back').click();
   await page.click('#goProf');
   await page.waitForFunction(() => !document.querySelector('#profile')?.hidden);
   await checkAccessibility(page, fmt, 'profil');

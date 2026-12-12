@@ -18,6 +18,9 @@ function applySkin(){const k=SKV[SV.skin]||SKV.ivwa,r=document.documentElement.s
 let shopTab="tb",prTab="solo",rkTab="all";
 function refresh(){
  applySkin();
+ SV.locale=normalizeLocale(SV.locale);
+ applyLocale(SV.locale);
+ setSeg("locale",SV.locale);
  coinShow();$("#shCoins").textContent=SV.coins;countUp($("#tTro"),SV.tro);$("#tName").textContent=myName().toUpperCase();setH($("#tAv"),avHTML(SV.av,myName()).replace(/^<div class="ava"[^>]*>|<\/div>$/g,""));$("#tAv").style.setProperty("--ac",CHARS[SV.av]?CHARS[SV.av].c:"#f5b700");
  const inSeg=SV.tro-SV.road*ROAD;$("#rdFill").style.width=Math.min(100,inSeg/ROAD*100)+"%";$("#rdTxt").textContent=inSeg+"/"+ROAD;$("#rdGift").innerHTML=roadGift(SV.road)+' <span class="coin sm"></span>';
  misCheck();
@@ -80,6 +83,7 @@ document.addEventListener("pointerdown",()=>{if(firstTouch)return;firstTouch=tru
 $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=sg.dataset.g;setSeg(g,b.dataset.v);SFX.tick();const v=b.dataset.v;
  if(g==="track"){SV.track=v;save();musStop();musStart()}
  else if(g==="speed"){SV.speed=+v;save()}
+ else if(g==="locale"){SV.locale=normalizeLocale(v);save();applyLocale(SV.locale);setSeg("locale",SV.locale);toast(tr(SV.locale,"draftNotice"))}
  else if(g==="vib"){SV.vib=v==="1";save();vib(30)}
  else if(g==="t3"){SV.t3=v==="1";save();t3Apply()}
  else if(g==="voice"){SV.voice=v==="1";save();if(SV.voice)VOX("domino")}
@@ -165,7 +169,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 /* image de fond */
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp"}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
-fillIcons();refresh();show("home");
+fillIcons();SV.locale=normalizeLocale(SV.locale);applyLocale(SV.locale);setSeg("locale",SV.locale);refresh();show("home");
 if(!SV.welcomed||!SV.name)welcome();else syncPlayer();
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
