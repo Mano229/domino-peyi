@@ -1,6 +1,6 @@
 {
   "name": "domino-peyi",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,5 +25,8 @@
     "typescript-eslint": "^8.75.0",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
   }
 }

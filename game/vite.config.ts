@@ -34,6 +34,7 @@ function legacy(): Plugin {
         "import { CHANGELOG } from '/src/core/changelog';",
         "import { icon } from '/src/ui/icons';",
         "import { logoSvg } from '/src/ui/logo';",
+        "import { qrSVG } from '/src/ui/qr';",
         "import { callAuthority, createAuthorityRoom, joinAuthorityRoom } from '/src/core/authority-client';",
         "import { isJoinPayload, isLobbyPayload, isStatePayload, isPlayerId, parseNetworkAction, acceptNetworkSequence, toEngineAction } from '/src/core/network';",
         "import { shake, countUp, flyCoins, burst, screenIn, popIn, enableDrag } from '/src/ui/juice';",

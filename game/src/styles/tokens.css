@@ -214,3 +214,12 @@ button.kslot:nth-child(2){animation-delay:-.6s}button.kslot:nth-child(3){animati
 .hrow small{grid-column:1/-1;color:#6b3a1e99;font-size:11px}
 @media (prefers-reduced-motion: reduce){button.kslot,.kes.shake{animation:none}}
 .rkm{display:block}.rkbig>div{flex:1;min-width:0}
+
+/* ---------- 3.7 : social ---------- */
+.revt{text-align:center;color:var(--vet);font-size:17px;min-height:1px;margin:6px 0 0}
+.qr{justify-self:center;width:150px;height:150px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 #0004}
+.qr svg{width:100%;height:100%;display:block}
+.b3.wa{background:linear-gradient(#3ddc6c,#1faa4b);text-decoration:none;text-align:center}
+.h2h{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.h2h span{display:flex;gap:6px;align-items:center;background:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+.h2h i{font-style:normal;font-family:"Lilita One"}.h2h i.up{color:var(--vet)}.h2h i.dn{color:var(--wouj)}

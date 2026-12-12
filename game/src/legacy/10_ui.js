@@ -34,7 +34,7 @@ function refresh(){
  setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
- setH($("#prRank"),rankPanelHTML());setH($("#prHist"),histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
+ setH($("#prRank"),rankPanelHTML());setH($("#prHist"),h2hTopHTML()+histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
  setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
  setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
@@ -154,6 +154,7 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="tuto")startTuto();
  else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);
  else if(a==="card")shareCard();
+ else if(a==="rev")wantRematch();
  else if(a==="rulesTxt")modal(RULES);
  else if(a==="tutoEnd")tutoFinish();
  else if(a==="tutoPlay"){closeModal();$("#qGo").click()}};
@@ -173,7 +174,7 @@ fillIcons();refresh();show("home");
 {const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
-/*DEV*/window.__net=()=>NET&&NET.L;window.__vc=VC;window.__dp={get G(){return G},get SV(){return SV},aiStep,opts,startGame,deal,applyAct,evalMove,champOf,cochons,showShame,shareResult};/*END*/
+/*DEV*/window.__net=()=>NET&&NET.L;window.__vc=VC;window.__dp={get G(){return G},get SV(){return SV},get NET(){return NET},set NET(v){NET=v},FMTS,show,renderLobby,revIn,wantRematch,aiStep,opts,startGame,deal,applyAct,evalMove,champOf,cochons,showShame,shareResult};/*END*/
 
 /* ---------- invitations par notification (Web Push) ---------- */
 const PUSHF=SB_URL+"/functions/v1/dp-push";

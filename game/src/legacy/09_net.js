@@ -27,7 +27,7 @@ function lobbyStatus(t){$("#lbSt").textContent=t}
 function noNet(){lobbyStatus("Pas de connexion au serveur. Vérifie ta connexion internet et réessaie. En attendant, vous pouvez jouer sur le même téléphone.")}
 const mySeatObj=()=>({n:myName(),k:"me",av:SV.av,p:SV.pid});
 const emoT={};
-function showEmoMsg(p){if(!G)return;const id=String(p.id||""),now=Date.now();if(now-(emoT[id]||0)<1500)return;emoT[id]=now;const si=G.S.seats.findIndex(s=>s.p===id),t=emoTxt(+p.k);if(si>=0&&t){setBub(si,t);if(/Bonda/.test(t))VOX("bonda",si);else if(/lavé/.test(t))VOX("lave",si);render()}}
+function showEmoMsg(p){if(!G)return;if(+p.k===REV_K){revIn(String(p.id||""));return}const id=String(p.id||""),now=Date.now();if(now-(emoT[id]||0)<1500)return;emoT[id]=now;const si=G.S.seats.findIndex(s=>s.p===id),t=emoTxt(+p.k);if(si>=0&&t){setBub(si,t);if(/Bonda/.test(t))VOX("bonda",si);else if(/lavé/.test(t))VOX("lave",si);render()}}
 async function hostCreate(){
  const code=mkCode(),f=FMTS[segVal("nFmt")||"3"];netLeave();
  NET={role:"host",code,L:null,mode:segVal("nMode")||"classic",fs:segVal("nFs")||"pts",fmt:f,lv:1,seats:[mySeatObj()],keys:{},pk:{},tok:{},lastA:{},started:false,authority:authorityEnabled(),authorityRoom:null,authorityRevision:0};
@@ -142,8 +142,9 @@ function renderLobby(){
  if(!NET)return;const host=NET.role==="host",lob=NET.lobby||{},seats=host?NET.seats:(lob.seats||[]),f=host?NET.fmt:(lob.fmt||FMTS["3"]),fs=host?NET.fs:lob.fs;
  $("#lbCode").textContent=NET.code;
  $("#lbFmt").textContent=fmtTxt(f,fs)+" · "+((host?NET.mode:lob.mode)==="clash"?"Clash":"Klasik");
- $("#lbSeats").innerHTML=RN(f.n).map(i=>{const s=seats[i],tm=f.team?`<small class="tm">Équipe ${i%2+1}</small>`:"";if(!s)return `<div class="seat free"><span class="av"></span><b>Place libre</b>${tm}<small>l'ordi si personne</small></div>`;return `<div class="seat"><span class="av">${avHTML(s.av,s.n)}</span><b>${esc(clean(s.n))}${s.p===SV.pid?" (toi)":""}</b>${tm}<small>${i===0?"hôte":"en ligne"}</small></div>`}).join("");
+ $("#lbSeats").innerHTML=RN(f.n).map(i=>{const s=seats[i],tm=f.team?`<small class="tm">Équipe ${i%2+1}</small>`:"";if(!s)return `<div class="seat free"><span class="av"></span><b>Place libre</b>${tm}<small>l'ordi si personne</small></div>`;return `<div class="seat"><span class="av">${avHTML(s.av,s.n)}</span><b>${esc(clean(s.n))}${s.p===SV.pid?" (toi)":""}</b>${tm}<small>${i===0?"hôte":"en ligne"}${s.p!==SV.pid&&h2hTxt(clean(s.n))?" · "+h2hTxt(clean(s.n)):""}</small></div>`}).join("");
  $("#lbHost").hidden=!host;const lp=$("#lbPush");if(lp)lp.hidden=!host;
+ lobbyExtras();
 }
 /* ---------- chat vocal (WebRTC, signalisation par le canal de la table) ---------- */
 const VC={on:false,mute:false,stream:null,pcs:{},els:{},pend:{},retry:{},ice:null};
