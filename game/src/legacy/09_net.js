@@ -36,7 +36,7 @@ async function hostCreate(){
  const L=connect(code,()=>{lobbyStatus("Table ouverte ! Envoie le code aux autres joueurs.");hostPub()},()=>noNet());
  if(!L)return;NET.L=L;
  L.onBack=()=>hostPub();
- L.h.join=async p=>{if(!NET||NET.role!=="host")return;const id=String(p.id||"").slice(0,40),pk=String(p.pk||"");if(!id||!pk||pk.length>200)return;
+ L.h.join=async p=>{if(!NET||NET.role!=="host")return;if(!isJoinPayload({id:p.id,n:p.n,av:p.av,pk:p.pk,t:p.t||""}))return;const id=p.id,pk=p.pk;
   const seats=NET.started&&G?G.S.seats:NET.seats,si=seats.findIndex(s=>s.p===id);
   if(si>=0){
    if(NET.pk[id]===pk){hostPub();return}
@@ -44,9 +44,9 @@ async function hostCreate(){
    return}
   if(!NET.started&&NET.seats.length<NET.fmt.n){await setKey(id,pk);if(NET.seats.some(s=>s.p===id)||NET.seats.length>=NET.fmt.n)return;NET.seats.push({n:clean(p.n),k:"net",av:Number.isInteger(p.av)&&p.av>=0&&p.av<CHARS.length?p.av:0,p:id});SFX.tick();toast(clean(p.n)+" a rejoint la table");renderLobby()}
   hostPub()};
- L.h.act=async p=>{if(!NET||!NET.started||!G)return;const id=String(p.id||""),key=NET.keys[id];if(!key||typeof p.e!=="string")return;let a;try{a=await dec(key,p.e)}catch(e){return}
-  const si=G.S.seats.findIndex(s=>s.p===id);if(si<0||G.S.seats[si].k!=="net"||typeof a.n!=="number"||a.n<=(NET.lastA[id]||0))return;NET.lastA[id]=a.n;
-  if(applyAct(G.S,si,{t:String(a.t),id:Number.isInteger(a.id)?a.id:-1,s:a.s==="L"?"L":"R",k:String(a.k||"")}))commit();else hostPub()};
+ L.h.act=async p=>{if(!NET||!NET.started||!G)return;if(!isPlayerId(p.id)||typeof p.e!=="string")return;const id=p.id,key=NET.keys[id];if(!key)return;let a;try{a=parseNetworkAction(await dec(key,p.e))}catch(e){return}
+  if(!a||!acceptNetworkSequence(NET.lastA[id]||0,a.n))return;const si=G.S.seats.findIndex(s=>s.p===id);if(si<0||G.S.seats[si].k!=="net")return;NET.lastA[id]=a.n;
+  if(applyAct(G.S,si,toEngineAction(a)))commit();else hostPub()};
  L.h.emo=p=>showEmoMsg(p);
  L.h.rtc=p=>rtcIn(p);
  L.h.bye=p=>{if(!NET)return;const id=String(p.id||"");seatGone(id,true)};
@@ -103,11 +103,11 @@ async function clientJoin(code){
  if(!L)return;NET.L=L;L.onBack=()=>sendJoin();
  NET.wait=setTimeout(()=>{if(NET&&NET.role==="client"&&!NET.hostId)lobbyStatus("Table introuvable. Vérifie le code, et que la personne qui a créé la table l'a toujours ouverte.")},15000);
  const keyFor=async hpk=>{if(hpk&&hpk!==NET.hpk){NET.hpk=hpk;NET.key=await derive(hpk)}};
- L.h.lobby=p=>{NET.cq=(NET.cq||Promise.resolve()).then(async()=>{if(!NET||p.code!==NET.code||!Array.isArray(p.seats))return;NET.lastHeard=Date.now();await keyFor(p.hpk);
+ L.h.lobby=p=>{NET.cq=(NET.cq||Promise.resolve()).then(async()=>{if(!NET||!isLobbyPayload(p)||p.code!==NET.code||!Array.isArray(p.seats))return;NET.lastHeard=Date.now();await keyFor(p.hpk);
   if(p.e&&p.e[SV.pid]&&NET.key){try{const d=await dec(NET.key,p.e[SV.pid]);if(d.t){NET.tok=d.t;lsSet("dptok_"+NET.code,d.t)}}catch(e){}}
   NET.lobby=p;NET.hostId=p.seats[0]&&p.seats[0].p;NET.gotSeat=p.seats.some(s=>s.p===SV.pid);
   const n=(p.fmt&&p.fmt.n)||3;lobbyStatus(NET.gotSeat?"Connecté ! En attente du lancement…":p.seats.length>=n?"La table est pleine.":"Connexion à la table…");if(!G)renderLobby()}).catch(e=>console.error(e))};
- L.h.st=p=>{NET.cq=(NET.cq||Promise.resolve()).then(async()=>{const S=p.S;if(!NET||!S||!Array.isArray(S.seats)||!Array.isArray(S.hands)||!S.n)return;NET.lastHeard=Date.now();await keyFor(p.hpk);
+ L.h.st=p=>{NET.cq=(NET.cq||Promise.resolve()).then(async()=>{if(!NET||!isStatePayload(p))return;const S=p.S;NET.lastHeard=Date.now();await keyFor(p.hpk);
   let mine=null;if(p.e&&p.e[SV.pid]&&NET.key){try{mine=await dec(NET.key,p.e[SV.pid])}catch(e){}}
   if(mine&&mine.t&&mine.t!==NET.tok){NET.tok=mine.t;lsSet("dptok_"+NET.code,mine.t)}
   const ms=S.seats.findIndex(s=>s.p===SV.pid);
