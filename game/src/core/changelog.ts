@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.1.0',
+    date: '2026-12-12',
+    items: [
+      'Nouvelle charte « Lakou » : couleurs madras, bois et lagon partout',
+      'Nouveau logo, écran de démarrage et icône d’appli',
+      'Icônes redessinées dans les menus',
+      'Boutons plus vivants quand tu appuies',
+    ],
+  },
+  {
     v: '3.0.0',
     date: '2026-12-12',
     items: [

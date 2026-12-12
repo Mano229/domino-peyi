@@ -32,7 +32,7 @@ function refresh(){
  setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)}">${avHTML(i,c.n)}</button>`).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
- setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?"✓":""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
+ setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
  setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
  $("#vibRow").hidden=!navigator.vibrate;
@@ -157,7 +157,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 /* image de fond */
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp"}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
-refresh();show("home");
+fillIcons();refresh();show("home");
 if(!SV.welcomed||!SV.name)welcome();else syncPlayer();
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
@@ -178,7 +178,7 @@ async function pushEnable(){
   SV.push=1;save();pushBtn();toast("C'est bon : tes proches peuvent t'appeler à une table")}catch(e){console.warn(e);toast("Impossible d'activer les notifications")}
 }
 async function pushAllow(){if(!SV.push||!SV.pid)return;try{if(await waitSb(3000))getSb().rpc("save_push_allow",{p_id:SV.pid,p_secret:SV.sec,p_allow:SV.fr.slice(-80)})}catch(e){}}
-function pushBtn(){const b=$("#pushOn");if(b){b.textContent=SV.push?"🔔 Invitations activées":"🔔 Recevoir les invitations";b.disabled=!!SV.push}}
+function pushBtn(){const b=$("#pushOn");if(b){b.innerHTML=icon("bell")+(SV.push?"Invitations activées":"Recevoir les invitations");b.disabled=!!SV.push}}
 async function pushInvite(){
  if(!NET||NET.role!=="host")return;const to=SV.fr.slice(-10);if(!to.length){toast("Joue une première partie en ligne avec tes proches, ils seront prévenus la prochaine fois");return}
  try{const r=await fetch(PUSHF,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:SV.pid,secret:SV.sec,code:NET.code,to})});const j=await r.json();
@@ -223,3 +223,6 @@ $("#bugBtn").onclick=()=>{modal(`<h3 class="lil">Signaler un problème</h3><p>Ex
 function newsModal(){const r=CHANGELOG.slice(0,3);modal(`<span class="sign c ol lil" style="--o:#5a2a0a">KISA KI NÈF ?</span>${r.map(x=>`<h3 class="lil" style="margin:12px 0 4px">Version ${esc(x.v)}</h3><ul style="margin:0;padding-left:20px">${x.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")}<div class="mact"><button class="b3" data-a="close">An nou jwé !</button></div>`)}
 {const vt=$("#verTxt");if(vt)vt.textContent="Domino Péyi v"+DP_VERSION;const nb=$("#newsBtn");if(nb)nb.onclick=newsModal;
  if(SV.welcomed&&SV.seenV!==DP_VERSION){setTimeout(()=>{if(!G&&$("#modal").hidden)newsModal()},1200)}SV.seenV=DP_VERSION;save()}
+
+/* fin de l'écran de démarrage : au moins 1,1 s pour voir le logo, puis fondu */
+{const sp=$("#splash");if(sp){const t0=performance.timeOrigin?performance.now():0,wait=Math.max(0,1100-t0);setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),400)},wait)}}

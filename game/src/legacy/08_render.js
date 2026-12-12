@@ -5,7 +5,7 @@ function oppHTML(i){
  const S=G.S,s=S.seats[i],v=G.view<0?0:G.view,turn=S.phase==="play"&&S.turn===i,mt=mates(S,v,i);
  const tag=mt?"partenaire":s.k==="ai"?"ordi":s.k==="away"?"absent · l'ordi joue":s.k==="net"?"en ligne":"joueur";
  const left=turn&&timed(s)&&S.left!=null?` · ${S.left|0}s`:"";
- const pw=S.mode==="clash"&&S.pw&&S.pw[i]?` · ${["p","z","c"].filter(k=>S.pw[i][k]).map(k=>k.toUpperCase()).join("")||"0"}`.replace(" · "," · ⚡"):"";
+ const pw=S.mode==="clash"&&S.pw&&S.pw[i]?` · ${["p","z","c"].filter(k=>S.pw[i][k]).map(k=>k.toUpperCase()).join("")||"0"}`.replace(" · "," · "+icon("lightning","pw")):"";
  return `<div class="fr${mt?" mt":""}">${avHTML(seatAv(s),s.n,s.c)}</div><div class="nm"><b>${esc(s.n)}</b>${stars(S.w[i])}<span class="tagx">${tag}${S.pz[i]?" · boudé":""}${pw}${left}</span></div>${bubHTML(i)}`;
 }
 function render(){

@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { logoSvg } from './src/ui/logo';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'));
 const LEGACY_DIR = resolve(new URL('.', import.meta.url).pathname, 'src/legacy');
@@ -31,13 +32,17 @@ function legacy(): Plugin {
         "import { pick, shuffle, rhex } from '/src/core/random';",
         "import { ALL, T, tt, sum } from '/src/core/tiles';",
         "import { CHANGELOG } from '/src/core/changelog';",
+        "import { icon } from '/src/ui/icons';",
+        "import { logoSvg } from '/src/ui/logo';",
         "import { La, Rb, UNITS, unitOf, mates, RN, say, newState, deal, opts, advance, place, pass, usePow, champOf, endManche, cochons, evalMove, aiPick, applyAct } from '/src/core/engine';",
         `const DP_VERSION = ${JSON.stringify(pkg.version)};`,
       ].join('\n');
       return prelude + '\n' + body;
     },
     transformIndexHtml(html) {
-      return html.replace(/<meta name="dpv" content="[^"]*">/, `<meta name="dpv" content="v${pkg.version}">`);
+      return html
+        .replace(/<meta name="dpv" content="[^"]*">/, `<meta name="dpv" content="v${pkg.version}">`)
+        .replace('<body>', `<body>\n<div id="splash" aria-hidden="true">${logoSvg()}<div class="spl-bar"><i></i></div></div>`);
     },
   };
 }
