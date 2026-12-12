@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { aiPick, applyAct, champOf, cochons, deal, newState, opts, type Seat, type State } from './engine';
-import { seeded, setRng } from './random';
+import { rand, seeded, setRng } from './random';
 import { T } from './tiles';
 
 const seats = (n: number): Seat[] => Array.from({ length: n }, (_, i) => ({ n: `J${i}`, k: 'ai' }));
@@ -21,7 +21,7 @@ function playGame(n: number, opt: { team?: boolean; fs?: string; mode?: string; 
       continue;
     }
     const i = S.turn;
-    if (S.mode === 'clash' && S.pw[i].p && S.pu !== S.tc && Math.random() < 0.05) {
+    if (S.mode === 'clash' && S.pw[i].p && S.pu !== S.tc && rand() < 0.05) {
       if (!applyAct(S, i, { t: 'pow', k: 'p' })) throw new Error('pouvoir refusé');
     }
     const m = aiPick(S, i, opt.lv ?? 1);
@@ -107,6 +107,16 @@ describe('moteur Domino Péyi', () => {
     const S = newState(seats(4), 'classic', { team: true });
     S.w = [3, 0, 3, 0];
     expect(champOf(S)).toBe(0);
+  });
+
+  it('rejoue une simulation à l’identique avec la même graine', () => {
+    const simulate = () => {
+      setRng(seeded(20261212));
+      const { w, phase, res, chain, hands, msgs } = playGame(3, { mode: 'clash', lv: 2 });
+      return { w, phase, res, chain, hands, msgs };
+    };
+
+    expect(simulate()).toEqual(simulate());
   });
 
   const formats: [string, number, { team?: boolean; fs?: string; mode?: string }][] = [

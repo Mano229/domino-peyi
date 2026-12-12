@@ -31,7 +31,7 @@ function refresh(){
   else pv=`<div class="pv" style="background:${x.bg}">${tileAB(4,1,0)}${tileAB(5,5,1)}</div>`;
   return `<div class="panel it${on?" on":""}">${pv}<b>${x.n}</b><button class="b3 sm ${has?"bl":""}" data-id="${x.id}" ${on?"disabled":""}>${on?"Équipé":has?"Équiper":`<span class="coin sm"></span> ${x.p}`}</button></div>`}).join(""));
  if(document.activeElement!==$("#prName"))$("#prName").value=SV.name;
- setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)}">${avHTML(i,c.n)}</button>`).join(""));
+ setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
@@ -71,7 +71,7 @@ const PRIV=`<span class="sign c ol lil" style="--o:#5a2a0a">CONFIDENTIALITÉ</sp
 <p style="margin-top:8px"><b>Parties en ligne</b> : les coups passent par le serveur sans être enregistrés. Chaque main est chiffrée pour son seul joueur. Le vocal passe directement de téléphone à téléphone et n'est jamais enregistré.</p>
 <p style="margin-top:8px">Pas de compte, pas d'e-mail, pas de publicité, pas de traceur. « Tout effacer » supprime aussi ta ligne du classement.</p>
 <div class="mact"><button class="b3" data-a="close">D'accord</button></div>`;
-function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
+function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
 
 /* ---------- événements ---------- */
 let firstTouch=false;
