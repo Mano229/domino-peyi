@@ -57,11 +57,12 @@ function render(){
  if(my&&G.pend)actH=G.pend.map(x=>`<button class="b3 bl sm" data-s="${x.s}">${x.s==="L"?"◀ Sur le "+La(S):"Sur le "+Rb(S)+" ▶"}</button>`).join("");
  else if(my&&!os.length&&!G.swap)actH=`<button class="b3 r" data-pass="1">Mwen boudé</button>`;
  setH($("#act"),actH);
- if(my&&!os.length&&!G.swap){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
+ if(my&&!os.length&&!G.swap&&!(G.tuto&&(!G.tuto.real||G.tuto.cur))){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
  if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
  setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
  if(S.phase==="play"){if(G.mk){G.mk=null;closeModal()}}
- else{const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},S.res&&!S.res.blocked&&S.res.w!=null&&S.phase==="mancheEnd"?1800:1100)}}
+ else{if(G.tuto&&G.tuto.cur)coachHide();const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},S.res&&!S.res.blocked&&S.res.w!=null&&S.phase==="mancheEnd"?1800:1100)}}
+ tutoTick();
  }catch(e){console.error(e)}
 }
 function banner(S){
@@ -92,7 +93,8 @@ function mancheModal(){
   coach+=`<h3 class="lil">Kòch${coachSeats().length>1?" · "+esc(nm(cs)):""}</h3><div class="coach"><p><b>${C.good}/${C.tot}</b> bons choix quand il y avait plusieurs coups possibles.</p>${tips.length?tips.map(x=>"<p>"+esc(x.txt)+"</p>").join(""):"<p>Rien à redire, bien joué.</p>"}${r.w!==cs&&r.pts[cs]>=15?`<p>Il restait ${r.pts[cs]} points en main : pose les gros dominos plus tôt.</p>`:""}</div>`});
  const end=r.champ!==-1,autoTxt=r.auto?`<p class="note">Tout le monde a au moins un point : la partie est finie.</p>`:"";
  let btn;
- if(ctl()){btn=`<div class="mact"><button class="b3" data-a="${end?"partie":"next"}">${end?"Voir le résultat":"Manche suivante"}</button></div>`;
+ if(G.tuto&&!G.tuto.real)btn=tutoEndHTML()+`<div class="mact"><button class="b3" data-a="tutoEnd">Terminer la leçon</button></div>`;
+ else if(ctl()){btn=`<div class="mact"><button class="b3" data-a="${end?"partie":"next"}">${end?"Voir le résultat":"Manche suivante"}</button></div>`;
   if(G.kind==="host"){clearTimeout(G.autoT);const man=S.manche;G.autoT=setTimeout(()=>{if(G&&G.S===S&&S.phase==="mancheEnd"&&S.manche===man){end?finishPartie():nextManche()}},15000);btn+=`<p class="wait">Suite automatique dans 15 secondes.</p>`}}
  else btn=`<p class="wait">${end?"Résultat dans quelques secondes…":"Manche suivante dans 15 secondes…"}</p>`;
  modal(`<span class="sign c ol lil" style="--o:#5a2a0a">MANCHE ${S.manche}</span><h2>${esc(title)}</h2>${autoTxt}${rows}${coach}${btn}`);popIn($$("#mbox .stars i.f"));if(anim)countSeq();
@@ -135,7 +137,8 @@ function partieModal(){
 function nextManche(){if(!G)return;clearTimeout(G.autoT);deal(G.S);G.hold=Date.now()+3000;commit();setTimeout(()=>{if(G)render()},3100)}
 function rematch(){const o=G.S;clearTimeout(G.autoT);G.S=newState(o.seats.map(s=>Object.assign({},s)),o.mode,{team:o.team,fs:o.fs?"nul":"pts"});Object.assign(G,{co:{},okKey:"",lastClk:0,seenMsg:0,mk:null,lastManche:0,ended:false});deal(G.S);closeModal();vsScreen();G.hold=Date.now()+5600;commit()}
 function leaveGame(abandon){
- if(G&&abandon&&!G.ended&&G.kind!=="hot"&&meSeat()>=0&&G.S.seats[meSeat()]){SV.ms[bucket()].games++;addTro(-3);save();syncPlayer();setTimeout(()=>toast("Abandon : −3 trophées"),300)}
+ if(typeof coachHide==="function")coachHide();
+ if(G&&abandon&&!G.ended&&!(G.tuto&&!G.tuto.real)&&G.kind!=="hot"&&meSeat()>=0&&G.S.seats[meSeat()]){SV.ms[bucket()].games++;addTro(-3);save();syncPlayer();setTimeout(()=>toast("Abandon : −3 trophées"),300)}
  if(G&&G.kind==="host"&&NET&&NET.L)NET.L.send("end",{});
  netLeave();const back=G&&G.lvl!=null;if(G)clearTimeout(G.autoT);G=null;closeModal();$("#cover").hidden=true;$("#vsBox").innerHTML="";$("#bnBox").innerHTML="";$("#shame").hidden=true;show(back?"career":"home");
 }

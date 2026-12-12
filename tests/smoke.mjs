@@ -53,6 +53,7 @@ for (const fmt of ['3', '4']) {
   if (await page.isVisible('#wName')) {
     await page.fill('#wName', 'Test');
     await page.click('button[data-a=welcome]');
+    await page.locator('#mbox button[data-a=rulesTxt]').click({ timeout: 5000 });
     await page.locator('#mbox button[data-a=close]').click({ timeout: 5000 });
   }
   await page.click('#goProf');

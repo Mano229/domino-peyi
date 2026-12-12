@@ -19,7 +19,7 @@ function schedule(){
  const S=G.S,tok=++G.tok;
  if(S.phase!=="play")return;
  const k=S.seats[S.turn].k;
- if(k==="ai"||k==="away")setTimeout(()=>{if(G&&G.tok===tok&&ctl())aiStep()},delay());
+ if(k==="ai"||k==="away"){const f=()=>{if(!G||G.tok!==tok||!ctl())return;if(G.tw){setTimeout(f,400);return}aiStep()};setTimeout(f,delay())}
 }
 function aiStep(){
  const S=G.S,i=S.turn,s=S.seats[i],lv=s.k==="away"?1:(s.lv||0);

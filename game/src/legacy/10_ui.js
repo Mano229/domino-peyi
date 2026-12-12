@@ -71,6 +71,7 @@ const PRIV=`<span class="sign c ol lil" style="--o:#5a2a0a">CONFIDENTIALITÉ</sp
 <p style="margin-top:8px"><b>Parties en ligne</b> : les coups passent par le serveur sans être enregistrés. Chaque main est chiffrée pour son seul joueur. Le vocal passe directement de téléphone à téléphone et n'est jamais enregistré.</p>
 <p style="margin-top:8px">Pas de compte, pas d'e-mail, pas de publicité, pas de traceur. « Tout effacer » supprime aussi ta ligne du classement.</p>
 <div class="mact"><button class="b3" data-a="close">D'accord</button></div>`;
+function firstMinute(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">AN NOU JWÉ !</span><div class="fm">${avHTML(CI["Papa Lolo"],"Papa Lolo")}<p>Papa Lolo te montre comment jouer, en <b>une minute</b>, sur une vraie manche.</p></div><div class="mact"><button class="b3" data-a="tuto">Apprendre en jouant</button><button class="b3 g sm" data-a="rulesTxt">Je connais déjà</button></div>`)}
 function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
 
 /* ---------- événements ---------- */
@@ -94,7 +95,7 @@ $("#svol").oninput=e=>{SV.svol=+e.target.value;save();if(SG)SG.gain.value=SV.svo
 $("#svol").onchange=()=>SFX.clack();
 const go=(id,f)=>$(id).onclick=()=>{SFX.tick();f()};
 go("#goCar",()=>show("career"));go("#goFam",()=>show("fam"));go("#goShop",()=>show("shop"));go("#goSet",()=>show("settings"));go("#goProf",()=>show("profile"));go("#goRank",()=>show("rank"));
-go("#goRules",()=>modal(RULES));go("#gRules",()=>modal(RULES));go("#priv",()=>modal(PRIV));
+const RULESX=()=>RULES+`<div class="mact"><button class="b3 o" data-a="tuto">Leçon interactive (1 min)</button></div>`;go("#goRules",()=>modal(RULESX()));go("#gRules",()=>modal(G?RULES:RULESX()));go("#priv",()=>modal(PRIV));
 $$(".back-b").forEach(b=>b.onclick=()=>{SFX.tick();show("home")});
 function botSeats(n,lv,avoid){const used=new Set(avoid||[]),out=[];for(let i=0;i<n;i++){const c=pick(CHARS.filter(x=>!used.has(x.n)));used.add(c.n);out.push({n:c.n,k:"ai",lv,av:CI[c.n],p:null})}return out}
 go("#qGo",()=>{const lv=+SV.q.lv,f=FMTS[SV.q.fmt]||FMTS["3"];startGame("solo",[mySeatObj()].concat(botSeats(f.n-1,lv)),SV.q.mode,null,null,{team:f.team,fs:SV.q.fs})});
@@ -147,7 +148,11 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="quit")leaveGame(false);
  else if(a==="abandon")leaveGame(true);
  else if(a==="reset"){const pid=SV.pid,sec=SV.sec;unpublish();try{localStorage.removeItem(KEY)}catch(e){}SV=JSON.parse(JSON.stringify(DEF));SV.pid=pid;SV.sec=sec;save();closeModal();show("home");welcome()}
- else if(a==="welcome"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);SV.welcomed=true;save();syncPlayer();closeModal();refresh();setTimeout(()=>modal(RULES),150)}};
+ else if(a==="welcome"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);SV.welcomed=true;save();syncPlayer();closeModal();refresh();setTimeout(firstMinute,150)}
+ else if(a==="tuto")startTuto();
+ else if(a==="rulesTxt")modal(RULES);
+ else if(a==="tutoEnd")tutoFinish();
+ else if(a==="tutoPlay"){closeModal();$("#qGo").click()}};
 window.addEventListener("resize",()=>{if(G)requestAnimationFrame(()=>layoutChain(G.S))});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NET){if(NET.role==="host")hostPub();else sendJoin()}});
 /* installation */

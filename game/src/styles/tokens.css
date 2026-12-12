@@ -160,3 +160,17 @@ body.mopen #game{filter:brightness(.62) saturate(.75)}
 .t3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #felt.t3 #chain{z-index:2}
 #felt.t3 #chain .t{visibility:hidden}
+
+/* ---------- 3.5 : leçon interactive ---------- */
+#coach{position:fixed;inset:0;z-index:30;pointer-events:none}
+#coach .cring{position:fixed;border-radius:16px;box-shadow:0 0 0 3px var(--jon),0 0 0 9999px #0007;transition:all .3s cubic-bezier(.3,.7,.4,1);animation:cring 1.4s ease-in-out infinite}
+@keyframes cring{50%{box-shadow:0 0 0 6px var(--jon),0 0 0 9999px #0007}}
+#coach .cbub{position:fixed;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;background:var(--krem);color:var(--lank);border:3px solid var(--bwa);border-radius:18px;padding:10px 12px;box-shadow:0 8px 0 #0004;pointer-events:auto;font-size:15px;line-height:1.35;animation:cbIn .3s cubic-bezier(.3,1.4,.5,1)}
+#coach[data-at=top] .cbub{top:calc(10px + env(safe-area-inset-top))}
+#coach[data-at=bottom] .cbub{bottom:calc(10px + env(safe-area-inset-bottom))}
+#coach .cbub p{flex:1;margin:0}
+#coach .cav .ava{width:48px;height:48px;border-radius:12px;flex:none}
+@keyframes cbIn{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.95)}}
+.fm{display:flex;gap:12px;align-items:center;margin:12px 0}
+.fm .ava{width:72px;height:72px;border-radius:16px;flex:none}
+@media (prefers-reduced-motion: reduce){#coach .cring,#coach .cbub{animation:none}}

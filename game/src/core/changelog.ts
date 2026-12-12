@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.5.0',
+    date: '2026-12-12',
+    items: [
+      'Leçon interactive : Papa Lolo t’apprend à jouer en une minute, sur une vraie manche',
+      '+100 pièces à la fin de ta première leçon',
+      'Dans tes premières parties, un conseil apparaît la première fois que tu dois choisir un bout ou que tu es boudé',
+      'La leçon se relance depuis le bouton « Règ »',
+    ],
+  },
+  {
     v: '3.4.0',
     date: '2026-12-12',
     items: [

@@ -29,7 +29,7 @@ function legacy(): Plugin {
       let body = files.map((f) => `/* ===== ${f} ===== */\n` + readFileSync(resolve(LEGACY_DIR, f), 'utf-8')).join('\n');
       if (prod) body = body.replace(/\/\*DEV\*\/[\s\S]*?\/\*END\*\//g, '');
       const prelude = [
-        "import { pick, shuffle, rhex } from '/src/core/random';",
+        "import { pick, shuffle, rhex, setRng, seeded } from '/src/core/random';",
         "import { ALL, T, tt, sum } from '/src/core/tiles';",
         "import { CHANGELOG } from '/src/core/changelog';",
         "import { icon } from '/src/ui/icons';",
