@@ -1,10 +1,12 @@
 <!doctype html><meta charset="utf-8"><title>voxcheck</title><body><pre id="o">...</pre><script>
-function vsplit(b){const d=b.getChannelData(0),sr=b.sampleRate,W=Math.round(sr*.02),n=Math.floor(d.length/W),e=new Float32Array(n);let mx=0;
+function vsplit(b,N){const d=b.getChannelData(0),sr=b.sampleRate,W=Math.round(sr*.02),n=Math.floor(d.length/W),e=new Float32Array(n);let mx=0;
  for(let i=0;i<n;i++){let s=0;for(let j=i*W,end=j+W;j<end;j++)s+=d[j]*d[j];e[i]=Math.sqrt(s/W);if(e[i]>mx)mx=e[i]}
- const th=mx*.05,gap=Math.round(.6/.02),out=[];let st=-1,last=-1;
- for(let i=0;i<n;i++){if(e[i]>th){if(st<0)st=i;else if(i-last>gap){out.push([st,last]);st=i}last=i}}
- if(st>=0)out.push([st,last]);
- return out.filter(([a,z])=>z-a>=4).map(([a,z])=>[Math.max(0,a*.02-.04),Math.min(b.duration,(z+1)*.02+.1)])}
+ const run=(tf,gs)=>{const th=mx*tf,gap=Math.round(gs/.02),out=[];let st=-1,last=-1;
+  for(let i=0;i<n;i++){if(e[i]>th){if(st<0)st=i;else if(i-last>gap){out.push([st,last]);st=i}last=i}}
+  if(st>=0)out.push([st,last]);return out.filter(([a,z])=>z-a>=6)};
+ let best=null;
+ for(const gs of [.6,.45,.35])for(const tf of [.05,.08,.11,.15,.2,.25,.3]){const o=run(tf,gs);if(o.length===N){best=o;break}if(!best||Math.abs(o.length-N)<Math.abs(best.length-N))best=o}
+ return best.map(([a,z])=>[Math.max(0,a*.02-.05),Math.min(b.duration,(z+1)*.02+.12)])}
 (async()=>{const o=document.getElementById("o");let t="";const AC=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,44100,44100);
-for(const n of (new URLSearchParams(location.search).get("s")||"h1,h2").split(",")){try{const a=await (await fetch("https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/vox/set_"+n+".mp3?x="+Date.now())).arrayBuffer();const b=await AC.decodeAudioData(a);const s=vsplit(b);t+=n+" dur="+b.duration.toFixed(2)+" segs="+s.length+" : "+s.map(x=>x[0].toFixed(2)+"-"+x[1].toFixed(2)).join(" ")+"\n"}catch(e){t+=n+" ERR "+e+"\n"}}o.textContent=t})();
+for(const n of (new URLSearchParams(location.search).get("s")||"h1,h2").split(",")){try{const a=await (await fetch("https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/vox/set_"+n+".mp3?x="+Date.now())).arrayBuffer();const b=await AC.decodeAudioData(a);const s=vsplit(b,12);t+=n+" dur="+b.duration.toFixed(2)+" segs="+s.length+" : "+s.map(x=>x[0].toFixed(2)+"-"+x[1].toFixed(2)).join(" ")+"\n"}catch(e){t+=n+" ERR "+e+"\n"}}o.textContent=t})();
 </script>
