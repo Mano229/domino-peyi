@@ -84,7 +84,7 @@ const fmtTxt=(f,fs)=>(f.team?"2 contre 2":f.n+" joueurs")+(fs==="nul"?" · fèm�
 const KEY="dominoPeyiApp1"/*DEV*/+(new URLSearchParams(location.search).get("alt")||"")/*END*/;
 const rid=()=>([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const MS0=()=>({games:0,wins:0,mw:0,coch:0,cochd:0});
-const DEF={name:"",av:4,coins:150,tro:0,road:0,skins:["ivwa"],tables:["vet"],glasses:["dlo"],skin:"ivwa",table:"vet",glass:"dlo",career:0,done:[],track:"zouk",mvol:.5,svol:.8,vib:true,t3:true,tuto:false,tips:[],voice:true,rank:true,speed:1,locale:"fr",bd:{},ms:{solo:MS0(),net:MS0(),hot:MS0()},fr:[],mis:{d:"",p:{},c:{}},welcomed:false,q:{mode:"classic",lv:"1",fmt:"3",fs:"pts"}};
+const DEF={name:"",av:4,coins:150,tro:0,road:0,skins:["ivwa"],tables:["vet"],glasses:["dlo"],skin:"ivwa",table:"vet",glass:"dlo",career:0,done:[],track:"zouk",mvol:.5,svol:.8,vib:true,t3:true,tuto:false,tips:[],ss:null,ks:[],hist:[],voice:true,rank:true,speed:1,locale:"fr",bd:{},ms:{solo:MS0(),net:MS0(),hot:MS0()},fr:[],mis:{d:"",p:{},c:{}},welcomed:false,q:{mode:"classic",lv:"1",fmt:"3",fs:"pts"}};
 /* transfert du profil depuis l'ancienne adresse (lovable.app) : …#import=<profil encodé> */
 try{const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);if(m){const j=decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))));const d=JSON.parse(j);const cur=JSON.parse(localStorage.getItem(KEY)||"null");
  if(d&&d.pid&&d.sec&&(!cur||!cur.welcomed||(cur.tro||0)+(cur.coins||0)<=(d.tro||0)+(d.coins||0)))localStorage.setItem(KEY,JSON.stringify(d));history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
