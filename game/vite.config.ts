@@ -30,6 +30,7 @@ function legacy(): Plugin {
       const prelude = [
         "import { pick, shuffle, rhex } from '/src/core/random';",
         "import { ALL, T, tt, sum } from '/src/core/tiles';",
+        "import { CHANGELOG } from '/src/core/changelog';",
         "import { La, Rb, UNITS, unitOf, mates, RN, say, newState, deal, opts, advance, place, pass, usePow, champOf, endManche, cochons, evalMove, aiPick, applyAct } from '/src/core/engine';",
         `const DP_VERSION = ${JSON.stringify(pkg.version)};`,
       ].join('\n');

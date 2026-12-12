@@ -218,3 +218,8 @@ $("#bugBtn").onclick=()=>{modal(`<h3 class="lil">Signaler un problème</h3><p>Ex
  $("#bugGo").onclick=async()=>{const m=$("#bugTx").value.trim();if(m.length<3){toast("Écris quelques mots");return}
   const info={v:(document.querySelector('meta[name=dpv]')||{}).content||"",ua:navigator.userAgent.slice(0,200),w:innerWidth,h:innerHeight,pwa:!!standalone,url:location.host+location.pathname,online:!!(typeof NET!=="undefined"&&NET),errs:ERRS};
   try{if(!await waitSb(5000))throw 0;const r=await getSb().rpc("send_report",{p_pid:SV.pid||null,p_name:SV.name||"",p_msg:m,p_info:info});if(r.error)throw r.error;closeModal();toast("Merci ! Problème envoyé")}catch(e){toast("Envoi impossible, réessaie dans un moment")}}};
+
+/* ---------- version et « Quoi de neuf » ---------- */
+function newsModal(){const r=CHANGELOG.slice(0,3);modal(`<span class="sign c ol lil" style="--o:#5a2a0a">KISA KI NÈF ?</span>${r.map(x=>`<h3 class="lil" style="margin:12px 0 4px">Version ${esc(x.v)}</h3><ul style="margin:0;padding-left:20px">${x.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")}<div class="mact"><button class="b3" data-a="close">An nou jwé !</button></div>`)}
+{const vt=$("#verTxt");if(vt)vt.textContent="Domino Péyi v"+DP_VERSION;const nb=$("#newsBtn");if(nb)nb.onclick=newsModal;
+ if(SV.welcomed&&SV.seenV!==DP_VERSION){setTimeout(()=>{if(!G&&$("#modal").hidden)newsModal()},1200)}SV.seenV=DP_VERSION;save()}
