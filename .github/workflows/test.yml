@@ -1,16 +1,52 @@
-name: Test du jeu
+name: Tester et publier le jeu
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
-      - run: node tests/smoke.mjs .
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - name: Installer
+        run: cd game && npm ci --no-audit --no-fund
+      - name: Types
+        run: cd game && npx tsc --noEmit
+      - name: Propreté du code
+        run: cd game && npx eslint src
+      - name: Règles du jeu (10 000 parties simulées)
+        run: cd game && npx vitest run
+      - name: Construire
+        run: cd game && npx vite build
+      - name: Jouer des parties dans un vrai navigateur
+        run: |
+          cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+          cd .. && node tests/smoke.mjs game/dist
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: game/dist
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

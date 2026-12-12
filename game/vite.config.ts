@@ -1,0 +1,49 @@
+import { defineConfig, type Plugin } from 'vite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'));
+const LEGACY_DIR = resolve(new URL('.', import.meta.url).pathname, 'src/legacy');
+const VIRTUAL = 'virtual:legacy';
+
+/**
+ * Migration progressive : l'ancien code (src/legacy, scripts qui partagent leurs variables)
+ * est assemblé dans UN module, qui reçoit le moteur TypeScript (src/core) par des imports.
+ * Chaque fichier legacy migré vers un vrai module sort de ce dossier.
+ */
+function legacy(): Plugin {
+  let prod = false;
+  return {
+    name: 'domino-peyi-legacy',
+    configResolved(c) {
+      prod = c.command === 'build';
+    },
+    resolveId(id) {
+      return id === VIRTUAL ? '\0' + VIRTUAL : null;
+    },
+    load(id) {
+      if (id !== '\0' + VIRTUAL) return null;
+      const files = readdirSync(LEGACY_DIR).filter((f) => f.endsWith('.js')).sort();
+      files.forEach((f) => this.addWatchFile(resolve(LEGACY_DIR, f)));
+      let body = files.map((f) => `/* ===== ${f} ===== */\n` + readFileSync(resolve(LEGACY_DIR, f), 'utf-8')).join('\n');
+      if (prod) body = body.replace(/\/\*DEV\*\/[\s\S]*?\/\*END\*\//g, '');
+      const prelude = [
+        "import { pick, shuffle, rhex } from '/src/core/random';",
+        "import { ALL, T, tt, sum } from '/src/core/tiles';",
+        "import { La, Rb, UNITS, unitOf, mates, RN, say, newState, deal, opts, advance, place, pass, usePow, champOf, endManche, cochons, evalMove, aiPick, applyAct } from '/src/core/engine';",
+        `const DP_VERSION = ${JSON.stringify(pkg.version)};`,
+      ].join('\n');
+      return prelude + '\n' + body;
+    },
+    transformIndexHtml(html) {
+      return html.replace(/<meta name="dpv" content="[^"]*">/, `<meta name="dpv" content="v${pkg.version}">`);
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [legacy()],
+  build: { target: 'es2020', outDir: 'dist', assetsInlineLimit: 0, sourcemap: true },
+  test: { include: ['src/**/*.test.ts'] },
+});
