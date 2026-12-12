@@ -1,6 +1,7 @@
 
 /* ---------- en ligne (Supabase Realtime) ---------- */
 const mkCode=()=>{const A="ABCDEFGHJKLMNPRSTUVWXYZ";let s="";for(let i=0;i<5;i++)s+=pick(A);return s};
+const authorityEnabled=()=>new URLSearchParams(location.search).get("authority")==="1";
 const clean=s=>String(s||"").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮]/g,"").trim().slice(0,14)||"Joueur";
 function waitSb(ms){return new Promise(res=>{const t0=Date.now();(function chk(){if(getSb())return res(true);if(Date.now()-t0>ms)return res(false);setTimeout(chk,200)})()})}
 /* chiffrement : chaque joueur reçoit sa main chiffrée, et signe ses coups */
@@ -29,11 +30,11 @@ const emoT={};
 function showEmoMsg(p){if(!G)return;const id=String(p.id||""),now=Date.now();if(now-(emoT[id]||0)<1500)return;emoT[id]=now;const si=G.S.seats.findIndex(s=>s.p===id),t=emoTxt(+p.k);if(si>=0&&t){setBub(si,t);if(/Bonda/.test(t))VOX("bonda",si);else if(/lavé/.test(t))VOX("lave",si);render()}}
 async function hostCreate(){
  const code=mkCode(),f=FMTS[segVal("nFmt")||"3"];netLeave();
- NET={role:"host",code,L:null,mode:segVal("nMode")||"classic",fs:segVal("nFs")||"pts",fmt:f,lv:1,seats:[mySeatObj()],keys:{},pk:{},tok:{},lastA:{},started:false};
+ NET={role:"host",code,L:null,mode:segVal("nMode")||"classic",fs:segVal("nFs")||"pts",fmt:f,lv:1,seats:[mySeatObj()],keys:{},pk:{},tok:{},lastA:{},started:false,authority:authorityEnabled(),authorityRoom:null,authorityRevision:0};
  show("lobby");renderLobby();lobbyStatus("Connexion…");
  try{await myKeys()}catch(e){lobbyStatus("Ton navigateur ne permet pas le jeu en ligne sécurisé.");return}
  if(!await waitSb(8000)||!NET||NET.code!==code){if(NET&&NET.code===code)noNet();return}
- const L=connect(code,()=>{lobbyStatus("Table ouverte ! Envoie le code aux autres joueurs.");hostPub()},()=>noNet());
+ const L=connect(code,async()=>{lobbyStatus("Table ouverte ! Envoie le code aux autres joueurs.");if(NET.authority){try{const format=f.team?"team-4":f.n===3?"classic-3":"classic-4";const room=await createAuthorityRoom(getSb(),{playerId:SV.pid,secret:SV.sec,name:myName(),avatar:SV.av,format,code});NET.authorityRoom=room.id;NET.authorityRevision=room.revision}catch(e){lobbyStatus("Serveur autoritaire indisponible : relance le mode classique.");}}hostPub()},()=>noNet());
  if(!L)return;NET.L=L;
  L.onBack=()=>hostPub();
  L.h.join=async p=>{if(!NET||NET.role!=="host")return;if(!isJoinPayload({id:p.id,n:p.n,av:p.av,pk:p.pk,t:p.t||""}))return;const id=p.id,pk=p.pk;
@@ -75,7 +76,9 @@ function hostStart(){
  if(!NET||NET.role!=="host")return;
  const seats=NET.seats.map(s=>Object.assign({},s)),used=new Set(seats.map(s=>s.n));
  while(seats.length<NET.fmt.n){const c=pick(CHARS.filter(x=>!used.has(x.n)));used.add(c.n);seats.push({n:c.n,k:"ai",lv:NET.lv,av:CI[c.n],p:null})}
- NET.started=true;startGame("host",seats,NET.mode,null,null,{team:NET.fmt.team,fs:NET.fs});
+ NET.started=true;
+ if(NET.authority&&NET.authorityRoom){callAuthority(SB_URL,SB_KEY,{operation:"start",roomId:NET.authorityRoom,playerId:SV.pid,secret:SV.sec}).then(r=>{startGame("host",seats,NET.mode,null,null,{team:NET.fmt.team,fs:NET.fs});if(r.state&&isStatePayload({S:r.state})){G.S=r.state;NET.authorityRevision=+r.revision||0;render()}}).catch(e=>{lobbyStatus("Impossible de démarrer la partie autoritaire.");NET.started=false});return}
+ startGame("host",seats,NET.mode,null,null,{team:NET.fmt.team,fs:NET.fs});
 }
 function sendJoin(){if(!NET||!NET.L)return;NET.lastJoin=Date.now();NET.L.send("join",{id:SV.pid,n:myName(),av:SV.av,pk:KPpub,t:NET.tok||lsGet("dptok_"+NET.code)||""})}
 setInterval(()=>{
@@ -95,11 +98,11 @@ async function clientJoin(code){
  code=String(code||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
  if(code.length<4){toast("Le code fait 5 lettres");return}
  netLeave();
- NET={role:"client",code,L:null,lobby:null,hostId:null,gotSeat:false,lastHeard:0,key:null,hpk:"",tok:lsGet("dptok_"+code)||"",an:0};
+ NET={role:"client",code,L:null,lobby:null,hostId:null,gotSeat:false,lastHeard:0,key:null,hpk:"",tok:lsGet("dptok_"+code)||"",an:0,authority:authorityEnabled(),authorityRoom:null,authorityRevision:0};
  show("lobby");renderLobby();lobbyStatus("Connexion…");
  try{await myKeys()}catch(e){lobbyStatus("Ton navigateur ne permet pas le jeu en ligne sécurisé.");return}
  if(!await waitSb(8000)||!NET||NET.code!==code){if(NET&&NET.code===code)noNet();return}
- const L=connect(code,()=>{lobbyStatus("Recherche de la table "+code+"…");sendJoin()},()=>noNet());
+ const L=connect(code,async()=>{lobbyStatus("Recherche de la table "+code+"…");if(NET.authority){try{const room=await joinAuthorityRoom(getSb(),{code,playerId:SV.pid,secret:SV.sec,name:myName(),avatar:SV.av});NET.authorityRoom=room.id;NET.authorityRevision=0}catch(e){lobbyStatus("Serveur autoritaire indisponible : relance le mode classique.");}}sendJoin()},()=>noNet());
  if(!L)return;NET.L=L;L.onBack=()=>sendJoin();
  NET.wait=setTimeout(()=>{if(NET&&NET.role==="client"&&!NET.hostId)lobbyStatus("Table introuvable. Vérifie le code, et que la personne qui a créé la table l'a toujours ouverte.")},15000);
  const keyFor=async hpk=>{if(hpk&&hpk!==NET.hpk){NET.hpk=hpk;NET.key=await derive(hpk)}};
@@ -124,7 +127,8 @@ async function clientJoin(code){
  L.h.end=()=>hostGone("La personne qui avait créé la table l'a fermée.");
 }
 function netSend(a){if(!NET||!NET.L||!NET.key)return;NET.an++;const body={t:a.t,id:a.id==null?-1:a.id,s:a.s||"R",k:a.k||"",n:NET.an};
- enc(NET.key,body).then(e=>{const pl={id:SV.pid,e};NET.L.send("act",pl);setTimeout(()=>{if(G&&G.pending&&NET&&NET.L)NET.L.send("act",pl)},1500)}).catch(()=>{})}
+ enc(NET.key,body).then(e=>{const pl={id:SV.pid,e};NET.L.send("act",pl);setTimeout(()=>{if(G&&G.pending&&NET&&NET.L)NET.L.send("act",pl)},1500)}).catch(()=>{});
+ if(NET.authority&&NET.authorityRoom){NET.authorityRevision++;callAuthority(SB_URL,SB_KEY,{operation:"action",roomId:NET.authorityRoom,playerId:SV.pid,secret:SV.sec,revision:NET.authorityRevision,action:{t:a.t,id:a.id,s:a.s,k:a.k}}).then(r=>{if(r.state&&isStatePayload({S:r.state})){G.S=r.state;G.pending=false;NET.authorityRevision=+r.revision||NET.authorityRevision;render()}}).catch(e=>{NET.authorityRevision=Math.max(0,NET.authorityRevision-1);G.pending=false;render();toast("Action refusée par le serveur")})}}
 function hostGone(why){netLeave();G=null;$("#cover").hidden=true;$("#vsBox").innerHTML="";$("#shame").hidden=true;show("home");modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TABLE FERMÉE</span><p style="text-align:center;margin-top:10px">${esc(why||"La connexion avec la table a été perdue.")}</p><div class="mact"><button class="b3" data-a="close">D'accord</button></div>`)}
 function sendEmote(k){
  if(!G)return;const t=emoTxt(k);if(!t)return;bubble(G.view<0?0:G.view,t);G.emo=false;
