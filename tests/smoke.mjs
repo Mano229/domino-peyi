@@ -79,6 +79,7 @@ for (const fmt of ['3', '4']) {
     const resultTitle = (await page.locator('#mbox .sign').textContent().catch(() => '')) || '';
     if (!await page.locator('#modal').evaluate(el => el.hidden) && /^(MANCHE|FIN DE PARTIE)/.test(resultTitle.trim())) {
       reachedEnd = true;
+      await page.waitForTimeout(400);
       await checkAccessibility(page, fmt, 'résultat');
       break;
     }
