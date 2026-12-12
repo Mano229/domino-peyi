@@ -16,10 +16,11 @@ const server = http.createServer((req, res) => {
 }).listen(8790);
 
 const errors = [];
+const failedFormats = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-let ok = false;
 for (const fmt of ['3', '4']) {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  let reachedEnd = false;
   page.on('pageerror', e => errors.push(`[${fmt} joueurs] ${e.message}`));
   await page.goto('http://localhost:8790/index.html');
   await page.waitForTimeout(500);
@@ -33,7 +34,7 @@ for (const fmt of ['3', '4']) {
   await page.click('#qGo');
   await page.waitForTimeout(3500);
   let played = 0;
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 400; i++) {
     const t = await page.$('.ht.ok');
     if (t) {
       try {
@@ -42,13 +43,27 @@ for (const fmt of ['3', '4']) {
         played++;
       } catch {}
     }
-    if (await page.isVisible('#modal:not([hidden]) button[data-a]')) { ok = true; break; }
+    if (await page.isVisible('#modal:not([hidden]) button[data-a]')) { reachedEnd = true; break; }
     await page.waitForTimeout(250);
   }
-  console.log(`${fmt} joueurs : ${played} dominos posés, fin de manche atteinte : ${ok}`);
+  console.log(`${fmt} joueurs : ${played} dominos posés, fin de manche atteinte : ${reachedEnd}`);
+  if (!reachedEnd) {
+    failedFormats.push(fmt);
+    console.error('État final :', await page.evaluate(() => {
+      return {
+        status: document.querySelector('#status')?.textContent,
+        modal: document.querySelector('#modal')?.textContent,
+        modalHidden: document.querySelector('#modal')?.hidden,
+        hand: document.querySelector('#hand')?.innerText,
+        playableTiles: document.querySelectorAll('#hand .ht.ok').length,
+        actionButtons: document.querySelector('#act')?.innerText,
+        chain: document.querySelector('#chain')?.innerText,
+      };
+    }));
+  }
   await page.close();
 }
 await browser.close(); server.close();
 if (errors.length) { console.error('Erreurs :\n' + errors.join('\n')); process.exit(1); }
-if (!ok) { console.error('Aucune manche terminée'); process.exit(1); }
+if (failedFormats.length) { console.error(`Aucune manche terminée pour : ${failedFormats.join(', ')} joueurs`); process.exit(1); }
 console.log('OK');
