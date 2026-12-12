@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.7.0',
+    date: '2026-12-12',
+    items: [
+      'En ligne, tout le monde peut demander la revanche : quand tous la veulent, elle se lance toute seule',
+      'Le téléphone vibre et le titre clignote quand c’est ton tour et que le jeu est en arrière-plan',
+      'Salon : bouton WhatsApp direct, QR code à scanner, annonce quand quelqu’un rejoint',
+      'Face-à-face : ton score contre chaque proche, dans le salon et dans ton profil',
+    ],
+  },
+  {
     v: '3.6.0',
     date: '2026-12-12',
     items: [
