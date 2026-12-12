@@ -1,4 +1,4 @@
-const C="dp-v7";
+const C="dp-v8";
 const SBS="https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/";
 const PRE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./vendor/supabase.js","./fonts/lilita-400.woff2","./fonts/nunito-600.woff2","./fonts/nunito-800.woff2","./fonts/nunito-900.woff2"].concat([SBS+"m/assets/bg.webp"]).concat(["papalolo","manginette","tontongaby","lucette","tijo","fanfan","dede","rosette","simeon","tipaul"].map(i=>SBS+"c3d/"+i+"_320.jpg"));
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
