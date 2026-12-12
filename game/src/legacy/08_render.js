@@ -80,7 +80,7 @@ function finishPartie(){if(!G||!ctl())return;clearTimeout(G.autoT);G.S.phase="pa
 function mancheModal(){
  const S=G.S,r=S.res,me=meSeat(),key=S.gid+":"+S.manche,myU=me>=0?unitOf(S,me):[],myWin=r.w!=null&&myU.includes(r.w);
  if(!G.aw[key+"m"]){G.aw[key+"m"]=1;const M=SV.ms[bucket()];
-  if(!r.blocked&&r.w!=null)SFX.slam();
+  if(!r.blocked&&r.w!=null){SFX.slam();setTimeout(()=>{shake($(".tbl"),7);const lt=$("#chain .t.new");if(lt){const q=lt.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2)}},320)}
   if(myWin){SV.coins+=10;M.mw++;misAdd("m");badge("first");if(r.blocked)badge("ferme");SFX.win()}
   else if(r.w!=null){if(G.kind==="hot"&&S.seats[r.w].k!=="ai")SFX.win();else SFX.lose()}save()}
  const nm=i=>S.seats[i].n,who=i=>S.team?"l'équipe de "+nm(i):nm(i);
@@ -94,10 +94,10 @@ function mancheModal(){
  if(ctl()){btn=`<div class="mact"><button class="b3" data-a="${end?"partie":"next"}">${end?"Voir le résultat":"Manche suivante"}</button></div>`;
   if(G.kind==="host"){clearTimeout(G.autoT);const man=S.manche;G.autoT=setTimeout(()=>{if(G&&G.S===S&&S.phase==="mancheEnd"&&S.manche===man){end?finishPartie():nextManche()}},15000);btn+=`<p class="wait">Suite automatique dans 15 secondes.</p>`}}
  else btn=`<p class="wait">${end?"Résultat dans quelques secondes…":"Manche suivante dans 15 secondes…"}</p>`;
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">MANCHE ${S.manche}</span><h2>${esc(title)}</h2>${autoTxt}${rows}${coach}${btn}`);
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">MANCHE ${S.manche}</span><h2>${esc(title)}</h2>${autoTxt}${rows}${coach}${btn}`);popIn($$("#mbox .stars i.f"));
 }
 const PIG=`<svg class="pigrun" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="46" rx="40" ry="26" fill="#f6a5b8"/><circle cx="96" cy="38" r="20" fill="#f6a5b8"/><path d="M88 18l6 10-12 2z" fill="#e98aa1"/><ellipse cx="110" cy="42" rx="8" ry="7" fill="#e98aa1"/><circle cx="108" cy="41" r="1.6" fill="#7a2c3e"/><circle cx="113" cy="43" r="1.6" fill="#7a2c3e"/><circle cx="96" cy="32" r="2.6" fill="#222"/><rect x="30" y="64" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="48" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="70" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><path d="M20 40q-10-4-6 6q4 6-4 8" stroke="#e98aa1" stroke-width="3" fill="none"/><ellipse cx="50" cy="56" rx="14" ry="6" fill="#7a4a24" opacity=".8"/><ellipse cx="75" cy="30" rx="8" ry="4" fill="#7a4a24" opacity=".7"/></svg>`;
-function showShame(list){setTimeout(()=>boom("pig"),500);
+function showShame(list){setTimeout(()=>boom("pig"),500);setTimeout(()=>shake($("#game"),10,420),250);
  const S=G.S,me=meSeat(),meIs=me>=0&&list.includes(me)&&G.kind!=="hot";
  SFX.pig();setTimeout(()=>SFX.pig(),800);setTimeout(()=>{const c=G?champOf(G.S):-1;VOX("kochon",c>=0?c:null)},300);setTimeout(boo,1200);
  const tx=meIs?pick(["Sé ou ki kochon ! Alé lavé kò'w nan labou a !","Zéro pwen… ou ka fè lafimen !","Bonda manman'w, pa menm an manche !"]):pick(["Kochon ! Kochon ! Hou ! Hou !","Bonda manman'w, zéro pwen !","Alé lavé kò'w nan labou a !","Zéro manche… ou ka santi kochon !"]);
@@ -129,7 +129,7 @@ function partieModal(){
  const shb=`<button class="b3 bl" data-a="shareres">Partager</button>`;
  const btns=ctl()?`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}<button class="b3" data-a="again">Rejouer</button></div>`:`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}</div><p class="wait">L'hôte peut relancer une partie.</p>`;
  const title=nul?"Partie nulle : égalité en tête":win&&G.kind!=="hot"?"Ou genyen pati a !":nm(c)+(S.team?" et son équipier gagnent":" gagne la partie");
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${stars(S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${btns}`);
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${stars(S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${btns}`);popIn($$("#mbox .stars i.f"));
 }
 function nextManche(){if(!G)return;clearTimeout(G.autoT);deal(G.S);G.hold=Date.now()+3000;commit();setTimeout(()=>{if(G)render()},3100)}
 function rematch(){const o=G.S;clearTimeout(G.autoT);G.S=newState(o.seats.map(s=>Object.assign({},s)),o.mode,{team:o.team,fs:o.fs?"nul":"pts"});Object.assign(G,{co:{},okKey:"",lastClk:0,seenMsg:0,mk:null,lastManche:0,ended:false});deal(G.S);closeModal();vsScreen();G.hold=Date.now()+5600;commit()}
@@ -143,7 +143,7 @@ function leaveGame(abandon){
 function flyTile(S,v){
  if(G.flyClk===S.clk||S.hb==null||!S.clk)return;G.flyClk=S.clk;
  const t=$("#chain .t.new");if(!t||!t.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- let src=null;if(S.hb===v)src=$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
+ const da=G.dropAt&&Date.now()-G.dropAt.t<1500?G.dropAt:null;G.dropAt=null;let src=null;if(S.hb===v)src=da?{getBoundingClientRect:()=>({left:da.x,top:da.y,width:1,height:1})}:$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
  if(!src)return;const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return;
  const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2),r=(Math.random()<.5?-1:1)*(140+Math.random()*80);
  t.classList.add("fly");

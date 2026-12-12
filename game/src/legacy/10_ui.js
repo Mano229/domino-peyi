@@ -1,11 +1,13 @@
 
 /* ---------- écrans ---------- */
 const SCR=["home","career","fam","lobby","shop","rank","profile","settings"];
+let curScr="home";
 function show(id){
+ const prev=curScr;curScr=id;
  const g=id==="game";$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
- if(g){requestAnimationFrame(()=>render())}
+ if(g){requestAnimationFrame(()=>render())}else if(prev!==id)screenIn($("#"+id),id==="home"?-1:1);
  if(id==="rank")loadRank();
  if(id==="fam"){const l=(lsGet("dplast")||"").split("|");if(l[0]&&Date.now()-(+l[1]||0)<6*3600e3&&!$("#netCode").value)$("#netCode").value=l[0]}
  refresh();
@@ -16,7 +18,7 @@ function applySkin(){const k=SKV[SV.skin]||SKV.ivwa,r=document.documentElement.s
 let shopTab="tb",prTab="solo",rkTab="all";
 function refresh(){
  applySkin();
- $("#tCoins").textContent=SV.coins;$("#shCoins").textContent=SV.coins;$("#tTro").textContent=SV.tro;$("#tName").textContent=myName().toUpperCase();setH($("#tAv"),avHTML(SV.av,myName()).replace(/^<div class="ava"[^>]*>|<\/div>$/g,""));$("#tAv").style.setProperty("--ac",CHARS[SV.av]?CHARS[SV.av].c:"#f5b700");
+ coinShow();$("#shCoins").textContent=SV.coins;countUp($("#tTro"),SV.tro);$("#tName").textContent=myName().toUpperCase();setH($("#tAv"),avHTML(SV.av,myName()).replace(/^<div class="ava"[^>]*>|<\/div>$/g,""));$("#tAv").style.setProperty("--ac",CHARS[SV.av]?CHARS[SV.av].c:"#f5b700");
  const inSeg=SV.tro-SV.road*ROAD;$("#rdFill").style.width=Math.min(100,inSeg/ROAD*100)+"%";$("#rdTxt").textContent=inSeg+"/"+ROAD;$("#rdGift").innerHTML=roadGift(SV.road)+' <span class="coin sm"></span>';
  misCheck();
  setH($("#mis"),MIS.map(m=>{const p=Math.min(SV.mis.p[m.id]||0,m.g);return `<div class="mi"><span>${m.t}</span><b>${SV.mis.c[m.id]?"Fini":p+"/"+m.g}</b><div class="bar"><i style="width:${p/m.g*100}%"></i></div></div>`}).join(""));
@@ -226,3 +228,19 @@ function newsModal(){const r=CHANGELOG.slice(0,3);modal(`<span class="sign c ol 
 
 /* fin de l'écran de démarrage : au moins 1,1 s pour voir le logo, puis fondu */
 {const sp=$("#splash");if(sp){const t0=performance.timeOrigin?performance.now():0,wait=Math.max(0,1100-t0);setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),400)},wait)}}
+
+/* ---------- pièces qui volent vers le compteur au retour à l'accueil ---------- */
+var COIN_SHOWN=null;
+function coinShow(){const el=$("#tCoins");if(!el)return;if(COIN_SHOWN==null||$("#topbar").hidden||G){if(COIN_SHOWN==null){COIN_SHOWN=SV.coins;el.textContent=SV.coins;el.dataset.v=SV.coins}return}
+ const gain=SV.coins-COIN_SHOWN;if(gain<=0){COIN_SHOWN=SV.coins;countUp(el,SV.coins);return}
+ const from=COIN_SHOWN;COIN_SHOWN=SV.coins;el.textContent=from;el.dataset.v=from;
+ setTimeout(()=>flyCoins({x:innerWidth/2,y:innerHeight/2},el,Math.ceil(gain/10),()=>SFX.coin()).then(()=>countUp(el,SV.coins)),250)}
+/* ---------- glisser un domino de la main jusqu'à la table ---------- */
+enableDrag($("#hand"),{
+ canDrag:el=>!!(G&&el.classList.contains("ok")&&!G.swap&&G.S.phase==="play"&&G.S.turn===G.view),
+ onStart:()=>{SFX.pick();vib(8);$("#felt").classList.add("drop-on")},
+ onEnd:()=>$("#felt").classList.remove("drop-on"),
+ onDrop:(el,x,y)=>{if(!G)return false;const f=$("#felt").getBoundingClientRect();if(x<f.left-30||x>f.right+30||y<f.top-30||y>f.bottom+60)return false;
+  const S=G.S,v=G.view,id=S.hands[v][+el.dataset.k];const o=opts(S,v).filter(x=>x.id===id);if(!o.length)return false;
+  let pickO=o[0];if(o.length===2){const ts=$$("#chain .t");if(ts.length){const L=ts[0].getBoundingClientRect(),R=ts[ts.length-1].getBoundingClientRect();const d=q=>Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y);pickO=o.find(z=>z.s===(d(L)<=d(R)?"L":"R"))||o[0]}}
+  G.dropAt={x,y,t:Date.now()};G.pend=null;act({t:"play",id,s:pickO.s});return true}});

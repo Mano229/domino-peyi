@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.2.0',
+    date: '2026-12-12',
+    items: [
+      'Glisse tes dominos avec le doigt jusqu’à la table',
+      'La table tremble au « Domino ! » et au cochon',
+      'Les pièces gagnées volent jusqu’à ton compteur',
+      'Étoiles qui apparaissent une à une, écrans qui glissent',
+    ],
+  },
+  {
     v: '3.1.0',
     date: '2026-12-12',
     items: [

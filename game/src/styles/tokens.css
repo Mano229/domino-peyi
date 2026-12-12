@@ -109,3 +109,9 @@ body .pill button[aria-pressed='true'] {
 
 .side h3 { text-shadow: 0 2px 0 #0005; }
 .pname { color: #fff; }
+
+/* ---------- glisser-déposer ---------- */
+.hand .ht.ok { touch-action: none; cursor: grab; }
+.drag-ghost { transition: filter 0.1s; will-change: transform; }
+#felt.drop-on { box-shadow: inset 0 0 0 3px #f5b71c, inset 0 0 40px #f5b71c55; transition: box-shadow 0.2s; }
+.fly-coin { width: 28px; height: 28px; }
