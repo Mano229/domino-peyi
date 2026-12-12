@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite';
+import { type Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { logoSvg } from './src/ui/logo';

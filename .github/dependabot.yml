@@ -4,6 +4,10 @@ updates:
     directory: /game
     schedule:
       interval: monthly
+    ignore:
+      # TypeScript 7 (réécrit en Go) n'est pas encore pris en charge par typescript-eslint : on reste en 5.x/6.x
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /tests
     schedule:
