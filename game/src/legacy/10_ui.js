@@ -15,7 +15,7 @@ function show(id){
 function setSeg(g,v){$$(`.pill[data-g="${g}"] button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===String(v)))}
 function segVal(g){const b=$(`.pill[data-g="${g}"] button[aria-pressed="true"]`);return b?b.dataset.v:null}
 function applySkin(){const k=SKV[SV.skin]||SKV.ivwa,r=document.documentElement.style;r.setProperty("--tilebg",k[0]);r.setProperty("--pip",k[1]);r.setProperty("--line",k[2])}
-let shopTab="tb",prTab="solo",rkTab="all";
+let shopTab="ly",prTab="solo",rkTab="all";
 function refresh(){
  applySkin();
  SV.locale=normalizeLocale(SV.locale);
@@ -27,14 +27,9 @@ function refresh(){
  setH($("#mis"),MIS.map(m=>{const p=Math.min(SV.mis.p[m.id]||0,m.g);return `<div class="mi"><span>${m.t}</span><b>${SV.mis.c[m.id]?"Fini":p+"/"+m.g}</b><div class="bar"><i style="width:${p/m.g*100}%"></i></div></div>`}).join(""));
  $("#carTxt").textContent="Karyè · table "+Math.min(SV.career+1,LEVELS.length)+"/"+LEVELS.length;
  setH($("#lvls"),LEVELS.map((L,i)=>{const lock=i>SV.career,done=SV.done.includes(i),tb=TABLES.find(t=>t.id===L.table);return `<button class="panel lv${lock?" lock":""}" data-i="${i}" ${lock?"disabled":""}><div class="img" style="background:${tb.bg}">${avHTML(CI[L.opp[0]],L.opp[0])}<span class="n ol lil">${i+1}</span></div><div class="tx"><h3>${L.n}${L.mode==="clash"?" · Clash":""}</h3><small>${L.lieu} · ${L.opp.join(" & ")}</small><small><span class="coin sm"></span> ${done?"20 (déjà gagnée)":L.prize}</small><span class="b3 sm st ${lock?"g":done?"bl":""}">${lock?"Gagne la table "+i:done?"Rejouer":"Jouer"}</span></div></button>`}).join(""));
- const arr=shopTab==="sk"?SKINS:shopTab==="vr"?GLASSES:TABLES,own=shopTab==="sk"?SV.skins:shopTab==="vr"?SV.glasses:SV.tables,cur=shopTab==="sk"?SV.skin:shopTab==="vr"?SV.glass:SV.table;
- setH($("#shopItems"),arr.map(x=>{const has=own.includes(x.id),on=cur===x.id;let pv;
-  if(shopTab==="sk"){const k=SKV[x.id];pv=`<div class="pv" style="--tilebg:${k[0]};--pip:${k[1]};--line:${k[2]}">${tileAB(6,6,1)}${tileAB(3,5,1)}</div>`}
-  else if(shopTab==="vr")pv=`<div class="pv gl">${x.s}</div>`;
-  else pv=`<div class="pv" style="background:${x.bg}">${tileAB(4,1,0)}${tileAB(5,5,1)}</div>`;
-  return `<div class="panel it${on?" on":""}">${pv}<b>${x.n}</b><button class="b3 sm ${has?"bl":""}" data-id="${x.id}" ${on?"disabled":""}>${on?"Équipé":has?"Équiper":`<span class="coin sm"></span> ${x.p}`}</button></div>`}).join(""));
+ shopRender();
  if(document.activeElement!==$("#prName"))$("#prName").value=SV.name;
- setH($("#prAvs"),CHARS.map((c,i)=>`<button data-av="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join(""));
+ setH($("#prAvs"),CHARS.map((c,i)=>{const ok=charOwned(i);return `<button data-av="${i}" aria-pressed="${SV.av===i}" class="${ok?"":"lock"}" aria-label="${esc(c.n)}${ok?"":", à débloquer dans la boutique"}">${avHTML(i,c.n)}${ok?"":`<span class="lk">${icon("store")}</span>`}</button>`}).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prRank"),rankPanelHTML());setH($("#prHist"),h2hTopHTML()+histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
@@ -76,7 +71,7 @@ const PRIV=`<span class="sign c ol lil" style="--o:#5a2a0a">CONFIDENTIALITÉ</sp
 <p style="margin-top:8px">Pas de compte, pas d'e-mail, pas de publicité, pas de traceur. « Tout effacer » supprime aussi ta ligne du classement.</p>
 <div class="mact"><button class="b3" data-a="close">D'accord</button></div>`;
 function firstMinute(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">AN NOU JWÉ !</span><div class="fm">${avHTML(CI["Papa Lolo"],"Papa Lolo")}<p>Papa Lolo te montre comment jouer, en <b>une minute</b>, sur une vraie manche.</p></div><div class="mact"><button class="b3" data-a="tuto">Apprendre en jouant</button><button class="b3 g sm" data-a="rulesTxt">Je connais déjà</button></div>`)}
-function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
+function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.slice(0,CHARS_FREE).map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
 
 /* ---------- événements ---------- */
 let firstTouch=false;
@@ -120,15 +115,11 @@ $("#lbCopy").onclick=()=>{if(!NET)return;lsSet("dplast",NET.code+"|"+Date.now())
  if(navigator.share)navigator.share({title:"Domino Péyi",text:txt}).catch(()=>{});
  else try{navigator.clipboard.writeText(txt).then(()=>toast("Invitation copiée"),()=>toast("Le code : "+NET.code))}catch(e){toast("Le code : "+NET.code)}};
 go("#lbStart",()=>hostStart());
-$("#shopItems").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;const kind=shopTab,id=b.dataset.id,arr=kind==="sk"?SKINS:kind==="vr"?GLASSES:TABLES,own=kind==="sk"?SV.skins:kind==="vr"?SV.glasses:SV.tables,x=arr.find(z=>z.id===id);
- if(!own.includes(id)){if(SV.coins<x.p){toast("Pas assez de pièces : il t'en manque "+(x.p-SV.coins));return}
-  if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML="Acheter ?";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;refresh()}},2500);return}
-  SV.coins-=x.p;own.push(id);toast(x.n+" acheté !");SFX.coins();if(SV.tables.length>=4)badge("tables");if(SV.glasses.length>=3)badge("vè")}
- if(kind==="sk")SV.skin=id;else if(kind==="vr")SV.glass=id;else SV.table=id;save();refresh()};
+$("#shopItems").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;shopOpen(b.dataset.c,b.dataset.id)};
 $("#prName").oninput=e=>{const v=e.target.value.trim();SV.name=v?clean(v):"";save();$("#tName").textContent=myName().toUpperCase()};
 $("#prName").onchange=()=>syncPlayer();
 $("#profile").addEventListener("click",e=>{const b=e.target.closest("#prRank button[data-a]");if(!b)return;SFX.tick();if(b.dataset.a==="kes")openChest(+b.dataset.i||0);else if(b.dataset.a==="card")shareCard()});
-$("#prAvs").onclick=e=>{const b=e.target.closest("button[data-av]");if(!b)return;SV.av=+b.dataset.av;save();syncPlayer();SFX.tick();refresh()};
+$("#prAvs").onclick=e=>{const b=e.target.closest("button[data-av]");if(!b)return;if(!charOwned(+b.dataset.av)){shopTab="ps";show("shop");refresh();shopOpen("ps",CHARS[+b.dataset.av].id);return}SV.av=+b.dataset.av;save();syncPlayer();SFX.tick();refresh()};
 go("#reset",()=>modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TOUT EFFACER ?</span><p style="text-align:center;margin-top:10px">Tes pièces, trophées, carrière, achats et badges seront perdus sur ce téléphone, et ta ligne sera retirée du classement.</p><div class="mact"><button class="b3 g" data-a="close">Annuler</button><button class="b3 r" data-a="reset">Effacer</button></div>`));
 $("#hand").onclick=e=>{const b=e.target.closest(".ht");if(!b||!G)return;if(b.classList.contains("ok"))SFX.pick();const S=G.S,v=G.view,id=S.hands[v][+b.dataset.k];if(id==null||id<0)return;
  if(S.phase!=="play"||S.turn!==v)return;
@@ -158,6 +149,7 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="reset"){const pid=SV.pid,sec=SV.sec;unpublish();try{localStorage.removeItem(KEY)}catch(e){}SV=JSON.parse(JSON.stringify(DEF));SV.pid=pid;SV.sec=sec;save();closeModal();show("home");welcome()}
  else if(a==="welcome"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);SV.welcomed=true;save();syncPlayer();closeModal();refresh();setTimeout(firstMinute,150)}
  else if(a==="tuto")startTuto();
+ else if(a==="buy"||a==="equip")shopBuy(b.dataset.c,b.dataset.id);
  else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);
  else if(a==="card")shareCard();
  else if(a==="rev")wantRematch();
@@ -174,7 +166,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.navi
 if(isIOS&&!standalone){$("#iosTip").hidden=false;if(!lsGet("dpIosTip")){lsSet("dpIosTip","1");setTimeout(()=>toast("Astuce : Partager → « Sur l'écran d'accueil » pour installer le jeu"),4000)}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)toast("Nouvelle version disponible : ferme et rouvre le jeu")})})}).catch(()=>{});
 /* image de fond */
-{const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp"}
+{const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp";setTimeout(lyeApply,300)}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
 fillIcons();SV.locale=normalizeLocale(SV.locale);applyLocale(SV.locale);setSeg("locale",SV.locale);refresh();show("home");
 {const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}

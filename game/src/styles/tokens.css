@@ -223,3 +223,43 @@ button.kslot:nth-child(2){animation-delay:-.6s}button.kslot:nth-child(3){animati
 .h2h{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .h2h span{display:flex;gap:6px;align-items:center;background:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
 .h2h i{font-style:normal;font-family:"Lilita One"}.h2h i.up{color:var(--vet)}.h2h i.dn{color:var(--wouj)}
+
+/* ---------- 4.0 : boutique ---------- */
+.shopw{overflow-y:auto;flex:1;min-height:0;padding:2px 6px 18px;max-width:980px;width:100%;margin:0 auto}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sit{position:relative;display:grid;gap:4px;padding:8px 8px 10px;border-radius:var(--r-m,18px);background:var(--krem);border:3px solid var(--rc);box-shadow:0 5px 0 #0003;font:inherit;color:var(--lank);text-align:center;cursor:pointer;transition:transform .12s}
+.sit:active{transform:translateY(2px) scale(.98)}
+.sit:focus-visible{outline:3px solid var(--jon);outline-offset:3px}
+.sit.on{box-shadow:0 0 0 3px var(--jon),0 5px 0 #0003}
+.sit.on::after{content:"✓";position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--vet);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 2px 0 #0004}
+.sit.soon{filter:saturate(.55);opacity:.85}
+.sit b{font-family:"Lilita One";font-weight:400;font-size:17px;line-height:1.1}
+.sit .st{font-family:"Lilita One";font-size:15px;color:var(--bwa);display:flex;gap:4px;align-items:center;justify-content:center}
+.rar{justify-self:center;font-size:11px;font-weight:800;letter-spacing:.3px;color:#fff;background:var(--rc);border-radius:20px;padding:1px 9px;margin-top:-14px;position:relative;z-index:1;box-shadow:0 2px 0 #0003}
+.spv{height:110px;border-radius:12px;overflow:hidden;display:flex;gap:6px;align-items:center;justify-content:center;--s:18px}
+.spv.ly{background-size:cover;background-position:center}
+.spv.ly.soon{background:linear-gradient(135deg,#6b3a1e,#3a1f0e);color:#fff3dc;font-family:"Lilita One"}
+.spv.ly.soon span{display:flex;gap:6px;align-items:center}
+.spv.tb{box-shadow:inset 0 0 0 6px #6b3a1a}
+.spv.sk{background:radial-gradient(ellipse at 50% 40%,#2f8a5c,#145c3a 80%)}
+.spv.vr{background:radial-gradient(ellipse at 50% 85%,#c97a3f,#8a4520);padding:8px 0 2px}
+.spv.vr svg{height:100%;width:auto;filter:drop-shadow(0 3px 2px #0005)}
+.spv.ps{background:var(--ac)}
+.spv.ps img{width:100%;height:100%;object-fit:cover}
+.offer{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto auto;column-gap:12px;align-items:center;width:100%;margin:0 0 14px;padding:10px;border-radius:20px;border:3px solid var(--jon);background:linear-gradient(120deg,#fff3dc,#ffe7a6);box-shadow:0 6px 0 #0003;font:inherit;color:var(--lank);text-align:left;cursor:pointer}
+.offer .spv{grid-row:1/4;height:96px}
+.otag{font-family:"Lilita One";color:var(--wouj);font-size:15px}
+.offer b{font-family:"Lilita One";font-weight:400;font-size:22px}
+.oprice{font-family:"Lilita One";font-size:18px;display:flex;gap:6px;align-items:center}
+.oprice s{color:#6b3a1e88}
+.sfiche{display:grid;gap:12px;margin:10px 0}
+.sfiche .spv{height:clamp(150px,34vh,240px);--s:28px;border:3px solid var(--rc)}
+.sinfo{display:grid;gap:4px;text-align:center}
+.sinfo .rar{margin:0}
+.sinfo h2{margin:2px 0 0}
+.sinfo .quote{font-style:italic;color:var(--bwa)}
+@media (min-width:700px) and (orientation:landscape){.sfiche{grid-template-columns:1.2fr 1fr;align-items:center}.sinfo{text-align:left}.sinfo .rar{justify-self:start}}
+#prAvs button.lock .ava{filter:grayscale(.85) brightness(.85)}
+#prAvs button{position:relative}
+#prAvs .lk{position:absolute;right:2px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--jon);display:grid;place-items:center;box-shadow:0 2px 0 #0004}
+#prAvs .lk .ic{width:14px;height:14px}

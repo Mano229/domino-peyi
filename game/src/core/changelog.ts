@@ -7,6 +7,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '4.0.0',
+    date: '2026-12-13',
+    items: [
+      'Nouvelle boutique : Lyé, Tapi, Domino, Bwason et Pèsonaj, avec raretés et fiche détaillée',
+      'Lyé : choisis le décor de ton jeu (Lakou Grann, Ans lanmè, Gran mache… d’autres arrivent)',
+      'Toutes les boissons redessinées, et 4 nouvelles : jus de maracudja, chodo, shrubb, sorbet coco',
+      'Deux nouveaux persos à débloquer : Tatie Sully et Kapitèn Sonson',
+      'Lòfè jodi a : un objet à −30 % chaque jour',
+    ],
+  },
+  {
     v: '3.9.0',
     date: '2026-12-12',
     items: [
