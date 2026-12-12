@@ -7,6 +7,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '3.9.0',
+    date: '2026-12-12',
+    items: [
+      'Nouvelle chanson avec paroles en créole : « An nou jwé domino »',
+      'Elle joue dans les menus, et tu peux la choisir en partie (Mizik en jeu → Chanté)',
+    ],
+  },
+  {
     v: '3.8.0',
     date: '2026-12-12',
     items: [

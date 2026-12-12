@@ -14,15 +14,7 @@ export const LOCALES: readonly LocaleInfo[] = [
   { id: 'gf', label: 'Kréyòl Gwiyanè', htmlLang: 'fr-x-guyane', draft: true },
 ];
 
-type Key =
-  | 'settings'
-  | 'language'
-  | 'play'
-  | 'rules'
-  | 'welcome'
-  | 'yes'
-  | 'no'
-  | 'draftNotice';
+type Key = 'settings' | 'language' | 'play' | 'rules' | 'welcome' | 'yes' | 'no' | 'draftNotice';
 
 const CATALOG: Record<LocaleId, Record<Key, string>> = {
   fr: {
@@ -73,8 +65,7 @@ export const normalizeLocale = (value: unknown): LocaleId =>
 export const localeInfo = (value: unknown): LocaleInfo =>
   LOCALES.find((locale) => locale.id === normalizeLocale(value)) as LocaleInfo;
 
-export const tr = (locale: unknown, key: Key): string =>
-  CATALOG[normalizeLocale(locale)][key];
+export const tr = (locale: unknown, key: Key): string => CATALOG[normalizeLocale(locale)][key];
 
 export const applyLocale = (locale: unknown): LocaleInfo => {
   const info = localeInfo(locale);

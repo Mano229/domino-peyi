@@ -1,7 +1,7 @@
 /* ---------- son : musique du menu et du jeu en fondu, volume égalisé, sons d'interface ---------- */
 const MUS={scene:null,k:null,fadeT:0,an:null,trim:null,normT:0};
 const musLevel=()=>SV.mvol*.7*(MUS.scene==="menu"?.75:1);
-function musWanted(scene){if(scene==="game")return SV.track;if(SV.mmenu==="off")return"off";return SV.mmenu==="same"?SV.track:"lakou"}
+function musWanted(scene){if(scene==="game")return SV.track;if(SV.mmenu==="off")return"off";return SV.mmenu==="same"?SV.track:SV.mmenu==="chante"?"chante":"lakou"}
 
 /* change de musique avec un fondu ; ne fait rien si la bonne musique joue déjà */
 function musScene(scene,force,restart){

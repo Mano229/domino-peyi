@@ -1,7 +1,7 @@
 
 /* musique enregistrée (fichiers) avec repli sur la musique générée */
-const MFILE={zouk:MB+"music/zouk.mp3",kompa:MB+"music/kompa.mp3",biguine:MB+"music/biguine.mp3"};
-const MSYN={zouk:"zouk",kompa:"zouk",biguine:"biguine",bele:"bele",lakou:"lakou"};
+const MFILE={chante:MB+"music/chante1.mp3",zouk:MB+"music/zouk.mp3",kompa:MB+"music/kompa.mp3",biguine:MB+"music/biguine.mp3"};
+const MSYN={chante:"zouk",zouk:"zouk",kompa:"zouk",biguine:"biguine",bele:"bele",lakou:"lakou"};
 let MEL=null,MSRC=null,MBAD={};
 function musFile(k){
  if(!MEL){MEL=new Audio();MEL.crossOrigin="anonymous";MEL.loop=true;MEL.preload="auto";try{MSRC=AC.createMediaElementSource(MEL);musNormInit(MSRC)}catch(e){MSRC=null}
