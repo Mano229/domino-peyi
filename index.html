@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="dpv" content="v3-20261212.0437">
+<meta name="dpv" content="v3-20261212.0449">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domino Péyi</title>
 <meta name="description" content="Le domino martiniquais à 3 ou 4 : contre l'ordi, en famille sur le même téléphone ou en ligne avec un code de table.">
@@ -795,14 +795,34 @@ document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidd
 function vib(ms){if(SV.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* voix */
 const VB={},VBAD={};let vLast=0;
-const VOXV=1;
-function VOX(k){if(!SV.voice||!VOXT[k])return;const now=Date.now();if(now-vLast<450)return;vLast=now;
+const VOXV=2,VXB="https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/vox/";
+/* voix ElevenLabs par personnage : h1/h2 = hommes, f1 = femme ; la vitesse change le timbre pour que chacun ait sa voix */
+const VKEYS=["domino","boude","feme","kochon","pase","zye","chanje","annoujwe","ougenyen","seaw","bonda","lave"];
+const VSET=[["h1",.93],["f1",.94],["h2",.9],["f1",1.06],["h2",1.12],["h1",1.0],["h2",1.0],["f1",1.0],["h1",.86],["h1",1.1]];
+const VSRC={h1:"set",h2:"lines",f1:"lines"},VS={};
+function vsplit(b,N){const d=b.getChannelData(0),sr=b.sampleRate,W=Math.round(sr*.02),n=Math.floor(d.length/W),e=new Float32Array(n);let mx=0;
+ for(let i=0;i<n;i++){let s=0;for(let j=i*W,end=j+W;j<end;j++)s+=d[j]*d[j];e[i]=Math.sqrt(s/W);if(e[i]>mx)mx=e[i]}
+ const run=(tf,gs)=>{const th=mx*tf,gap=Math.round(gs/.02),out=[];let st=-1,last=-1;
+  for(let i=0;i<n;i++){if(e[i]>th){if(st<0)st=i;else if(i-last>gap){out.push([st,last]);st=i}last=i}}
+  if(st>=0)out.push([st,last]);return out.filter(([a,z])=>z-a>=6)};
+ let best=null;
+ for(const gs of [.6,.45,.35,.28,.22,.17])for(const tf of [.05,.08,.11,.15,.2,.25,.3]){const o=run(tf,gs);if(o.length===N){best=o;break}if(!best||Math.abs(o.length-N)<Math.abs(best.length-N))best=o}
+ return best.map(([a,z])=>[Math.max(0,a*.02-.05),Math.min(b.duration,(z+1)*.02+.12)])}
+
+function vload(n){if(VS[n])return VS[n];
+ const dec=a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko)),get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+ if(VSRC[n]==="set")VS[n]=get(VXB+"set_"+n+".mp3?v="+VOXV).then(dec).then(b=>{const s=vsplit(b,VKEYS.length);if(s.length!==VKEYS.length)throw 0;const m={};VKEYS.forEach((k,i)=>m[k]=[b,s[i][0],s[i][1]-s[i][0]]);return m}).catch(()=>null);
+ else VS[n]=Promise.all(VKEYS.map(k=>get(VXB+n+"/"+k+".mp3?v="+VOXV).then(dec).then(b=>[k,[b,0,b.duration]]).catch(()=>null))).then(l=>{const m={};let c=0;l.forEach(x=>{if(x){m[x[0]]=x[1];c++}});return c?m:null});
+ return VS[n]}
+function vpreload(){if(!audio())return;["h1","h2","f1"].forEach(vload)}
+function avOfSeat(si){try{if(G&&si!=null&&G.S.seats[si])return seatAv(G.S.seats[si])}catch(e){}return SV.av}
+function VOX(k,si){if(!SV.voice||!VOXT[k])return;const now=Date.now();if(now-vLast<450)return;vLast=now;
  if(!audio())return;
  const say=()=>{try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOXT[k]);u.lang="fr-FR";u.rate=1.1;u.pitch=.85;u.volume=Math.min(1,SV.svol+.1);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
- if(VBAD[k]){say();return}
- const play=b=>{const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=1.3;s.connect(g);g.connect(SG);s.start()};
- if(VB[k]){play(VB[k]);return}
- const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});get("https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/vox/"+k+".mp3?v="+VOXV).then(a=>new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{VB[k]=b;play(b)}).catch(()=>{VBAD[k]=1;say()});
+ const v=VSET[avOfSeat(si)]||VSET[0];
+ const playSeg=(x,rate)=>{const s=AC.createBufferSource();s.buffer=x[0];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=1.35;s.connect(g);g.connect(SG);s.start(0,x[1],x[2])};
+ vload(v[0]).then(m=>{if(m&&m[k]){playSeg(m[k],v[1]);return}
+  return vload("h1").then(m2=>{if(m2&&m2[k])playSeg(m2[k],v[0]==="f1"?1.22:v[1]);else say()})}).catch(say);
 }
 function boo(){if(!audio())return;const t=AC.currentTime;for(let k=0;k<5;k++)osc("sawtooth",140+k*12,t+k*.05,.15,.06,.9,SG,600,110)}
 
@@ -1015,7 +1035,7 @@ function oppHTML(i){
 function render(){
  if(!G)return;const S=G.S;
  try{
- for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass")SFX.pass()}}}
+ for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass")SFX.pass()}}}
  if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)setTimeout(()=>SFX.clack(),300);G.lastClk=S.clk}
  if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{banner(S);SFX.shuffle()},S.manche===1?3100:250)}
  const v=G.view<0?0:G.view;
@@ -1061,7 +1081,7 @@ function render(){
  else if(my&&!os.length&&!G.swap)actH=`<button class="b3 r" data-pass="1">Mwen boudé</button>`;
  setH($("#act"),actH);
  if(my&&!os.length&&!G.swap){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
- if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw")}}
+ if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
  setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
  if(S.phase==="play"){if(G.mk){G.mk=null;closeModal()}}
  else{const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},1100)}}
@@ -1077,7 +1097,7 @@ function vsScreen(){
  const S=G.S,v=meSeat()<0?0:meSeat(),pos=spots(),cls={A:"p2",B:"p1",C:"p3"};
  const pp=(i,c)=>{const s=S.seats[i];const lab=c==="p0"&&G.kind!=="hot"?'<span class="you">Toi</span>':mates(S,v,i)?'<span class="you mt">Partenaire</span>':"";return `<div class="pp ${c}"><div class="fr">${avHTML(seatAv(s),s.n,s.c)}</div><b class="ol">${esc(s.n)}${lab}</b></div>`};
  $("#vsBox").innerHTML=`<div class="vs"><div class="low"></div>${pos.map(([k,i])=>pp(i,cls[k])).join("")}${pp(v,"p0")}<div class="ttl">An nou<br>jwé !</div><div class="leg ol"><span class="stars"><i class="f"></i><i class="f"></i><i class="f"></i></span>= Victwa !</div></div>`;
- SFX.whoosh();setTimeout(()=>VOX("annoujwe"),600);setTimeout(()=>{$("#vsBox").innerHTML=""},3200);
+ SFX.whoosh();setTimeout(()=>{vpreload();VOX("annoujwe",G?((G.view<0?0:G.view)+1)%G.S.n:null)},600);setTimeout(()=>{$("#vsBox").innerHTML=""},3200);
 }
 function coachSeats(){return G.kind==="client"?[G.view]:G.kind==="hot"?localHumans():[0]}
 function finishPartie(){if(!G||!ctl())return;clearTimeout(G.autoT);G.S.phase="partieEnd";commit()}
@@ -1103,7 +1123,7 @@ function mancheModal(){
 const PIG=`<svg class="pigrun" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="46" rx="40" ry="26" fill="#f6a5b8"/><circle cx="96" cy="38" r="20" fill="#f6a5b8"/><path d="M88 18l6 10-12 2z" fill="#e98aa1"/><ellipse cx="110" cy="42" rx="8" ry="7" fill="#e98aa1"/><circle cx="108" cy="41" r="1.6" fill="#7a2c3e"/><circle cx="113" cy="43" r="1.6" fill="#7a2c3e"/><circle cx="96" cy="32" r="2.6" fill="#222"/><rect x="30" y="64" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="48" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><rect x="70" y="66" width="8" height="12" rx="3" fill="#e98aa1"/><path d="M20 40q-10-4-6 6q4 6-4 8" stroke="#e98aa1" stroke-width="3" fill="none"/><ellipse cx="50" cy="56" rx="14" ry="6" fill="#7a4a24" opacity=".8"/><ellipse cx="75" cy="30" rx="8" ry="4" fill="#7a4a24" opacity=".7"/></svg>`;
 function showShame(list){setTimeout(()=>boom("pig"),500);
  const S=G.S,me=meSeat(),meIs=me>=0&&list.includes(me)&&G.kind!=="hot";
- SFX.pig();setTimeout(()=>SFX.pig(),800);setTimeout(()=>VOX("kochon"),300);setTimeout(boo,1200);
+ SFX.pig();setTimeout(()=>SFX.pig(),800);setTimeout(()=>{const c=G?champOf(G.S):-1;VOX("kochon",c>=0?c:null)},300);setTimeout(boo,1200);
  const tx=meIs?pick(["Sé ou ki kochon ! Alé lavé kò'w nan labou a !","Zéro pwen… ou ka fè lafimen !","Bonda manman'w, pa menm an manche !"]):pick(["Kochon ! Kochon ! Hou ! Hou !","Bonda manman'w, zéro pwen !","Alé lavé kò'w nan labou a !","Zéro manche… ou ka santi kochon !"]);
  let drops="";for(let k=0;k<28;k++)drops+=`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*1.8).toFixed(2)}s;--d:${(14+Math.random()*28)|0}px"></i>`;
  $("#shame").innerHTML=`<div class="shame">${drops}<div class="pigs">${list.map(i=>`<div class="sp"><div class="pf">${avHTML(seatAv(S.seats[i]),S.seats[i].n,S.seats[i].c)}<span class="ear l"></span><span class="ear r"></span><span class="snout"><b></b><b></b></span><span class="mudf"></span></div><b class="ol">${esc(S.seats[i].n)}</b></div>`).join("")}</div><h1 class="ol">KOCHON !</h1><p class="lil">${esc(tx)}</p>${PIG}</div>`;
@@ -1126,7 +1146,7 @@ function partieModal(){
   if(totGames()>=10)badge("ten");
   if(G.kind==="hot")dt=0;
   SV.coins+=gain;addTro(dt);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
-  if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen"),300)}else if(!nul)SFX.lose();
+  if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen",(me+1)%S.n),300)}else if(!nul)SFX.lose();
  }
  const nm=i=>esc(S.seats[i].n);
  const cc=coch.length?`<p class="lil" style="font-size:26px;text-align:center;color:#d7263d;margin-top:6px">Cochon : ${coch.map(i=>i===me&&G.kind!=="hot"?"toi":nm(i)).join(" et ")} !</p>`:"";
@@ -1224,7 +1244,7 @@ function lobbyStatus(t){$("#lbSt").textContent=t}
 function noNet(){lobbyStatus("Pas de connexion au serveur. Vérifie ta connexion internet et réessaie. En attendant, vous pouvez jouer sur le même téléphone.")}
 const mySeatObj=()=>({n:myName(),k:"me",av:SV.av,p:SV.pid});
 const emoT={};
-function showEmoMsg(p){if(!G)return;const id=String(p.id||""),now=Date.now();if(now-(emoT[id]||0)<1500)return;emoT[id]=now;const si=G.S.seats.findIndex(s=>s.p===id),t=emoTxt(+p.k);if(si>=0&&t){setBub(si,t);if(/Bonda/.test(t))VOX("bonda");else if(/lavé/.test(t))VOX("lave");render()}}
+function showEmoMsg(p){if(!G)return;const id=String(p.id||""),now=Date.now();if(now-(emoT[id]||0)<1500)return;emoT[id]=now;const si=G.S.seats.findIndex(s=>s.p===id),t=emoTxt(+p.k);if(si>=0&&t){setBub(si,t);if(/Bonda/.test(t))VOX("bonda",si);else if(/lavé/.test(t))VOX("lave",si);render()}}
 async function hostCreate(){
  const code=mkCode(),f=FMTS[segVal("nFmt")||"3"];netLeave();
  NET={role:"host",code,L:null,mode:segVal("nMode")||"classic",fs:segVal("nFs")||"pts",fmt:f,lv:1,seats:[mySeatObj()],keys:{},pk:{},tok:{},lastA:{},started:false};
@@ -1326,7 +1346,7 @@ function netSend(a){if(!NET||!NET.L||!NET.key)return;NET.an++;const body={t:a.t,
 function hostGone(why){netLeave();G=null;$("#cover").hidden=true;$("#vsBox").innerHTML="";$("#shame").hidden=true;show("home");modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TABLE FERMÉE</span><p style="text-align:center;margin-top:10px">${esc(why||"La connexion avec la table a été perdue.")}</p><div class="mact"><button class="b3" data-a="close">D'accord</button></div>`)}
 function sendEmote(k){
  if(!G)return;const t=emoTxt(k);if(!t)return;bubble(G.view<0?0:G.view,t);G.emo=false;
- if(/Bonda/.test(t))VOX("bonda");else if(/lavé/.test(t))VOX("lave");
+ if(/Bonda/.test(t))VOX("bonda",G.view<0?0:G.view);else if(/lavé/.test(t))VOX("lave",G.view<0?0:G.view);
  if(NET&&NET.L)NET.L.send("emo",{id:SV.pid,k});
  else if(Math.random()<.5){const S=G.S,bots=RN(S.n).filter(i=>S.seats[i].k==="ai");if(bots.length){const i=pick(bots),c=CHARS[CI[S.seats[i].n]];if(c)setTimeout(()=>{if(G){setBub(i,pick(c.l));render()}},900)}}
  render();
