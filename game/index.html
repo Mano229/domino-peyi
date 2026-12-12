@@ -308,8 +308,16 @@ input{user-select:text;-webkit-user-select:text}
 .set input[type=range]{width:100%;accent-color:var(--orange);min-height:40px}
 </style>
 <section class="scr scroll" id="settings" hidden>
- <div class="hdr" style="margin-bottom:0"><button class="back back-b" aria-label="Retour">‹</button><h2 class="ol">Paramèt</h2></div>
+ <div class="hdr" style="margin-bottom:0"><button class="back back-b" aria-label="Retour">‹</button><h2 class="ol" data-i18n="settings">Paramèt</h2></div>
  <div class="panel set"><span class="sign c ol lil" style="--o:#5a2a0a">RÉGLAGES</span>
+  <p class="lab" data-i18n="language">Langue</p>
+  <div class="pill" data-g="locale" style="flex-wrap:wrap" aria-label="Langue">
+   <button data-v="fr" aria-pressed="true">FRANÇAIS</button>
+   <button data-v="mq">MATINIK</button>
+   <button data-v="gp">GWADLOUP</button>
+   <button data-v="gf">GUYANE</button>
+  </div>
+  <p class="hint" data-i18n-draft data-i18n="draftNotice" hidden>Traduction en cours : les textes principaux restent en français.</p>
   <p class="lab">Mizik</p>
   <div class="pill" data-g="track" style="flex-wrap:wrap"><button data-v="zouk">ZOUK</button><button data-v="kompa">KOMPA</button><button data-v="biguine">BIGUINE</button><button data-v="bele">BÈLÈ</button><button data-v="off">OFF</button></div>
   <label>Volume musique<input type="range" id="mvol" min="0" max="1" step="0.05"></label>
