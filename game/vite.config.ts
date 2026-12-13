@@ -1,6 +1,7 @@
 import { type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { logoSvg } from './src/ui/logo';
 
@@ -44,6 +45,20 @@ function legacy(): Plugin {
         `const DP_VERSION = ${JSON.stringify(pkg.version)};`,
       ].join('\n');
       return prelude + '\n' + body;
+    },
+    /** Hors ligne : le service worker garde en cache tous les fichiers construits dès la première visite. */
+    writeBundle(opts, bundle) {
+      const dir = opts.dir || 'dist';
+      const sw = resolve(dir, 'sw.js');
+      if (!existsSync(sw)) return;
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'index.html');
+      const sfx = existsSync(resolve(dir, 'sfx')) ? readdirSync(resolve(dir, 'sfx')).map((f) => 'sfx/' + f) : [];
+      const list = files.concat(sfx).map((f) => './' + f);
+      const hash = createHash('sha1').update(list.join('|')).digest('hex').slice(0, 8);
+      const src = readFileSync(sw, 'utf-8')
+        .replace('"dp-v9"/*BUILD*/', JSON.stringify('dp-' + pkg.version + '-' + hash))
+        .replace('/*ASSETS*/[]', JSON.stringify(list));
+      writeFileSync(sw, src);
     },
     transformIndexHtml(html) {
       return html

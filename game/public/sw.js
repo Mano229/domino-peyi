@@ -1,6 +1,6 @@
-const C="dp-v9";
+const C="dp-v9"/*BUILD*/;
 const SBS="https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/";
-const PRE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./vendor/supabase.js","./vendor/confetti.js","./fonts/lilita-400.woff2","./fonts/nunito-600.woff2","./fonts/nunito-800.woff2","./fonts/nunito-900.woff2"].concat([SBS+"m/assets/bg.webp"]).concat(["papalolo","manginette","tontongaby","lucette","tijo","fanfan","dede","rosette","simeon","tipaul"].map(i=>SBS+"c3d/"+i+"_320.jpg"));
+const PRE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./vendor/supabase.js","./vendor/confetti.js","./fonts/lilita-400.woff2","./fonts/nunito-600.woff2","./fonts/nunito-800.woff2","./fonts/nunito-900.woff2"].concat(/*ASSETS*/[]).concat([SBS+"m/assets/bg.webp"]).concat(["papalolo","manginette","tontongaby","lucette","tijo","fanfan","dede","rosette","simeon","tipaul"].map(i=>SBS+"c3d/"+i+"_320.jpg"));
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(r.url.startsWith(SBS)&&!r.url.includes("/m/music/")){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));return}

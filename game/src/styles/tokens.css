@@ -149,7 +149,7 @@ body .pill button[aria-pressed='true'] {
 /* comptage des points */
 .mrow .ct{display:inline-block;opacity:.45;transition:opacity .15s,transform .15s}
 .mrow .ct.on{opacity:1;transform:translateY(-2px)}
-#mbox .mrow .pt{color:#c98a00;display:inline-block}
+#mbox .mrow .pt{color:#8a5a00;display:inline-block}
 .mrow.win.lit{box-shadow:0 0 0 2px var(--jon),0 0 18px #f5b71c88;border-radius:12px;transition:box-shadow .3s}
 /* quand une fenêtre s'ouvre, le reste s'efface */
 #game{transition:filter .3s}
@@ -210,7 +210,7 @@ button.kslot:nth-child(2){animation-delay:-.6s}button.kslot:nth-child(3){animati
 .hrow.w{border-left-color:var(--vet)}.hrow.l{border-left-color:var(--wouj)}.hrow.n{border-left-color:var(--jon)}
 .hres{font-family:"Lilita One";font-size:16px}.hrow.w .hres{color:var(--vet)}.hrow.l .hres{color:var(--wouj)}
 .hop{font-size:13px;color:var(--lank);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hdt{font-family:"Lilita One";color:#c98a00}
+.hdt{font-family:"Lilita One";color:#8a5a00}
 .hrow small{grid-column:1/-1;color:#6b3a1e99;font-size:11px}
 @media (prefers-reduced-motion: reduce){button.kslot,.kes.shake{animation:none}}
 .rkm{display:block}.rkbig>div{flex:1;min-width:0}

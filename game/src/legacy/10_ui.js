@@ -29,7 +29,7 @@ function refresh(){
  setH($("#lvls"),LEVELS.map((L,i)=>{const lock=i>SV.career,done=SV.done.includes(i),tb=TABLES.find(t=>t.id===L.table);return `<button class="panel lv${lock?" lock":""}" data-i="${i}" ${lock?"disabled":""}><div class="img" style="background:${tb.bg}">${avHTML(CI[L.opp[0]],L.opp[0])}<span class="n ol lil">${i+1}</span></div><div class="tx"><h3>${L.n}${L.mode==="clash"?" · Clash":""}</h3><small>${L.lieu} · ${L.opp.join(" & ")}</small><small><span class="coin sm"></span> ${done?"20 (déjà gagnée)":L.prize}</small><span class="b3 sm st ${lock?"g":done?"bl":""}">${lock?"Gagne la table "+i:done?"Rejouer":"Jouer"}</span></div></button>`}).join(""));
  shopRender();
  if(document.activeElement!==$("#prName"))$("#prName").value=SV.name;
- setH($("#prAvs"),CHARS.map((c,i)=>{const ok=charOwned(i);return `<button data-av="${i}" aria-pressed="${SV.av===i}" class="${ok?"":"lock"}" aria-label="${esc(c.n)}${ok?"":", à débloquer dans la boutique"}">${avHTML(i,c.n)}${ok?"":`<span class="lk">${icon("store")}</span>`}</button>`}).join(""));
+ setH($("#prAvs"),CHARS.map((c,i)=>{const ok=charOwned(i);return `<button data-av="${i}" aria-pressed="${SV.av===i}" class="${ok?"":"lock"}" aria-label="${esc(c.n)} ${esc(ini(c.n))}${ok?"":", à débloquer dans la boutique"}">${avHTML(i,c.n)}${ok?"":`<span class="lk">${icon("store")}</span>`}</button>`}).join(""));
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prRank"),rankPanelHTML());setH($("#prHist"),h2hTopHTML()+histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
@@ -164,7 +164,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPro
 $("#install").onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$("#install").hidden=true}};
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
 if(isIOS&&!standalone){$("#iosTip").hidden=false;if(!lsGet("dpIosTip")){lsSet("dpIosTip","1");setTimeout(()=>toast("Astuce : Partager → « Sur l'écran d'accueil » pour installer le jeu"),4000)}}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)toast("Nouvelle version disponible : ferme et rouvre le jeu")})})}).catch(()=>{});
+if("serviceWorker" in navigator&&!import.meta.env.DEV&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)toast("Mise à jour prête : elle s'installe au prochain lancement")})})}).catch(()=>{});
 /* image de fond */
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp";setTimeout(lyeApply,300)}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");

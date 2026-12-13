@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || '.');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.map': 'application/json', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   const f = fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, 'index.html') : p;
@@ -20,6 +20,41 @@ const errors = [];
 const accessibilityIssues = [];
 const failedFormats = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+/* tests hermétiques : rien ne sort vers Internet (serveur, images distantes, Sentry) */
+const offlineWeb = route => route.abort();
+async function newPage(opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.route(/^https?:\/\/(?!localhost)/, offlineWeb);
+  /* ordis rapides pour que le test reste court */
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem('dominoPeyiApp1')) localStorage.setItem('dominoPeyiApp1', JSON.stringify({ speed: 0.6 })); } catch {} });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(`[${opts?.label || 'page'}] ${e.message}`));
+  return page;
+}
+async function tap(page, sel) {
+  await page.locator(sel).first().evaluate(el => el.scrollIntoView({ block: 'center' }));
+  try { await page.locator(sel).first().click({ timeout: 5000 }); }
+  catch (e) { await page.screenshot({ path: 'tests/tap-fail.png' }); console.error(await page.locator(sel).first().evaluate(el => JSON.stringify([el.getBoundingClientRect(), innerWidth, innerHeight, document.activeElement?.id]))); throw e; }
+}
+const t0 = Date.now();
+const lap = label => console.log(`${label} (${Math.round((Date.now() - t0) / 1000)} s)`);
+async function firstRun(page) {
+  if (await page.isVisible('#wName')) {
+    await page.fill('#wName', 'Test');
+    await page.click('button[data-a=welcome]');
+    await page.waitForTimeout(300);
+    /* la leçon peut démarrer d'office : on la quitte pour tester le reste */
+    if (await page.isVisible('#game')) {
+      await page.click('#quit');
+      await page.locator('#mbox button[data-a=abandon]').click({ timeout: 5000 });
+    }
+    const close = page.locator('#mbox button[data-a=close], #mbox button[data-a=rulesTxt]');
+    for (let i = 0; i < 3 && await close.first().isVisible().catch(() => false); i++) {
+      await close.first().click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(200);
+    }
+  }
+}
 async function checkAccessibility(page, format, screen) {
   const violations = await page.evaluate(async () => {
     const result = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
@@ -32,8 +67,9 @@ async function checkAccessibility(page, format, screen) {
   });
   if (violations.length) accessibilityIssues.push(`[${format} joueurs, ${screen}]\n${JSON.stringify(violations, null, 2)}`);
 }
-for (const fmt of ['3', '4']) {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+const ONLY = process.env.ONLY || '';
+for (const fmt of ONLY ? [] : ['3', '4']) {
+  const page = await newPage({ viewport: { width: 844, height: 390 }, label: fmt + ' joueurs' });
   await page.addInitScript(seed => {
     let state = seed >>> 0;
     Math.random = () => {
@@ -45,17 +81,11 @@ for (const fmt of ['3', '4']) {
     };
   }, Number(fmt));
   let reachedEnd = false;
-  page.on('pageerror', e => errors.push(`[${fmt} joueurs] ${e.message}`));
   await page.goto('http://localhost:8790/index.html');
   await page.waitForTimeout(500);
   await page.addScriptTag({ content: axe.source });
   await checkAccessibility(page, fmt, 'accueil');
-  if (await page.isVisible('#wName')) {
-    await page.fill('#wName', 'Test');
-    await page.click('button[data-a=welcome]');
-    await page.locator('#mbox button[data-a=rulesTxt]').click({ timeout: 5000 });
-    await page.locator('#mbox button[data-a=close]').click({ timeout: 5000 });
-  }
+  await firstRun(page);
   await page.click('#goSet');
   await page.click('[data-g=locale] button[data-v=mq]');
   if (await page.evaluate(() => document.documentElement.lang) !== 'fr-x-martinique') {
@@ -70,6 +100,7 @@ for (const fmt of ['3', '4']) {
   await page.locator('#settings .back').click();
   await page.click('#goProf');
   await page.waitForFunction(() => !document.querySelector('#profile')?.hidden);
+  await page.waitForTimeout(600); /* fin de l'animation d'entrée */
   await checkAccessibility(page, fmt, 'profil');
   await page.locator('#profile .back').click();
   await page.click(`[data-g=qFmt] button[data-v="${fmt}"]`);
@@ -89,7 +120,7 @@ for (const fmt of ['3', '4']) {
         played++;
       } catch {}
     }
-    const resultTitle = (await page.locator('#mbox .sign').textContent().catch(() => '')) || '';
+    const resultTitle = (await page.locator('#mbox .sign').first().textContent({ timeout: 100 }).catch(() => '')) || '';
     if (!await page.locator('#modal').evaluate(el => el.hidden) && /^(MANCHE|FIN DE PARTIE)/.test(resultTitle.trim())) {
       reachedEnd = true;
       await page.waitForTimeout(400);
@@ -98,7 +129,7 @@ for (const fmt of ['3', '4']) {
     }
     await page.waitForTimeout(250);
   }
-  console.log(`${fmt} joueurs : ${played} dominos posés, fin de manche atteinte : ${reachedEnd}`);
+  lap(`${fmt} joueurs : ${played} dominos posés, fin de manche atteinte : ${reachedEnd}`);
   if (!reachedEnd) {
     failedFormats.push(fmt);
     console.error('État final :', await page.evaluate(() => {
@@ -113,6 +144,55 @@ for (const fmt of ['3', '4']) {
       };
     }));
   }
+  await page.close();
+}
+/* boutique : acheter un tapis, changer de lieu */
+{
+  const page = await newPage({ viewport: { width: 844, height: 390 }, label: 'boutique' });
+  await page.goto('http://localhost:8790/index.html');
+  await page.waitForTimeout(500);
+  await firstRun(page);
+  await page.evaluate(() => { const k = 'dominoPeyiApp1'; const d = JSON.parse(localStorage.getItem(k)); d.coins = 3000; localStorage.setItem(k, JSON.stringify(d)); });
+  await page.reload(); await page.waitForTimeout(500);
+  await page.click('#goShop');
+  await page.click('[data-g=shopTab] button[data-v=tb]');
+  await tap(page, '#shopItems .sit[data-id=tapi]');
+  await page.locator('#mbox button[data-a=buy]').click({ timeout: 5000 });
+  await page.click('[data-g=shopTab] button[data-v=ly]');
+  await tap(page, '#shopItems .sit[data-id=plaj]');
+  await page.locator('#mbox button[data-a=buy]').click({ timeout: 5000 });
+  const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('dominoPeyiApp1')));
+  if (sv.table !== 'tapi' || !sv.tables.includes('tapi')) throw new Error('Achat du tapis non enregistré');
+  if (sv.lye !== 'plaj' || !sv.lyes.includes('plaj')) throw new Error('Changement de lieu non enregistré');
+  if (sv.coins >= 3000) throw new Error('Les pièces n’ont pas été débitées');
+  lap('Boutique : achat et changement de lieu OK');
+  await page.close();
+}
+/* portrait iPhone : l'accueil s'affiche sans erreur et reste accessible */
+{
+  const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, label: 'portrait' });
+  await page.goto('http://localhost:8790/index.html');
+  await page.waitForTimeout(500);
+  await firstRun(page);
+  await page.addScriptTag({ content: axe.source });
+  await checkAccessibility(page, 'portrait', 'accueil');
+  lap('Portrait iPhone OK');
+  await page.close();
+}
+/* mode avion : après une première visite, le jeu s'ouvre et une partie contre l'ordi démarre */
+{
+  const page = await newPage({ viewport: { width: 844, height: 390 }, label: 'hors ligne' });
+  await page.goto('http://localhost:8790/index.html');
+  await page.waitForTimeout(500);
+  await firstRun(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 800))));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector('#home:not([hidden])', { timeout: 10000 });
+  await page.click('#qGo');
+  await page.waitForFunction(() => !document.querySelector('#game')?.hidden);
+  await page.waitForSelector('#hand .ht', { timeout: 15000 });
+  lap('Hors ligne OK');
   await page.close();
 }
 await browser.close(); server.close();
