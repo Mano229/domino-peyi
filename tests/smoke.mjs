@@ -199,6 +199,7 @@ for (const fmt of ONLY ? [] : ['3', '4']) {
   await page.goto('http://localhost:8790/index.html');
   await page.waitForTimeout(500);
   await firstRun(page);
+  await page.waitForTimeout(600); /* fin du fondu d'entrée de l'accueil */
   await page.addScriptTag({ content: axe.source });
   await checkAccessibility(page, 'portrait', 'accueil');
   lap('Portrait iPhone OK');
