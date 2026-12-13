@@ -61,11 +61,13 @@ function thinkHand(el,on,seed){const kids=el.children;for(let j=0;j<kids.length;
 /* la musique baisse quand un perso parle */
 function duck(sec){if(!AC||!MG||!MSRC&&MEL)return;const t=AC.currentTime,base=musLevel();try{MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.setTargetAtTime(base*.35,t,.05);MG.gain.setTargetAtTime(base,t+sec+.15,.3)}catch(e){}}
 
-/* ambiance du lakou : grillons et vent léger, sous le volume des sons */
+/* ambiance du lakou : grillons et vent léger, sous le volume des sons ; réglage « Ambiance » */
+const ambLevel=()=>1.5*(SV.avol==null?.6:SV.avol)*(SV.disc?.3:1);
+function ambSet(){if(AMB.g&&AC)AMB.g.gain.setTargetAtTime(ambLevel(),AC.currentTime,.1)}
 const AMB={g:null,w:null,lfo:null,t:null};
 function ambStart(){
  if(AMB.t||!audio()||SV.svol<=0)return;
- AMB.g=AC.createGain();AMB.g.gain.value=.9;AMB.g.connect(SG);
+ AMB.g=AC.createGain();AMB.g.gain.value=ambLevel();AMB.g.connect(SG);
  try{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=480;f.Q.value=.6;const g=AC.createGain();g.gain.value=.018;
   const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.06;lg.gain.value=260;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(AMB.g);s.start();l.start();AMB.w=s;AMB.lfo=l}catch(e){}
  AMB.t=setInterval(()=>{if(!AC||document.hidden||Math.random()>.4)return;const t=AC.currentTime+Math.random()*.3,f=4100+Math.random()*700,n=2+(Math.random()*3|0);

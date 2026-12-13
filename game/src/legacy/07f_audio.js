@@ -21,7 +21,7 @@ function musNormInit(src){
  src.connect(MUS.trim);MUS.trim.connect(MG);MUS.trim.connect(MUS.an);
  const buf=new Float32Array(MUS.an.fftSize);
  clearInterval(MUS.normT);MUS.normT=setInterval(()=>{if(!MEL||MEL.paused||document.hidden)return;MUS.an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i+=2)s+=buf[i]*buf[i];const rms=Math.sqrt(s/(buf.length/2))/Math.max(.05,MUS.trim.gain.value);
-  if(rms<.004)return;const want=Math.min(2.5,Math.max(.4,.11/rms));MUS.trim.gain.setTargetAtTime(want,AC.currentTime,2)},500);
+  if(rms<.004)return;const want=Math.min(2.5,Math.max(.4,.158/rms)); /* ≈ −16 LUFS (RMS −16 dBFS), avant le volume choisi */MUS.trim.gain.setTargetAtTime(want,AC.currentTime,2)},500);
 }
 
 /* chaque réplique est ramenée au même volume */

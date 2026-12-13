@@ -48,7 +48,9 @@ export type Key =
   | 'inRanking'
   | 'backup'
   | 'profile'
-  | 'nickname';
+  | 'nickname'
+  | 'ambVol'
+  | 'discreet';
 
 export const CATALOG: Record<LocaleId, Record<Key, string>> = {
   fr: {
@@ -84,6 +86,8 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     backup: 'Sauvegarde',
     profile: 'Profil',
     nickname: 'Pseudo',
+    ambVol: 'Ambiance (grillons, vent, lieu)',
+    discreet: 'Mode discret : son bas, sans voix ni vibrations',
   },
   mq: {
     settings: 'Paramèt',
@@ -118,6 +122,8 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     backup: 'Sovgad',
     profile: 'Pwofil',
     nickname: 'Non jwè',
+    ambVol: 'Lanbians (krikèt, van, koté-a)',
+    discreet: 'Mòd dousman : son ba, san vwa ni vibrasyon',
   },
   gp: {
     settings: 'Paramèt',
@@ -152,6 +158,8 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     backup: 'Sovgad',
     profile: 'Pwofil',
     nickname: 'Non jwè',
+    ambVol: 'Lanbians (krikèt, van, koté-a)',
+    discreet: 'Mòd dousman : son ba, san vwa ni vibrasyon',
   },
   gf: {
     settings: 'Réglaj',
@@ -186,6 +194,8 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     backup: 'Sovgad',
     profile: 'Pwofil',
     nickname: 'Non jwè',
+    ambVol: 'Lanbians (krikèt, van, koté-a)',
+    discreet: 'Mòd dousman : son ba, san vwa ni vibrasyon',
   },
   en: {
     settings: 'Settings',
@@ -220,6 +230,8 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     backup: 'Backup',
     profile: 'Profile',
     nickname: 'Nickname',
+    ambVol: 'Ambience (crickets, wind, place)',
+    discreet: 'Quiet mode: low sound, no voices or vibration',
   },
 };
 

@@ -14,7 +14,7 @@ function musStart(){musScene(document.body.classList.contains("ingame")?"game":"
 function musPlay(k){if(k==="off"||!MSYN[k])return;if(!audio())return;if(MBAD[k]||!MFILE[k])musSynth(k);else musFile(k)}
 function musStop(){clearInterval(MU.timer);MU.timer=null;if(MEL)MEL.pause()}
 document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});if(MEL)MEL.pause()}else if(!SV.mute){AC.resume().catch(()=>{});if(MEL&&MUS.k&&MFILE[MUS.k]&&!MBAD[MUS.k]&&MEL.src&&!MU.timer)MEL.play().catch(()=>{})}});
-function vib(ms){if(SV.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function vib(ms){if(SV.vib&&!SV.disc&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* voix */
 const VB={},VBAD={};let vLast=0;
 const VOXV=2,VXB="https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/vox/";
@@ -38,7 +38,7 @@ function vload(n){if(VS[n])return VS[n];
  return VS[n]}
 function vpreload(){if(!audio())return;["h1","h2","f1"].forEach(vload)}
 function avOfSeat(si){try{if(G&&si!=null&&G.S.seats[si])return seatAv(G.S.seats[si])}catch(e){}return SV.av}
-function VOX(k,si){if(!SV.voice||!VOXT[k])return;const now=Date.now();if(now-vLast<450)return;vLast=now;
+function VOX(k,si){if(!SV.voice||SV.disc||!VOXT[k])return;const now=Date.now();if(now-vLast<450)return;vLast=now;
  if(!audio())return;
  const say=()=>{try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOXT[k]);u.lang="fr-FR";u.rate=1.1;u.pitch=.85;u.volume=Math.min(1,SV.vvol);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
  const v=VSET[avOfSeat(si)]||VSET[0];
