@@ -1,4 +1,4 @@
-export type LocaleId = 'fr' | 'mq' | 'gp' | 'gf';
+export type LocaleId = 'fr' | 'mq' | 'gp' | 'gf' | 'en';
 
 export interface LocaleInfo {
   id: LocaleId;
@@ -12,11 +12,45 @@ export const LOCALES: readonly LocaleInfo[] = [
   { id: 'mq', label: 'Kréyol Matinik', htmlLang: 'fr-x-martinique', draft: true },
   { id: 'gp', label: 'Kréyòl Gwadloupéyen', htmlLang: 'fr-x-guadeloupe', draft: true },
   { id: 'gf', label: 'Kréyòl Gwiyanè', htmlLang: 'fr-x-guyane', draft: true },
+  { id: 'en', label: 'English', htmlLang: 'en', draft: false },
 ];
 
-type Key = 'settings' | 'language' | 'play' | 'rules' | 'welcome' | 'yes' | 'no' | 'draftNotice';
+/** Les mots de jeu (boudé, kochon, fèmé…) restent en créole dans toutes les langues. */
+export type Key =
+  | 'settings'
+  | 'language'
+  | 'play'
+  | 'rules'
+  | 'welcome'
+  | 'yes'
+  | 'no'
+  | 'draftNotice'
+  | 'playOnline'
+  | 'withFamily'
+  | 'challenge'
+  | 'shop'
+  | 'ranking'
+  | 'missions'
+  | 'mode'
+  | 'ai'
+  | 'players'
+  | 'musicGame'
+  | 'musicVol'
+  | 'sfxVol'
+  | 'voiceVol'
+  | 'musicMenu'
+  | 'voices'
+  | 'aiSpeed'
+  | 'table3d'
+  | 'vibration'
+  | 'bigMode'
+  | 'colorBlind'
+  | 'inRanking'
+  | 'backup'
+  | 'profile'
+  | 'nickname';
 
-const CATALOG: Record<LocaleId, Record<Key, string>> = {
+export const CATALOG: Record<LocaleId, Record<Key, string>> = {
   fr: {
     settings: 'Paramètres',
     language: 'Langue',
@@ -26,6 +60,30 @@ const CATALOG: Record<LocaleId, Record<Key, string>> = {
     yes: 'Oui',
     no: 'Non',
     draftNotice: 'Traduction en cours : les textes principaux restent en français.',
+    playOnline: 'Jouer en ligne',
+    withFamily: 'entre amis & famille',
+    challenge: 'Défie Papa Lolo',
+    shop: 'Boutik',
+    ranking: 'Klasman',
+    missions: 'MISYON JODI A',
+    mode: 'Mode',
+    ai: 'Ordi',
+    players: 'Joueurs',
+    musicGame: 'Mizik en jeu',
+    musicVol: 'Volume musique',
+    sfxVol: 'Volume bruitages',
+    voiceVol: 'Volume des voix',
+    musicMenu: 'Musique du menu',
+    voices: 'Voix du jeu',
+    aiSpeed: "Vitesse de l'ordi",
+    table3d: 'Table en 3D',
+    vibration: 'Vibrations',
+    bigMode: 'Gran moun : tout plus grand et plus lisible',
+    colorBlind: 'Mode daltonien',
+    inRanking: 'Apparaître au classement',
+    backup: 'Sauvegarde',
+    profile: 'Profil',
+    nickname: 'Pseudo',
   },
   mq: {
     settings: 'Paramèt',
@@ -36,6 +94,30 @@ const CATALOG: Record<LocaleId, Record<Key, string>> = {
     yes: 'Wi',
     no: 'Non',
     draftNotice: 'Tradiksyon an ka fet : yo poko tcheke tout tèks yo.',
+    playOnline: 'Jwé an liy',
+    withFamily: 'épi zanmi é fanmi',
+    challenge: 'Défié Papa Lolo',
+    shop: 'Boutik',
+    ranking: 'Klasman',
+    missions: 'MISYON JODI A',
+    mode: 'Mòd',
+    ai: 'Òdi',
+    players: 'Jwè',
+    musicGame: 'Mizik an jé',
+    musicVol: 'Volim mizik',
+    sfxVol: 'Volim bri',
+    voiceVol: 'Volim vwa',
+    musicMenu: 'Mizik méni',
+    voices: 'Vwa jé a',
+    aiSpeed: 'Vitès òdi a',
+    table3d: 'Tab an 3D',
+    vibration: 'Vibrasyon',
+    bigMode: 'Gran moun : tout pi gran, pi klè',
+    colorBlind: 'Mòd daltonien',
+    inRanking: 'Parèt an klasman',
+    backup: 'Sovgad',
+    profile: 'Pwofil',
+    nickname: 'Non jwè',
   },
   gp: {
     settings: 'Paramèt',
@@ -46,6 +128,30 @@ const CATALOG: Record<LocaleId, Record<Key, string>> = {
     yes: 'Wi',
     no: 'Non',
     draftNotice: 'Tradiksyon an ka fet : tout tèks yo poko verifye.',
+    playOnline: 'Jwé an liy',
+    withFamily: 'épi zanmi é fanmi',
+    challenge: 'Défié Papa Lolo',
+    shop: 'Boutik',
+    ranking: 'Klasman',
+    missions: 'MISYON JODI A',
+    mode: 'Mòd',
+    ai: 'Òdi',
+    players: 'Jwè',
+    musicGame: 'Mizik an jé',
+    musicVol: 'Volim mizik',
+    sfxVol: 'Volim bri',
+    voiceVol: 'Volim vwa',
+    musicMenu: 'Mizik méni',
+    voices: 'Vwa jé a',
+    aiSpeed: 'Vitès òdi a',
+    table3d: 'Tab an 3D',
+    vibration: 'Vibrasyon',
+    bigMode: 'Gran moun : tout pi gran, pi klè',
+    colorBlind: 'Mòd daltonien',
+    inRanking: 'Parèt an klasman',
+    backup: 'Sovgad',
+    profile: 'Pwofil',
+    nickname: 'Non jwè',
   },
   gf: {
     settings: 'Réglaj',
@@ -56,6 +162,64 @@ const CATALOG: Record<LocaleId, Record<Key, string>> = {
     yes: 'Wi',
     no: 'Non',
     draftNotice: 'Tradiksyon ka fèt : tout téks toujou pa verifyé.',
+    playOnline: 'Jwé an liy',
+    withFamily: 'ké zanmi ké fanmi',
+    challenge: 'Défié Papa Lolo',
+    shop: 'Boutik',
+    ranking: 'Klasman',
+    missions: 'MISYON JODI A',
+    mode: 'Mòd',
+    ai: 'Òdi',
+    players: 'Jwè',
+    musicGame: 'Mizik an jé',
+    musicVol: 'Volim mizik',
+    sfxVol: 'Volim bri',
+    voiceVol: 'Volim vwa',
+    musicMenu: 'Mizik méni',
+    voices: 'Vwa jé a',
+    aiSpeed: 'Vitès òdi a',
+    table3d: 'Tab an 3D',
+    vibration: 'Vibrasyon',
+    bigMode: 'Gran moun : tout pli gran, pli klè',
+    colorBlind: 'Mòd daltonien',
+    inRanking: 'Parèt an klasman',
+    backup: 'Sovgad',
+    profile: 'Pwofil',
+    nickname: 'Non jwè',
+  },
+  en: {
+    settings: 'Settings',
+    language: 'Language',
+    play: 'Play',
+    rules: 'Rules',
+    welcome: 'Welcome',
+    yes: 'Yes',
+    no: 'No',
+    draftNotice: 'Game words (boudé, kochon, fèmé…) stay in Creole.',
+    playOnline: 'Play online',
+    withFamily: 'with friends & family',
+    challenge: 'Challenge Papa Lolo',
+    shop: 'Shop',
+    ranking: 'Ranking',
+    missions: "TODAY'S MISSIONS",
+    mode: 'Mode',
+    ai: 'Computer',
+    players: 'Players',
+    musicGame: 'In-game music',
+    musicVol: 'Music volume',
+    sfxVol: 'Sound effects volume',
+    voiceVol: 'Voice volume',
+    musicMenu: 'Menu music',
+    voices: 'Game voices',
+    aiSpeed: 'Computer speed',
+    table3d: '3D table',
+    vibration: 'Vibration',
+    bigMode: 'Gran moun: bigger and easier to read',
+    colorBlind: 'Colour-blind mode',
+    inRanking: 'Show me in the ranking',
+    backup: 'Backup',
+    profile: 'Profile',
+    nickname: 'Nickname',
   },
 };
 

@@ -38,21 +38,20 @@ async function tap(page, sel) {
 }
 const t0 = Date.now();
 const lap = label => console.log(`${label} (${Math.round((Date.now() - t0) / 1000)} s)`);
-async function firstRun(page) {
+async function firstRun(page, keepTuto) {
   if (await page.isVisible('#wName')) {
     await page.fill('#wName', 'Test');
+    await page.click('button[data-a=wName]');
+    await page.click('#wAvs button[data-wav="3"]');
     await page.click('button[data-a=welcome]');
-    await page.waitForTimeout(300);
-    /* la leçon peut démarrer d'office : on la quitte pour tester le reste */
-    if (await page.isVisible('#game')) {
-      await page.click('#quit');
-      await page.locator('#mbox button[data-a=abandon]').click({ timeout: 5000 });
-    }
-    const close = page.locator('#mbox button[data-a=close], #mbox button[data-a=rulesTxt]');
-    for (let i = 0; i < 3 && await close.first().isVisible().catch(() => false); i++) {
-      await close.first().click({ timeout: 2000 }).catch(() => {});
-      await page.waitForTimeout(200);
-    }
+    /* la première ouverture lance tout de suite une vraie manche guidée */
+    await page.waitForFunction(() => !document.querySelector('#game')?.hidden, null, { timeout: 5000 });
+    if (keepTuto) return;
+    /* en portrait, « Tourne ton téléphone » recouvre la table : on quitte par script */
+    await page.evaluate(() => document.querySelector('#quit').click());
+    await page.waitForSelector('#mbox button[data-a=abandon]');
+    await page.evaluate(() => document.querySelector('#mbox button[data-a=abandon]').click());
+    await page.waitForSelector('#home:not([hidden])');
   }
 }
 async function checkAccessibility(page, format, screen) {
@@ -144,6 +143,30 @@ for (const fmt of ONLY ? [] : ['3', '4']) {
       };
     }));
   }
+  await page.close();
+}
+/* première minute : la leçon montre du doigt le domino à poser et l'annonce au lecteur d'écran */
+{
+  const page = await newPage({ viewport: { width: 844, height: 390 }, label: 'leçon' });
+  await page.goto('http://localhost:8790/index.html');
+  await page.waitForTimeout(500);
+  await firstRun(page, true);
+  await page.waitForSelector('#hand .ht.hint', { timeout: 12000 });
+  const sr = await page.textContent('#sr');
+  if (!/À toi/.test(sr || '')) throw new Error('Le lecteur d’écran n’annonce pas le tour : ' + sr);
+  const avertissement = await page.$('#hand .ht.hint[aria-label*="jouable"]');
+  if (!avertissement) throw new Error('Le domino montré n’est pas annoncé comme jouable');
+  /* au clavier : flèche droite puis Entrée posent un domino */
+  await page.keyboard.press('ArrowRight');
+  const focused = await page.evaluate(() => document.activeElement?.classList.contains('ht'));
+  if (!focused) throw new Error('Les flèches ne parcourent pas la main');
+  lap('Leçon guidée et accessibilité OK');
+  /* Gran moun */
+  await page.click('#quit');
+  await page.locator('#mbox button[data-a=abandon]').click({ timeout: 5000 });
+  await page.click('#goSet');
+  await page.click('[data-g=gm] button[data-v="1"]');
+  if (!await page.evaluate(() => document.documentElement.classList.contains('gm'))) throw new Error('Mode Gran moun non appliqué');
   await page.close();
 }
 /* boutique : acheter un tapis, changer de lieu */

@@ -263,3 +263,28 @@ button.kslot:nth-child(2){animation-delay:-.6s}button.kslot:nth-child(3){animati
 #prAvs button{position:relative}
 #prAvs .lk{position:absolute;right:2px;bottom:2px;width:22px;height:22px;border-radius:50%;background:var(--jon);display:grid;place-items:center;box-shadow:0 2px 0 #0004}
 #prAvs .lk .ic{width:14px;height:14px}
+
+/* ---------- accessibilité ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* leçon : le doigt montre le domino à poser */
+.ht{position:relative}
+.ht.hint::after{content:"👇";position:absolute;left:50%;top:-38px;font-size:30px;transform:translateX(-50%);animation:hintBob .8s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}
+.ht.hint .t{box-shadow:0 0 0 5px #fff,0 0 0 9px #ffe14a,0 8px 16px #0007}
+@keyframes hintBob{50%{transform:translate(-50%,8px)}}
+/* Gran moun : plus grand, plus contrasté, points en chiffres */
+html.gm #menus,html.gm #modal .mbox{zoom:1.15}
+html.gm #menus .scr{overflow:auto;-webkit-overflow-scrolling:touch}
+html.gm .hand{--s:clamp(30px,5.6vw,46px)!important}
+html.gm .t .h{position:relative}
+html.gm .t .h::after{content:attr(data-n);position:absolute;right:1px;top:0;font:900 calc(var(--s,20px)*.42)/1 Nunito,sans-serif;color:var(--pip);background:var(--tilebg);border-radius:3px;padding:0 1px}
+html.gm{--line:#3a1f0e}
+html.gm .t{outline:2px solid #3a1f0e}
+html.gm .hint,html.gm .note,html.gm small{font-weight:800}
+html.gm .ht{transition-duration:.35s}
+html.gm #status{font-size:1.25em}
+/* daltonien : formes en plus des couleurs */
+html.cb .fr.mt,html.cb .order .av.mt{outline:3px dashed #fff;outline-offset:2px}
+html.cb .tnum.low::after{content:"!"}
+html.cb .ht.ok .t{outline:3px solid #000;outline-offset:2px}
+html.cb .ht.no .t{opacity:.55}
+html.cb .mrow.win{outline:3px dashed #2e9e45}

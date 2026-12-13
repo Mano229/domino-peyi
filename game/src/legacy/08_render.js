@@ -42,7 +42,7 @@ function render(){
  const me=S.seats[v],turnMe=S.phase==="play"&&S.turn===v;
  const showT=turnMe&&timed(me)&&S.left!=null,frac=showT?Math.max(0,S.left)/45:1;
  $("#meb").className="meb"+(turnMe?" on":"");
- setH($("#meb"),`<div class="fr">${avHTML(seatAv(me),me.n,me.c)}${showT?`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#0005"/><circle cx="50" cy="50" r="46" stroke="${frac>.33?"#3fd13a":"#ff5a2a"}" stroke-dasharray="289" stroke-dashoffset="${(289*(1-frac)).toFixed(0)}"/></svg><span class="tnum">${S.left|0}</span>`:""}</div><div class="opp" style="position:static"><div class="nm"><b>${esc(G.kind==="client"&&!vis?"Spectateur":me.n)}</b>${stars(S.w[v])}<span class="tagx">${vis&&hand.every(x=>x>=0)?hand.reduce((s,id)=>s+sum(id),0)+" pts en main":""}${S.mode==="clash"&&vis?" · "+(["p","z","c"].filter(k=>S.pw[v][k]).map(k=>k.toUpperCase()).join("")||"0"):""}</span></div></div>${bubHTML(v)}`);
+ setH($("#meb"),`<div class="fr">${avHTML(seatAv(me),me.n,me.c)}${showT?`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#0005"/><circle cx="50" cy="50" r="46" stroke="${frac>.33?"#3fd13a":"#ff5a2a"}" stroke-dasharray="289" stroke-dashoffset="${(289*(1-frac)).toFixed(0)}"/></svg><span class="tnum${frac<=.33?" low":""}">${S.left|0}</span>`:""}</div><div class="opp" style="position:static"><div class="nm"><b>${esc(G.kind==="client"&&!vis?"Spectateur":me.n)}</b>${stars(S.w[v])}<span class="tagx">${vis&&hand.every(x=>x>=0)?hand.reduce((s,id)=>s+sum(id),0)+" pts en main":""}${S.mode==="clash"&&vis?" · "+(["p","z","c"].filter(k=>S.pw[v][k]).map(k=>k.toUpperCase()).join("")||"0"):""}</span></div></div>${bubHTML(v)}`);
  let st="";
  const lost=G.kind==="client"&&NET&&NET.lastHeard&&Date.now()-NET.lastHeard>8000;
  if(lost)st="Connexion à l'hôte perdue… on attend";
@@ -59,10 +59,10 @@ function render(){
  setH($("#act"),actH);
  if(my&&!os.length&&!G.swap&&!(G.tuto&&(!G.tuto.real||G.tuto.cur))){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
  if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
- setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
+ setH($("#hand"),vis?hand.map((id,k)=>{const ok=my&&!G.swap&&os.some(x=>x.id===id);return `<button class="ht${ok?" ok":""}${my&&!ok&&!G.swap?" no":""}${my&&G.swap?" sw":""}" data-k="${k}" aria-label="Domino ${tt(id)}${ok?", jouable":my&&!G.swap?", ne passe pas":""}">${tileH(id,1)}</button>`}).join(""):`<p class="hid">${G.kind==="hot"?"Jeu caché":""}</p>`);
  if(S.phase==="play"){if(G.mk){G.mk=null;closeModal()}}
  else{if(G.tuto&&G.tuto.cur)coachHide();const key=S.gid+":"+S.manche+":"+S.phase;if(G.mk!==key){G.mk=key;setTimeout(()=>{if(G&&G.mk===key)S.phase==="mancheEnd"?mancheModal():partieModal()},S.res&&!S.res.blocked&&S.res.w!=null&&S.phase==="mancheEnd"?1800:1100)}}
- tutoTick();turnAlert();turnChime();
+ tutoTick();tutoPoint();srTick();turnAlert();turnChime();
  }catch(e){console.error(e)}
 }
 function banner(S){

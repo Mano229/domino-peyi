@@ -86,7 +86,7 @@ input{user-select:text;-webkit-user-select:text}
 .pill{display:inline-flex;background:#fff;border-radius:18px;padding:4px;box-shadow:0 0 0 3px #f2dfba,0 4px 0 #0002}
 .pill button{font-family:"Lilita One";font-size:17px;color:#0c5e6d;padding:7px 14px;border-radius:14px;min-height:40px}
 .pill button[aria-pressed=true]{background:linear-gradient(#e8574e,#c62e26);color:#fff;text-shadow:0 2px 0 #0004;box-shadow:0 3px 0 #7e1a14}
-.lab{font-family:"Lilita One";font-size:18px;color:#a5502a;font-variant:small-caps;margin-bottom:6px}
+.lab{font-family:"Lilita One";font-size:18px;color:#8a3f1e;font-variant:small-caps;margin-bottom:6px}
 .fld{width:100%;min-height:46px;border-radius:20px;border:0;background:#fff8e8;color:#6b3a1e;padding:8px 16px;font-family:"Lilita One";font-size:20px;text-align:center;box-shadow:inset 0 2px 4px #0002}
 .fld::placeholder{color:#5d87b8}
 .scr{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -135,27 +135,27 @@ input{user-select:text;-webkit-user-select:text}
 </style>
 <section class="scr" id="home">
  <div class="col">
-  <button class="b3 o bigb ol" id="goFam" style="--o:#8a3000"><span class="dmini" id="miniD"></span><span>Jouer en ligne<br><small>entre amis &amp; famille</small></span></button>
-  <button class="boss" id="goCar"><div class="ava" data-av="0"></div><div class="bt">Défie Papa Lolo<small id="carTxt">Karyè · table 1/8</small></div></button>
+  <button class="b3 o bigb ol" id="goFam" style="--o:#8a3000"><span class="dmini" id="miniD"></span><span><span data-i18n="playOnline">Jouer en ligne</span><br><small data-i18n="withFamily">entre amis &amp; famille</small></span></button>
+  <button class="boss" id="goCar"><div class="ava" data-av="0"></div><div class="bt"><span data-i18n="challenge">Défie Papa Lolo</span><small id="carTxt">Karyè · table 1/8</small></div></button>
  </div>
 <div class="panel camp">
   <span class="sign c ol lil" style="--o:#5a2a0a">LAKOU</span>
   <div class="row">
-   <div><p class="lab">Mode</p><div class="pill" data-g="qMode"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">CLASH</button></div></div>
-   <div><p class="lab">Ordi</p><div class="pill" data-g="qLvl"><button data-v="0">FASIL</button><button data-v="1" aria-pressed="true">MWAYEN</button><button data-v="2">FÒ</button></div></div>
+   <div><p class="lab" data-i18n="mode">Mode</p><div class="pill" data-g="qMode"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">CLASH</button></div></div>
+   <div><p class="lab" data-i18n="ai">Ordi</p><div class="pill" data-g="qLvl"><button data-v="0">FASIL</button><button data-v="1" aria-pressed="true">MWAYEN</button><button data-v="2">FÒ</button></div></div>
   </div>
   <div class="row">
-   <div><p class="lab">Joueurs</p><div class="pill" data-g="qFmt"><button data-v="3" aria-pressed="true">3 JWÈ</button><button data-v="4">4 JWÈ</button><button data-v="2c2">2 C. 2</button></div></div>
+   <div><p class="lab" data-i18n="players">Joueurs</p><div class="pill" data-g="qFmt"><button data-v="3" aria-pressed="true">3 JWÈ</button><button data-v="4">4 JWÈ</button><button data-v="2c2">2 C. 2</button></div></div>
    <div><p class="lab">Fèmé</p><div class="pill" data-g="qFs"><button data-v="pts" aria-pressed="true">FÈMÉ COMPTÉ</button><button data-v="nul">FÈMÉ NUL</button></div></div>
   </div>
   <button class="b3 play ol" id="qGo" style="--o:#145a14">JOUER</button>
  </div>
  <div class="col">
-  <div class="side"><h3 class="lil">MISYON JODI A</h3><div id="mis"></div></div>
+  <div class="side"><h3 class="lil" data-i18n="missions">MISYON JODI A</h3><div id="mis"></div></div>
   <div class="mgrid">
-   <button class="b3 bl" id="goShop">Boutik</button>
-   <button class="b3 bl" id="goRank">Klasman</button>
-   <button class="b3 bl" id="goRules">Règ</button>
+   <button class="b3 bl" id="goShop" data-i18n="shop">Boutik</button>
+   <button class="b3 bl" id="goRank" data-i18n="ranking">Klasman</button>
+   <button class="b3 bl" id="goRules" data-i18n="rules">Règ</button>
   </div>
  </div>
 </section>
@@ -293,7 +293,7 @@ input{user-select:text;-webkit-user-select:text}
  <div class="prof">
   <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">RANG</span><div id="prRank"></div></div>
   <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">TON JOUEUR</span>
-   <p class="lab">Pseudo</p><input class="fld" id="prName" maxlength="14" aria-label="Pseudo">
+   <p class="lab" data-i18n="nickname">Pseudo</p><input class="fld" id="prName" maxlength="14" aria-label="Pseudo">
    <div class="avs" id="prAvs"></div>
    <div class="pill" data-g="prTab" style="margin-top:12px;display:flex;justify-content:center"><button data-v="solo" aria-pressed="true">KARYÈ &amp; SOLO</button><button data-v="net">EN LIGNE</button><button data-v="hot">MÊME TÉL.</button></div>
    <div class="stats" id="prStats" style="margin-top:10px"></div>
@@ -316,28 +316,33 @@ input{user-select:text;-webkit-user-select:text}
    <button data-v="mq">MATINIK</button>
    <button data-v="gp">GWADLOUP</button>
    <button data-v="gf">GUYANE</button>
+   <button data-v="en">ENGLISH</button>
   </div>
   <p class="hint" data-i18n-draft data-i18n="draftNotice" hidden>Traduction en cours : les textes principaux restent en français.</p>
-  <p class="lab">Mizik en jeu</p>
+  <p class="lab" data-i18n="musicGame">Mizik en jeu</p>
   <div class="pill" data-g="track" style="flex-wrap:wrap"><button data-v="chante">CHANTÉ</button><button data-v="zouk">ZOUK</button><button data-v="kompa">KOMPA</button><button data-v="biguine">BIGUINE</button><button data-v="bele">BÈLÈ</button><button data-v="off">OFF</button></div>
-  <label>Volume musique<input type="range" id="mvol" min="0" max="1" step="0.05"></label>
-  <label>Volume bruitages<input type="range" id="svol" min="0" max="1" step="0.05"></label>
-  <label>Volume des voix<input type="range" id="vvol" min="0" max="1" step="0.05"></label>
-  <p class="lab">Musique du menu</p>
+  <label><span data-i18n="musicVol">Volume musique</span><input type="range" id="mvol" min="0" max="1" step="0.05"></label>
+  <label><span data-i18n="sfxVol">Volume bruitages</span><input type="range" id="svol" min="0" max="1" step="0.05"></label>
+  <label><span data-i18n="voiceVol">Volume des voix</span><input type="range" id="vvol" min="0" max="1" step="0.05"></label>
+  <p class="lab" data-i18n="musicMenu">Musique du menu</p>
   <div class="pill" data-g="mmenu" style="flex-wrap:wrap"><button data-v="chante">CHANTÉ</button><button data-v="lakou">LAKOU</button><button data-v="same">COMME EN JEU</button><button data-v="off">AUCUNE</button></div>
-  <p class="lab">Voix du jeu</p>
+  <p class="lab" data-i18n="voices">Voix du jeu</p>
   <div class="pill" data-g="voice"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
-  <p class="lab">Vitesse de l'ordi</p>
+  <p class="lab" data-i18n="aiSpeed">Vitesse de l'ordi</p>
   <div class="pill" data-g="speed"><button data-v="1.5">TRANQUILLE</button><button data-v="1">NORMAL</button><button data-v="0.6">VITE</button></div>
-  <p class="lab">Table en 3D</p>
+  <p class="lab" data-i18n="table3d">Table en 3D</p>
   <div class="pill" data-g="t3"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
-  <div id="vibRow"><p class="lab">Vibrations</p>
+  <div id="vibRow"><p class="lab" data-i18n="vibration">Vibrations</p>
   <div class="pill" data-g="vib"><button data-v="1">OUI</button><button data-v="0">NON</button></div></div>
-  <p class="lab">Apparaître au classement</p>
+  <p class="lab" data-i18n="bigMode">Gran moun : tout plus grand et plus lisible</p>
+  <div class="pill" data-g="gm"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
+  <p class="lab" data-i18n="colorBlind">Mode daltonien</p>
+  <div class="pill" data-g="cb"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
+  <p class="lab" data-i18n="inRanking">Apparaître au classement</p>
   <div class="pill" data-g="rankOn"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
   <button class="b3 bl sm" id="install" hidden>Installer l'appli sur mon téléphone</button>
   <p id="iosTip" class="hint" hidden>Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
-  <p class="lab">Sauvegarde</p>
+  <p class="lab" data-i18n="backup">Sauvegarde</p>
   <p class="hint" style="margin:0">Ta progression (pièces, tables, verres, stats) est sauvegardée en ligne. Garde ton code pour la retrouver sur un autre téléphone.</p>
   <button class="b3 sm" id="bkCode" style="--o:#7a4a00">Mon code de sauvegarde</button>
   <button class="b3 bl sm" id="bkLoad">Récupérer ma partie</button>
@@ -554,7 +559,7 @@ body.ingame #toast{bottom:auto;top:calc(58px + var(--sat))}
  <div class="opp left" id="opC" hidden></div><div class="oh" id="ohC" hidden></div>
  <div class="tools" id="tools"></div>
  <div class="meb" id="meb"></div>
- <div class="status" id="status" aria-live="polite"></div>
+ <div class="status" id="status" aria-live="off"></div>
  <div class="act" id="act"></div>
  <div class="hand" id="hand"></div>
  <button class="micb" id="micb" hidden aria-label="Activer le vocal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16" stroke="#ff4a4a" stroke-width="2.6"/></svg></button>
@@ -590,6 +595,7 @@ body.ingame #toast{bottom:auto;top:calc(58px + var(--sat))}
 </style>
 <div class="modal" id="modal" hidden><div class="mbox panel" id="mbox"></div></div>
 <div id="toast" hidden></div>
+<div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <script src="vendor/supabase.js" async id="sbjs"></script>
 <script type="module" src="/src/main.ts"></script>

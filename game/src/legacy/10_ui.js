@@ -17,7 +17,7 @@ function segVal(g){const b=$(`.pill[data-g="${g}"] button[aria-pressed="true"]`)
 function applySkin(){const k=SKV[SV.skin]||SKV.ivwa,r=document.documentElement.style;r.setProperty("--tilebg",k[0]);r.setProperty("--pip",k[1]);r.setProperty("--line",k[2])}
 let shopTab="ly",prTab="solo",rkTab="all";
 function refresh(){
- applySkin();
+ applySkin();a11yApply();setSeg("gm",SV.gm?"1":"0");setSeg("cb",SV.cb?"1":"0");
  SV.locale=normalizeLocale(SV.locale);
  applyLocale(SV.locale);
  setSeg("locale",SV.locale);
@@ -70,8 +70,9 @@ const PRIV=`<span class="sign c ol lil" style="--o:#5a2a0a">CONFIDENTIALITÉ</sp
 <p style="margin-top:8px"><b>Parties en ligne</b> : les coups passent par le serveur sans être enregistrés. Chaque main est chiffrée pour son seul joueur. Le vocal passe directement de téléphone à téléphone et n'est jamais enregistré.</p>
 <p style="margin-top:8px">Pas de compte, pas d'e-mail, pas de publicité, pas de traceur. « Tout effacer » supprime aussi ta ligne du classement.</p>
 <div class="mact"><button class="b3" data-a="close">D'accord</button></div>`;
-function firstMinute(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">AN NOU JWÉ !</span><div class="fm">${avHTML(CI["Papa Lolo"],"Papa Lolo")}<p>Papa Lolo te montre comment jouer, en <b>une minute</b>, sur une vraie manche.</p></div><div class="mact"><button class="b3" data-a="tuto">Apprendre en jouant</button><button class="b3 g sm" data-a="rulesTxt">Je connais déjà</button></div>`)}
-function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Choisis ton pseudo et ton personnage.</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" style="margin-top:10px"><div class="avs" id="wAvs">${CHARS.slice(0,CHARS_FREE).map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou alé !</button></div>`)}
+/* première ouverture : 2 écrans (pseudo, puis perso), puis directement une vraie manche guidée */
+function welcome(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">BYENVINI !</span><p style="text-align:center;margin-top:8px">Comment tu t'appelles ?</p><input class="fld" id="wName" maxlength="14" placeholder="Ton pseudo" autocomplete="nickname" style="margin-top:10px" value="${esc(SV.name)}"><div class="mact"><button class="b3" data-a="wName">Suivant</button></div>`);setTimeout(()=>{const i=$("#wName");if(i)i.focus()},250)}
+function welcome2(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TON PERSO</span><p style="text-align:center;margin-top:8px">Choisis qui te représente à la table.</p><div class="avs" id="wAvs">${CHARS.slice(0,CHARS_FREE).map((c,i)=>`<button data-wav="${i}" aria-pressed="${SV.av===i}" aria-label="${esc(c.n)} ${esc(ini(c.n))}">${avHTML(i,c.n)}</button>`).join("")}</div><div class="mact"><button class="b3" data-a="welcome">An nou jwé !</button></div>`)}
 
 /* ---------- événements ---------- */
 let firstTouch=false;
@@ -82,6 +83,8 @@ $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest
  else if(g==="speed"){SV.speed=+v;save()}
  else if(g==="locale"){SV.locale=normalizeLocale(v);save();applyLocale(SV.locale);setSeg("locale",SV.locale);toast(tr(SV.locale,"draftNotice"))}
  else if(g==="vib"){SV.vib=v==="1";save();vib(30)}
+ else if(g==="gm")gmSet(v==="1");
+ else if(g==="cb"){SV.cb=v==="1";save();a11yApply()}
  else if(g==="t3"){SV.t3=v==="1";save();t3Apply()}
  else if(g==="voice"){SV.voice=v==="1";save();if(SV.voice)VOX("domino")}
  else if(g==="rankOn"){const on=v==="1";if(on===SV.rank)return;SV.rank=on;save();if(on){syncPlayer();toast("Tu apparais au classement")}else unpublish().then(ok=>toast(ok?"Ta ligne a été supprimée du classement":"Suppression impossible pour le moment, réessaie plus tard"))}
@@ -110,6 +113,7 @@ const needName=f=>()=>{if(!SV.name){welcome();return}f()};
 go("#netCreate",needName(()=>hostCreate()));
 go("#netJoin",needName(()=>{const c=$("#netCode").value;lsSet("dplast",String(c).toUpperCase()+"|"+Date.now());clientJoin(c)}));
 $("#netCode").onkeydown=e=>{if(e.key==="Enter")$("#netJoin").click()};
+$("#mbox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="wName"){e.preventDefault();$("#mbox [data-a=wName]").click()}});
 go("#lbLeave",()=>{netLeave();show("fam")});
 $("#lbCopy").onclick=()=>{if(!NET)return;lsSet("dplast",NET.code+"|"+Date.now());const txt="Viens jouer à Domino Péyi avec moi ! Touche le lien pour rejoindre ma table ("+NET.code+") : "+location.origin+location.pathname+"?t="+NET.code;
  if(navigator.share)navigator.share({title:"Domino Péyi",text:txt}).catch(()=>{});
@@ -147,8 +151,10 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="quit")leaveGame(false);
  else if(a==="abandon")leaveGame(true);
  else if(a==="reset"){const pid=SV.pid,sec=SV.sec;unpublish();try{localStorage.removeItem(KEY)}catch(e){}SV=JSON.parse(JSON.stringify(DEF));SV.pid=pid;SV.sec=sec;save();closeModal();show("home");welcome()}
- else if(a==="welcome"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);SV.welcomed=true;save();syncPlayer();closeModal();refresh();setTimeout(firstMinute,150)}
+ else if(a==="wName"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);save();welcome2()}
+ else if(a==="welcome"){if(!SV.name){welcome();return}SV.welcomed=true;save();syncPlayer();closeModal();refresh();if(!SV.tuto)setTimeout(startTuto,150)}
  else if(a==="tuto")startTuto();
+ else if(a==="gmOn"){closeModal();gmSet(true);toast("Mode Gran moun activé (Réglages pour l'enlever)")}
  else if(a==="buy"||a==="equip")shopBuy(b.dataset.c,b.dataset.id);
  else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);
  else if(a==="card")shareCard();
@@ -169,7 +175,7 @@ if("serviceWorker" in navigator&&!import.meta.env.DEV&&(location.protocol==="htt
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp";setTimeout(lyeApply,300)}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
 fillIcons();SV.locale=normalizeLocale(SV.locale);applyLocale(SV.locale);setSeg("locale",SV.locale);refresh();show("home");
-{const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
+{const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();gmSuggest();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
 /*DEV*/window.__net=()=>NET&&NET.L;window.__vc=VC;window.__dp={get G(){return G},get SV(){return SV},get NET(){return NET},set NET(v){NET=v},FMTS,show,renderLobby,revIn,wantRematch,aiStep,opts,startGame,deal,applyAct,evalMove,champOf,cochons,showShame,shareResult};/*END*/
