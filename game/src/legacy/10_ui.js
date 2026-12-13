@@ -278,6 +278,9 @@ function coinShow(){const el=$("#tCoins");if(!el)return;if(COIN_SHOWN==null||$("
  const from=COIN_SHOWN;COIN_SHOWN=SV.coins;el.textContent=from;el.dataset.v=from;
  setTimeout(()=>flyCoins({x:innerWidth/2,y:innerHeight/2},el,Math.ceil(gain/10),()=>SFX.coin()).then(()=>countUp(el,SV.coins)),250)}
 /* ---------- glisser un domino de la main jusqu'à la table ---------- */
+/* vitesse du geste au lâcher (px/ms) : un geste vif claque plus fort */
+const GV={p:[]};addEventListener("pointermove",e=>{GV.p.push([e.clientX,e.clientY,performance.now()]);if(GV.p.length>6)GV.p.shift()},{passive:true});
+const gestureSpeed=()=>{const p=GV.p;if(p.length<2)return 0;const a=p[0],b=p[p.length-1],dt=b[2]-a[2];return dt>0&&performance.now()-b[2]<120?Math.hypot(b[0]-a[0],b[1]-a[1])/dt:0};
 enableDrag($("#hand"),{
  canDrag:el=>!!(G&&el.classList.contains("ok")&&!G.swap&&G.S.phase==="play"&&G.S.turn===G.view),
  onStart:()=>{SFX.pick();vib(8);$("#felt").classList.add("drop-on")},
@@ -285,4 +288,4 @@ enableDrag($("#hand"),{
  onDrop:(el,x,y)=>{if(!G)return false;const f=$("#felt").getBoundingClientRect();if(x<f.left-30||x>f.right+30||y<f.top-30||y>f.bottom+60)return false;
   const S=G.S,v=G.view,id=S.hands[v][+el.dataset.k];const o=opts(S,v).filter(x=>x.id===id);if(!o.length)return false;
   let pickO=o[0];if(o.length===2){const ts=$$("#chain .t");if(ts.length){const L=ts[0].getBoundingClientRect(),R=ts[ts.length-1].getBoundingClientRect();const d=q=>Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y);pickO=o.find(z=>z.s===(d(L)<=d(R)?"L":"R"))||o[0]}}
-  G.dropAt={x,y,t:Date.now()};G.pend=null;act({t:"play",id,s:pickO.s});return true}});
+  G.dropAt={x,y,t:Date.now(),v:gestureSpeed()};G.pend=null;act({t:"play",id,s:pickO.s});return true}});

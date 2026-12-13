@@ -39,6 +39,10 @@ export interface Table3D {
   set(tiles: Tile3D[], skin: Skin): void;
   drop(id: number, from: { x: number; y: number } | null, dur: number, big: boolean): void;
   bump(id: number, lvl: number): void;
+  /** caméra vivante : la table « encaisse » la pose (0 à 1) */
+  nudge(strength: number): void;
+  /** fin de manche : ralenti, la caméra s'approche du dernier domino puis revient */
+  celebrate(id: number): void;
   screenOf(id: number): { x: number; y: number } | null;
   sweep(): void;
   dispose(): void;
@@ -216,6 +220,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
     cam.position.set(0, hi * Math.cos(TILT), hi * Math.sin(TILT));
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
+    camBase.copy(cam.position);
     const sh = sun.shadow.camera;
     sh.left = -hw - 1;
     sh.right = hw + 1;
@@ -224,6 +229,15 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
     sh.updateProjectionMatrix();
     dirty = true;
     kick();
+  }
+
+  const camBase = new Vector3();
+  const look = new Vector3();
+  let camBusy = 0;
+  function camTo(pos: Vector3, at: Vector3) {
+    cam.position.copy(pos);
+    cam.lookAt(at);
+    dirty = true;
   }
 
   function kick() {
@@ -421,6 +435,49 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
             },
           );
         });
+    },
+
+    nudge(strength) {
+      if (reduce() || camBusy || strength <= 0) return;
+      const amt = Math.min(1, strength) * 0.035;
+      const side = (Math.random() - 0.5) * 0.02 * strength;
+      anim(
+        340,
+        (k) => {
+          const s = Math.sin(k * Math.PI) * (1 - k * 0.3);
+          const p = camBase.clone().multiplyScalar(1 - amt * s);
+          p.x += camBase.length() * side * s;
+          camTo(p, look.set(0, 0, 0));
+        },
+        0,
+        () => camTo(camBase, look.set(0, 0, 0)),
+      );
+    },
+
+    celebrate(id) {
+      const p = pieces.get(id);
+      if (!p || reduce()) return;
+      camBusy++;
+      const target = p.pos.clone();
+      const close = target.clone().add(camBase.clone().sub(target).multiplyScalar(0.55));
+      const at = new Vector3();
+      // approche lente (ralenti), pause, retour
+      anim(
+        2200,
+        (k) => {
+          const e = k < 0.45 ? ease.out(k / 0.45) : k < 0.7 ? 1 : 1 - ease.io((k - 0.7) / 0.3);
+          const pos = camBase.clone().lerp(close, e);
+          at.set(0, 0, 0).lerp(target, e * 0.8);
+          camTo(pos, at);
+          p.g.rotation.set(0, p.rotY + (k < 0.45 ? Math.sin(e * Math.PI) * 0.15 : 0), 0);
+        },
+        0,
+        () => {
+          camBusy = Math.max(0, camBusy - 1);
+          p.g.rotation.set(0, p.rotY, 0);
+          camTo(camBase, look.set(0, 0, 0));
+        },
+      );
     },
 
     screenOf(id) {
