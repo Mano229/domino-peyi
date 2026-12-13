@@ -382,3 +382,13 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
 .rsnake{display:flex;gap:2px;align-items:center;overflow-x:auto;padding:16px 8px;background:var(--felt,#2e7d4f);border-radius:14px;min-height:70px;--s:26px}
 .rsnake .t{flex:none}.rsnake .t.last{outline:3px solid #ffc21a;outline-offset:1px;border-radius:4px}
 .rctl [data-d="-1"] .ic{transform:scaleX(-1)}
+/* palettes des îles (docs/charte.md) : --isl-a couleur principale, --isl-b accent, --isl-t texte dessus */
+:root{--isl-a:var(--wouj);--isl-b:var(--jon);--isl-t:#fff}
+[data-isl=mq]{--isl-a:#c62e26;--isl-b:#2e9e45;--isl-t:#fff}
+[data-isl=gp]{--isl-a:#1d3f9a;--isl-b:#f5b71c;--isl-t:#fff}
+[data-isl=ht]{--isl-a:#0a3a8c;--isl-b:#c8102e;--isl-t:#fff}
+[data-isl=do]{--isl-a:#002d62;--isl-b:#ce1126;--isl-t:#fff}
+[data-isl=pr]{--isl-a:#0050f0;--isl-b:#ed0000;--isl-t:#fff}
+[data-isl=cu]{--isl-a:#002a8f;--isl-b:#cf142b;--isl-t:#fff}
+[data-isl=jm],[data-isl=jc]{--isl-a:#007a3d;--isl-b:#fed100;--isl-t:#111}
+#ends .sl[data-isl]{background:linear-gradient(var(--isl-a),color-mix(in srgb,var(--isl-a) 75%,#000));color:var(--isl-t);box-shadow:0 0 0 2px var(--isl-b)}

@@ -28,7 +28,7 @@ function render(){
   const oh=$("#oh"+k);setH(oh,rev?`<div class="reveal">${S.hands[i].map(id=>tileH(id,1)).join("")}</div>`:S.hands[i].map(()=>'<i class="back3"></i>').join(""));thinkHand(oh,!rev&&S.phase==="play"&&S.turn===i,S.tc*7+i)});
  setH($("#order"),'<i class="fl"></i>'+RN(S.n).map(k=>(S.turn+k)%S.n).map(i=>`<span class="av${i===S.turn&&S.phase==="play"?" on":""}${mates(S,v,i)||i===v&&S.team?" mt":""}">${avHTML(seatAv(S.seats[i]),S.seats[i].n,S.seats[i].c)}</span>`).join(""));
  layoutChain(S);{const fl=flyTile(S,v);if(G.clkSnd){G.clkSnd=0;if(!fl)setTimeout(()=>SFX.clack(),300)}}
- setH($("#ends"),`<span>${S.chain.length?`◀<b>${La(S)}</b>`:""}</span><span class="sl">Manch ${S.manche}</span><span>${S.chain.length?`<b>${Rb(S)}</b>▶`:""}</span>`);
+ setH($("#ends"),`<span>${S.chain.length?`◀<b>${La(S)}</b>`:""}</span><span class="sl"${S.isl?` data-isl="${S.isl}"`:""}>${S.isl?esc(islandOf(S.isl).name)+" · ":""}Manch ${S.manche}</span><span>${S.chain.length?`<b>${Rb(S)}</b>▶`:""}</span>`);
  const my=vis&&S.phase==="play"&&S.turn===v&&!G.pending&&S.seats[v].k!=="ai"&&S.seats[v].k!=="away",os=my?opts(S,v):[];
  if(!my){G.pend=null;G.swap=false}
  const hand=S.hands[v]||[];

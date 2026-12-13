@@ -1,0 +1,25 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Charte (docs/charte.md) : les couleurs vivent dans src/styles/tokens.css.
+ * Ailleurs, le nombre de couleurs écrites en dur ne doit plus jamais augmenter.
+ * Quand on en retire, baisser le plafond ici : il ne remonte pas.
+ */
+const CEILING = { html: 374, legacy: 438, ts: 20 };
+
+const root = resolve(__dirname, '../..');
+const hex = (s: string) => (s.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length;
+const dir = (d: string, ext: string) =>
+  readdirSync(resolve(root, d))
+    .filter((f) => f.endsWith(ext))
+    .map((f) => readFileSync(resolve(root, d, f), 'utf8'))
+    .join('\n');
+
+describe('charte : pas de nouvelle couleur en dur', () => {
+  it('index.html', () => expect(hex(readFileSync(resolve(root, 'index.html'), 'utf8'))).toBeLessThanOrEqual(CEILING.html));
+  it('code legacy', () => expect(hex(dir('src/legacy', '.js'))).toBeLessThanOrEqual(CEILING.legacy));
+  it('interface et 3D', () =>
+    expect(hex(dir('src/ui', '.ts') + dir('src/three', '.ts'))).toBeLessThanOrEqual(CEILING.ts));
+});
