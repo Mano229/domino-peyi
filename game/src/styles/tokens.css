@@ -347,3 +347,5 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
 #game:not([hidden]){animation:fadeIn .26s ease-out}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#game:not([hidden]),#modal .mbox{animation:none}}
+.stars.ptsc{font-family:"Lilita One";color:#ffe14a;font-size:14px;letter-spacing:.02em}.stars.ptsc small{opacity:.75;font-size:.8em}
+.qsheet .pill{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;height:auto}.qsheet .pill button{flex:0 0 auto}.qsheet .note{text-align:center;margin:4px 8px 6px;font-size:14px}

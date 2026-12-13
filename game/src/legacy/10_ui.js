@@ -45,11 +45,12 @@ function refresh(){
  setH($("#miniD"),tileAB(6,5,1,"",'style="--s:20px"')+tileAB(4,4,1,"",'style="--s:20px"'));
 }
 const Q_LAB={mode:{classic:"Klasik",clash:"Rapid"},lv:{0:"ordi fasil",1:"ordi mwayen",2:"ordi fò",3:"ordi mèt"},fmt:{3:"3 jwè",4:"4 jwè","2c2":"2 contre 2"},fs:{pts:"fèmé compté",nul:"fèmé nul"}};
-function qSumShow(){const q=SV.q,el=$("#qSum");if(el)el.textContent=[Q_LAB.mode[q.mode],Q_LAB.fmt[q.fmt],Q_LAB.lv[q.lv],Q_LAB.fs[q.fs]].filter(Boolean).join(" · ")}
+function qSumShow(){const q=SV.q,el=$("#qSum"),I=islandOf(q.isl),isl=I.id!=="mq";if(el)el.textContent=[isl?"Règles "+I.name:"",Q_LAB.mode[q.mode],isl?I.n+" jwè"+(I.team?" en équipes":""):Q_LAB.fmt[q.fmt],Q_LAB.lv[q.lv],Q_LAB.fs[q.fs]].filter(Boolean).join(" · ")}
 function qSheet(){
- const K={qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs"};
+ const K={qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs",qIsl:"isl"};
  const P=(g,lab,opts)=>'<p class="lab">'+lab+'</p><div class="pill" data-g="'+g+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(SV.q[K[g]])===o[0])+'">'+o[1]+'</button>').join("")+'</div>';
- modal('<span class="sign c ol lil" style="--o:#5a2a0a">TA PARTIE</span><div class="qsheet">'+P("qMode","Mode",[["classic","KLASIK"],["clash","RAPID"]])+P("qLvl","Ordi",[["0","FASIL"],["1","MWAYEN"],["2","FÒ"]])+P("qFmt","Joueurs",[["3","3 JWÈ"],["4","4 JWÈ"],["2c2","2 C. 2"]])+P("qFs","Fèmé",[["pts","COMPTÉ"],["nul","NUL"]])+'</div><div class="mact"><button class="b3 g sm" data-a="close">Fermer</button><button class="b3" data-a="qPlay">Jouer</button></div>');
+ const I=islandOf(SV.q.isl);
+ modal('<span class="sign c ol lil" style="--o:#5a2a0a">TA PARTIE</span><div class="qsheet">'+P("qIsl","Règles de l'île",ISLANDS.map(x=>[x.id,x.name.toUpperCase()]))+'<p class="note" id="islTxt">'+esc(I.txt)+'</p>'+P("qMode","Mode",[["classic","KLASIK"],["clash","RAPID"]])+P("qLvl","Ordi",[["0","FASIL"],["1","MWAYEN"],["2","FÒ"],["3","MÈT"]])+P("qFmt","Joueurs",[["3","3 JWÈ"],["4","4 JWÈ"],["2c2","2 C. 2"]])+P("qFs","Fèmé",[["pts","COMPTÉ"],["nul","NUL"]])+'</div><div class="mact"><button class="b3 g sm" data-a="close">Fermer</button><button class="b3" data-a="qPlay">Jouer</button></div>');
 }
 function gMenu(on){const m=$("#gMenu"),b=$("#gMore");if(!m)return;m.hidden=!on;b.setAttribute("aria-expanded",String(!!on));$("#gSndT").textContent=SV.mute?"Remettre le son":"Couper le son";if(on){const f=m.querySelector("button");if(f)f.focus()}}
 function muteApply(){if(typeof AC==="undefined"||!AC)return;if(SV.mute)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})}
@@ -104,9 +105,9 @@ document.addEventListener("click",e=>{const sg=e.target.closest(".pill");if(!sg)
  else if(g==="prTab"){prTab=v;refresh()}
  else if(g==="rkTab"){rkTab=v;loadRank()}
  else if(g==="hFmt")refresh();
- else if(["qMode","qLvl","qFmt","qFs"].includes(g)){SV.q[{qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs"}[g]]=v;save()}
+ else if(["qMode","qLvl","qFmt","qFs","qIsl"].includes(g)){SV.q[{qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs",qIsl:"isl"}[g]]=v;save();if(g==="qIsl"&&$("#islTxt"))$("#islTxt").textContent=islandOf(v).txt}
  else if(g==="lLvl"&&NET&&NET.role==="host"){NET.lv=+v}
- if(["qMode","qLvl","qFmt","qFs"].includes(g))qSumShow()});
+ if(["qMode","qLvl","qFmt","qFs","qIsl"].includes(g))qSumShow()});
 $("#mvol").oninput=e=>{SV.mvol=+e.target.value;save();if(MG)MG.gain.value=musLevel();if(MEL&&!MSRC)MEL.volume=Math.min(1,musLevel()/.7)};
 $("#vvol").oninput=e=>{SV.vvol=+e.target.value;save();if(VG)VG.gain.value=SV.vvol};$("#vvol").onchange=()=>VOX("domino",null);
 $("#svol").oninput=e=>{SV.svol=+e.target.value;save();if(SG)SG.gain.value=SV.svol};
@@ -120,7 +121,7 @@ go("#goCar",()=>show("career"));go("#goFam",()=>show("fam"));go("#goShop",()=>sh
 const RULESX=()=>RULES+`<div class="mact"><button class="b3 o" data-a="tuto">Leçon interactive (1 min)</button></div>`;go("#goRules",()=>modal(RULESX()));go("#gRules",()=>modal(G?RULES:RULESX()));go("#priv",()=>modal(PRIV));
 $$(".back-b").forEach(b=>b.onclick=()=>{SFX.tick();show("home")});
 function botSeats(n,lv,avoid){const used=new Set(avoid||[]),out=[];for(let i=0;i<n;i++){const c=pick(CHARS.filter(x=>!used.has(x.n)));used.add(c.n);out.push({n:c.n,k:"ai",lv,av:CI[c.n],p:null})}return out}
-go("#qGo",()=>{const lv=+SV.q.lv,f=FMTS[SV.q.fmt]||FMTS["3"];startGame("solo",[mySeatObj()].concat(botSeats(f.n-1,lv)),SV.q.mode,null,null,{team:f.team,fs:SV.q.fs})});
+go("#qGo",()=>{const lv=+SV.q.lv,I=islandOf(SV.q.isl),isl=I.id!=="mq",f=isl?{n:I.n,team:I.team}:FMTS[SV.q.fmt]||FMTS["3"];startGame("solo",[mySeatObj()].concat(botSeats(f.n-1,lv)),SV.q.mode,null,null,{team:f.team,fs:SV.q.fs,isl:isl?I.id:undefined})});
 $("#lvls").onclick=e=>{const b=e.target.closest(".lv");if(!b||b.disabled)return;const L=LEVELS[+b.dataset.i];startGame("solo",[mySeatObj()].concat(L.opp.map((n,k)=>({n,k:"ai",lv:L.ai[k],av:CI[n],p:null}))),L.mode,+b.dataset.i,L.table,{})};
 go("#hotGo",()=>{const f=FMTS[segVal("hFmt")||"3"],names=["#hot2","#hot3","#hot4"].slice(0,f.n-1).map(s=>$(s).value.trim());
  const seats=[mySeatObj()];names.forEach((n,k)=>{if(n)seats.push({n:clean(n),k:"loc",av:(SV.av+3+k*3)%CHARS.length,p:null})});
@@ -149,7 +150,7 @@ $("#hand").onclick=e=>{const b=e.target.closest(".ht");if(!b||!G)return;if(b.cla
  if(!o.length){toast("Ce domino ne passe pas");return}
  if(o.length===2){G.pend=o;render();return}
  act({t:"play",id,s:o[0].s})};
-$("#act").onclick=e=>{const b=e.target.closest("button");if(!b||!G)return;if(b.dataset.pass){act({t:"pass"});return}const o=G.pend&&G.pend.find(x=>x.s===b.dataset.s);if(o)act({t:"play",id:o.id,s:o.s})};
+$("#act").onclick=e=>{const b=e.target.closest("button");if(!b||!G)return;if(b.dataset.pass){act({t:"pass"});return}if(b.dataset.hint){hintAsk();return}const o=G.pend&&G.pend.find(x=>x.s===b.dataset.s);if(o)act({t:"play",id:o.id,s:o.s})};
 $("#tools").onclick=e=>{const b=e.target.closest("button");if(!b||!G||b.disabled)return;SFX.tick();
  if(b.dataset.p){const k=b.dataset.p;if(k==="c"){G.swap=!G.swap;G.pend=null;toast(G.swap?"Touche le domino à échanger":"Échange annulé");render()}else act({t:"pow",k})}};
 $("#chatb").onclick=()=>{if(!G)return;G.emo=!G.emo;render()};

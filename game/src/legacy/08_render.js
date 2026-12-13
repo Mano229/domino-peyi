@@ -6,7 +6,7 @@ function oppHTML(i){
  const tag=mt?"partenaire":s.k==="ai"?"ordi":s.k==="away"?"absent · l'ordi joue":s.k==="net"?"en ligne":"joueur";
  const left=turn&&timed(s)&&S.left!=null?` · ${S.left|0}s`:"";
  const pw=S.mode==="clash"&&S.pw&&S.pw[i]?` · ${["p","z","c"].filter(k=>S.pw[i][k]).map(k=>k.toUpperCase()).join("")||"0"}`.replace(" · "," · "+icon("lightning","pw")):"";
- return `<div class="fr${mt?" mt":""}">${avHTML(seatAv(s),s.n,s.c)}</div><div class="nm"><b>${esc(s.n)}</b>${stars(S.w[i])}<span class="tagx">${tag}${S.pz[i]?" · boudé":""}${pw}${left}</span></div>${bubHTML(i)}`;
+ return `<div class="fr${mt?" mt":""}">${avHTML(seatAv(s),s.n,s.c)}</div><div class="nm"><b>${esc(s.n)}</b>${scoreH(S,S.w[i])}<span class="tagx">${tag}${S.pz[i]?" · boudé":""}${pw}${left}</span></div>${bubHTML(i)}`;
 }
 function render(){
  if(!G)return;const S=G.S;
@@ -42,7 +42,7 @@ function render(){
  const me=S.seats[v],turnMe=S.phase==="play"&&S.turn===v;
  const showT=turnMe&&timed(me)&&S.left!=null,frac=showT?Math.max(0,S.left)/45:1;
  $("#meb").className="meb"+(turnMe?" on":"");
- setH($("#meb"),`<div class="fr">${avHTML(seatAv(me),me.n,me.c)}${showT?`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#0005"/><circle cx="50" cy="50" r="46" stroke="${frac>.33?"#3fd13a":"#ff5a2a"}" stroke-dasharray="289" stroke-dashoffset="${(289*(1-frac)).toFixed(0)}"/></svg><span class="tnum${frac<=.33?" low":""}">${S.left|0}</span>`:""}</div><div class="opp" style="position:static"><div class="nm"><b>${esc(G.kind==="client"&&!vis?"Spectateur":me.n)}</b>${stars(S.w[v])}<span class="tagx">${vis&&hand.every(x=>x>=0)?hand.reduce((s,id)=>s+sum(id),0)+" pts en main":""}${S.mode==="clash"&&vis?" · "+(["p","z","c"].filter(k=>S.pw[v][k]).map(k=>k.toUpperCase()).join("")||"0"):""}</span></div></div>${bubHTML(v)}`);
+ setH($("#meb"),`<div class="fr">${avHTML(seatAv(me),me.n,me.c)}${showT?`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#0005"/><circle cx="50" cy="50" r="46" stroke="${frac>.33?"#3fd13a":"#ff5a2a"}" stroke-dasharray="289" stroke-dashoffset="${(289*(1-frac)).toFixed(0)}"/></svg><span class="tnum${frac<=.33?" low":""}">${S.left|0}</span>`:""}</div><div class="opp" style="position:static"><div class="nm"><b>${esc(G.kind==="client"&&!vis?"Spectateur":me.n)}</b>${scoreH(S,S.w[v])}<span class="tagx">${vis&&hand.every(x=>x>=0)?hand.reduce((s,id)=>s+sum(id),0)+" pts en main":""}${S.mode==="clash"&&vis?" · "+(["p","z","c"].filter(k=>S.pw[v][k]).map(k=>k.toUpperCase()).join("")||"0"):""}</span></div></div>${bubHTML(v)}`);
  let st="";
  const lost=G.kind==="client"&&NET&&NET.lastHeard&&Date.now()-NET.lastHeard>8000;
  if(lost)st="Connexion à l'hôte perdue… on attend";
@@ -56,6 +56,7 @@ function render(){
  let actH="";
  if(my&&G.pend)actH=G.pend.map(x=>`<button class="b3 bl sm" data-s="${x.s}">${x.s==="L"?"◀ Sur le "+La(S):"Sur le "+Rb(S)+" ▶"}</button>`).join("");
  else if(my&&!os.length&&!G.swap)actH=`<button class="b3 r" data-pass="1">Mwen boudé</button>`;
+ else if(my&&os.length>1&&!G.swap&&hintOk()&&!(G.hint&&G.hint.key===S.manche+":"+S.tc))actH=`<button class="b3 bl sm hintb" data-hint="1" aria-label="Conseil : ki sa ou ka fè ? ${G.hints==null?HINTS:G.hints} restants">${icon("bulb")} Ki sa ou ka fè ?</button>`;
  setH($("#act"),actH);
  if(my&&!os.length&&!G.swap&&!(G.tuto&&(!G.tuto.real||G.tuto.cur))){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
  if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
@@ -87,7 +88,7 @@ function mancheModal(){
  const nm=i=>S.seats[i].n,who=i=>S.team?"l'équipe de "+nm(i):nm(i);
  const title=!r.blocked?(myWin&&G.kind!=="hot"?"Domino ! Ou genyen !":"Domino ! "+who(r.w)+(S.team?" gagne":" genyen")):(r.w==null?(S.fs?"Fèmé ! Manche nulle":"Fèmé ! Égalité"):(myWin&&G.kind!=="hot"?"Fèmé ! Tu gagnes aux points":"Fèmé ! "+who(r.w)+" gagne aux points"));
  const anim=!G.aw[key+"c"]&&!RM();G.aw[key+"c"]=1;const wu=r.w!=null?unitOf(S,r.w):[];
- const rows=S.seats.map((s,i)=>`<div class="mrow${wu.includes(i)?" win":""}"><span class="av">${avHTML(seatAv(s),s.n,s.c)}</span><span class="nm">${esc(s.n)}${S.team?`<small> · É${i%2+1}</small>`:""}</span>${stars(S.w[i])}<span class="tl">${S.hands[i].map(id=>`<span class="ct${anim?"":" on"}" data-v="${sum(id)}">${tileH(id,1)}</span>`).join("")}</span><span class="pt" data-to="${r.pts[i]}">${anim&&S.hands[i].length?0:r.pts[i]} pts</span></div>`).join("");
+ const rows=S.seats.map((s,i)=>`<div class="mrow${wu.includes(i)?" win":""}"><span class="av">${avHTML(seatAv(s),s.n,s.c)}</span><span class="nm">${esc(s.n)}${S.team?`<small> · É${i%2+1}</small>`:""}</span>${scoreH(S,S.w[i])}<span class="tl">${S.hands[i].map(id=>`<span class="ct${anim?"":" on"}" data-v="${sum(id)}">${tileH(id,1)}</span>`).join("")}</span><span class="pt" data-to="${r.pts[i]}">${anim&&S.hands[i].length?0:r.pts[i]} pts</span></div>`).join("");
  let coach="";
  coachSeats().forEach(cs=>{const C=G.co[cs];if(!C||C.m!==S.manche||!C.tot)return;const tips=C.log.sort((x,y)=>y.gap-x.gap).slice(0,2);
   coach+=`<h3 class="lil">Kòch${coachSeats().length>1?" · "+esc(nm(cs)):""}</h3><div class="coach"><p><b>${C.good}/${C.tot}</b> bons choix quand il y avait plusieurs coups possibles.</p>${tips.length?tips.map(x=>"<p>"+esc(x.txt)+"</p>").join(""):"<p>Rien à redire, bien joué.</p>"}${r.w!==cs&&r.pts[cs]>=15?`<p>Il restait ${r.pts[cs]} points en main : pose les gros dominos plus tôt.</p>`:""}</div>`});
@@ -133,7 +134,7 @@ function partieModal(){
  const shb=`<button class="b3 bl" data-a="shareres">Partager</button>`;
  const btns=ctl()?`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}<button class="b3" data-a="again">Rejouer</button></div>${revButtonsHTML()}`:`<div class="mact"><button class="b3 g" data-a="quit">Quitter</button>${shb}<button class="b3" data-a="rev">Revanche !</button></div>${revButtonsHTML()}<p class="wait">Quand tout le monde demande la revanche, elle se lance toute seule.</p>`;
  const title=nul?"Partie nulle : égalité en tête":win&&G.kind!=="hot"?"Ou genyen pati a !":nm(c)+(S.team?" et son équipier gagnent":" gagne la partie");
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${stars(S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${rankLineHTML(G.rk)}${btns}`);revUpdate();revMaybe();popIn($$("#mbox .stars i.f"));
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">FIN DE PARTIE</span><h2>${title}</h2>${S.res.auto?`<p class="note">Tout le monde a au moins un point : partie terminée.</p>`:""}<div class="big-res">${S.seats.map((s,i)=>`<span style="display:grid;justify-items:center;gap:4px"><span class="av" style="width:52px;height:52px">${avHTML(seatAv(s),s.n,s.c)}</span>${scoreH(S,S.w[i])}</span>`).join("")}</div>${cc}<div class="big-res">${G.dt?`<span style="display:flex;align-items:center;gap:4px"><i class="cup big"></i>${G.dt>0?"+":""}${G.dt}</span>`:""}${G.gain?`<span style="display:flex;align-items:center;gap:6px"><span class="coin"></span>+${G.gain}</span>`:""}</div>${G.msg?`<p style="text-align:center">${esc(G.msg)}</p>`:""}${G.lvl===LEVELS.length-1&&win?"<p style='text-align:center'>Tu as battu Papa Lolo : tu es le nouveau chanpyon péyi !</p>":""}${rankLineHTML(G.rk)}${btns}`);revUpdate();revMaybe();popIn($$("#mbox .stars i.f"));
 }
 function nextManche(){if(!G)return;clearTimeout(G.autoT);deal(G.S);G.hold=Date.now()+3000;commit();setTimeout(()=>{if(G)render()},3100)}
 function rematch(){const o=G.S;clearTimeout(G.autoT);G.S=newState(o.seats.map(s=>Object.assign({},s)),o.mode,{team:o.team,fs:o.fs?"nul":"pts"});Object.assign(G,{co:{},okKey:"",lastClk:0,seenMsg:0,mk:null,lastManche:0,ended:false});deal(G.S);closeModal();vsScreen();G.hold=Date.now()+5600;commit()}

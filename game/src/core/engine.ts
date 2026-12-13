@@ -4,7 +4,8 @@
  * Tout ce qui est ici est testé dans engine.test.ts.
  */
 import { pick, rand, rhex, seeded, shuffle } from './random';
-import { T, sum } from './tiles';
+import { idOf, setCount, T, sum } from './tiles';
+import { islandOf } from './islands';
 
 export type Side = 'L' | 'R';
 export type Phase = 'play' | 'mancheEnd' | 'partieEnd';
@@ -49,6 +50,14 @@ export interface State {
   n: number;
   team: boolean;
   seed?: number;
+  /** règles de l'île (absentes = Martinique) */
+  isl?: string;
+  top?: number;
+  hs?: number;
+  pm?: boolean;
+  target?: number;
+  allScore?: boolean;
+  capi?: number;
   fs: boolean;
   w: number[];
   manche: number;
@@ -98,10 +107,22 @@ export function say(S: State, s: number, t: string, k?: string, v?: string): voi
   S.msgs = (S.msgs || []).concat({ n: S.mn, s, t, k: k || 'bub', v: v || '' }).slice(-6);
 }
 
-export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?: string; seed?: number }): State {
+export function newState(
+  seats: Seat[],
+  mode: string,
+  ru?: { team?: boolean; fs?: string; seed?: number; isl?: string },
+): State {
   ru = ru || {};
   const n = seats.length;
+  const I = ru.isl ? islandOf(ru.isl) : null;
   return {
+    isl: I ? I.id : undefined,
+    top: I ? I.top : 6,
+    hs: I ? I.hand : 7,
+    pm: I ? I.score === 'points' : false,
+    target: I ? I.target : 3,
+    allScore: I ? I.allScore : true,
+    capi: I ? I.capicua : 0,
     gid: rhex(4),
     mode,
     seats,
@@ -126,9 +147,10 @@ export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?
 export function deal(S: State): void {
   const n = S.n;
   // donne semée (Défi jodi a) : même suite de donnes pour tout le monde, quoi que fassent les ordis
-  const ids = shuffle([...Array(28).keys()], S.seed ? seeded(S.seed * 31 + S.manche) : undefined);
-  S.hands = RN(n).map((i) => ids.slice(i * 7, i * 7 + 7).sort((x, y) => x - y));
-  S.dead = ids.slice(n * 7);
+  const hs = S.hs || 7;
+  const ids = shuffle([...Array(setCount(S.top || 6)).keys()], S.seed ? seeded(S.seed * 31 + S.manche) : undefined);
+  S.hands = RN(n).map((i) => ids.slice(i * hs, i * hs + hs).sort((x, y) => x - y));
+  S.dead = ids.slice(n * hs);
   Object.assign(S, {
     chain: [],
     hi: -1,
@@ -201,6 +223,8 @@ export function advance(S: State): void {
 
 export function place(S: State, i: number, o: Move): void {
   const t = T(o.id);
+  // capicúa : le dernier domino pouvait aller des deux côtés
+  const capi = S.hands[i].length === 1 && S.chain.length > 1 && La(S) !== Rb(S) && t.includes(La(S)) && t.includes(Rb(S));
   S.hands[i] = S.hands[i].filter((x) => x !== o.id);
   if (!S.chain.length) {
     S.chain.push(t[0] * 10 + t[1]);
@@ -220,8 +244,8 @@ export function place(S: State, i: number, o: Move): void {
   S.clk++;
   S.hb = i;
   if (!S.hands[i].length) {
-    say(S, i, 'Domino !', 'bub', 'domino');
-    endManche(S, i, false);
+    say(S, i, capi && S.capi ? 'Capicúa !' : 'Domino !', 'bub', 'domino');
+    endManche(S, i, false, capi);
     return;
   }
   advance(S);
@@ -271,9 +295,13 @@ export function usePow(S: State, i: number, k: PowerKey, id?: number): void {
 export function champOf(S: State): number {
   const U = UNITS(S);
   const sc = U.map((u) => S.w[u[0]]);
-  const k = sc.findIndex((x) => x >= 3);
-  if (k >= 0) return U[k][0];
-  if (!S.team && sc.every((x) => x >= 1)) {
+  const tg = S.target || 3;
+  if (sc.some((x) => x >= tg)) {
+    // en points, deux équipes peuvent passer la barre ensemble : la plus haute l'emporte
+    const m = Math.max(...sc);
+    return U[sc.indexOf(m)][0];
+  }
+  if (S.allScore !== false && !S.team && sc.every((x) => x >= 1)) {
     const m = Math.max(...sc);
     const top = RN(sc.length).filter((j) => sc[j] === m);
     return top.length === 1 ? U[top[0]][0] : -2;
@@ -281,7 +309,7 @@ export function champOf(S: State): number {
   return -1;
 }
 
-export function endManche(S: State, w: number | null, blocked: boolean): void {
+export function endManche(S: State, w: number | null, blocked: boolean, capi = false): void {
   const pts = S.hands.map((h) => h.reduce((s, id) => s + sum(id), 0));
   if (blocked) {
     if (S.fs) w = null;
@@ -295,12 +323,17 @@ export function endManche(S: State, w: number | null, blocked: boolean): void {
       w = ws.length === 1 ? ws[0] : null;
     }
   }
+  let gain = 1;
+  if (S.pm) {
+    // le gagnant marque les points de toutes les mains (la sienne et celle de son partenaire comprises)
+    gain = pts.reduce((a, b) => a + b, 0) + (capi ? S.capi || 0 : 0);
+  }
   if (w !== null) {
-    unitOf(S, w).forEach((k) => S.w[k]++);
+    unitOf(S, w).forEach((k) => (S.w[k] += gain));
     S.starter = w;
   } else S.starter = (S.starter + 1) % S.n;
   const champ = champOf(S);
-  const full = champ >= 0 && S.w[champ] >= 3;
+  const full = champ >= 0 && S.w[champ] >= (S.target || 3);
   S.res = { w, blocked, pts, champ, auto: champ !== -1 && !full };
   S.phase = 'mancheEnd';
   S.left = null;
@@ -356,7 +389,7 @@ export function evalMove(
   if (lv >= 2) {
     const inChain = (n: number) =>
       S.chain.filter((x) => Math.floor(x / 10) === n || x % 10 === n).length + (t.includes(n) ? 1 : 0);
-    const hid = (n: number) => 7 - inChain(n) - rest.filter((x) => x.includes(n)).length;
+    const hid = (n: number) => (S.top || 6) + 1 - inChain(n) - rest.filter((x) => x.includes(n)).length;
     const hn = hid(nv);
     const ho = nv === ov ? hn : hid(ov);
     const mine = rest.some((x) => x.includes(nv) || x.includes(ov));
@@ -385,7 +418,7 @@ export function evalMove(
       if (nxH && !(S.rev[i] >= S.tc)) {
         // probabilité que le joueur suivant ne puisse pas jouer
         const pool: (readonly [number, number])[] = [];
-        for (let id = 0; id < 28; id++) {
+        for (let id = 0; id < setCount(S.top || 6); id++) {
           if (restIds.includes(id) || id === o.id) continue;
           const u = T(id);
           if (
@@ -414,11 +447,31 @@ export function evalMove(
   return { s, c, nv };
 }
 
-export function aiPick(S: State, i: number, lv: number): Move | null {
+/**
+ * Personnalités de table : elles penchent le jugement de l'ordi sans le rendre plus fort ni plus faible.
+ * kase : aime fermer le jeu aux autres ; prudan : garde la main sur les numéros ; lou : se débarrasse des gros dominos ;
+ * flanbwayan : sort ses doubles tôt.
+ */
+export type Style = 'kase' | 'prudan' | 'lou' | 'flanbwayan';
+const STYLE_W: Record<Style, Partial<Record<'heavy' | 'double' | 'block' | 'control', number>>> = {
+  kase: { block: 0.6 },
+  prudan: { control: 0.9 },
+  lou: { heavy: 0.35 },
+  flanbwayan: { double: 1 },
+};
+
+export function aiPick(S: State, i: number, lv: number, style?: Style): Move | null {
   const o = opts(S, i);
   if (!o.length) return null;
   if (lv === 0) return pick(o);
-  const sc = o.map((x) => evalMove(S, i, x, lv).s + rand() * (lv === 1 ? 10 : 0.5));
+  if (lv >= 3 && o.length > 1) return masterPick(S, i, o);
+  const w = style ? STYLE_W[style] : null;
+  const sc = o.map((x) => {
+    const e = evalMove(S, i, x, lv);
+    let s = e.s;
+    if (w) for (const k in w) s += (w[k as keyof typeof w] || 0) * e.c[k];
+    return s + rand() * (lv === 1 ? 10 : 0.5);
+  });
   return o[sc.indexOf(Math.max(...sc))];
 }
 
@@ -445,4 +498,123 @@ export function applyAct(S: State, i: number, a: Action | null | undefined): boo
     return true;
   }
   return false;
+}
+
+/* ---------- niveau « Mèt » : il imagine les mains cachées et joue la fin de manche dans sa tête ---------- */
+
+/** Distribue au hasard les dominos que le joueur i ne voit pas, en respectant les bouderies connues. */
+function sampleWorld(S: State, i: number, r: () => number): number[][] | null {
+  const known = new Set<number>(S.hands[i]);
+  S.chain.forEach((x) => known.add(idOf(Math.floor(x / 10), x % 10)));
+  const pool: number[] = [];
+  for (let id = 0; id < setCount(S.top || 6); id++) if (!known.has(id)) pool.push(id);
+  const others = RN(S.n).filter((j) => j !== i);
+  // les plus contraints d'abord
+  others.sort((a, b) => S.seen[b].length - S.seen[a].length);
+  for (let tries = 0; tries < 12; tries++) {
+    const left = shuffle(pool.slice(), r);
+    const out: number[][] = S.hands.map((h) => h.slice());
+    let ok = true;
+    for (const j of others) {
+      const need = S.hands[j].length;
+      const bad = tries < 10 ? S.seen[j] : [];
+      const got: number[] = [];
+      for (let k = 0; k < left.length && got.length < need; ) {
+        const t = T(left[k]);
+        if (bad.includes(t[0]) || bad.includes(t[1])) k++;
+        else got.push(left.splice(k, 1)[0]);
+      }
+      if (got.length < need) {
+        ok = false;
+        break;
+      }
+      out[j] = got;
+    }
+    if (ok) return out;
+  }
+  return null;
+}
+
+/** Copie légère d'un état, assez pour jouer une fin de manche. */
+function cloneForRollout(S: State, hands: number[][]): State {
+  return {
+    ...S,
+    hands,
+    chain: S.chain.slice(),
+    dead: [],
+    seen: S.seen.map((x) => x.slice()),
+    pz: S.pz.slice(),
+    w: S.w.slice(),
+    rev: S.rev.slice(),
+    msgs: [],
+    res: null,
+    mode: 'classic',
+  } as State;
+}
+
+// réglages mesurés par master.test.ts (66 % de victoires en 2 contre 2 face au niveau Difficile)
+const MET_N = 80;
+const MET_PRIOR = 60;
+
+/** Valeur d'une fin de manche pour le joueur i : gagner la manche compte, les points en main départagent. */
+function rolloutValue(S: State, i: number, r: () => number): number {
+  let guard = 0;
+  while (S.phase === 'play' && guard++ < 200) {
+    const j = S.turn;
+    const o = opts(S, j);
+    if (!o.length) {
+      pass(S, j);
+      continue;
+    }
+    let best = o[0];
+    if (o.length > 1) {
+      let bs = -1e9;
+      for (const x of o) {
+        const v = evalMove(S, j, x, 1).s + r() * 0.5;
+        if (v > bs) {
+          bs = v;
+          best = x;
+        }
+      }
+    }
+    place(S, j, best);
+  }
+  const res = S.res;
+  if (!res) return 0;
+  const mine = unitOf(S, i);
+  const myPts = mine.reduce((a, k) => a + res.pts[k], 0) / mine.length;
+  let oppPts = 99;
+  RN(S.n).forEach((k) => {
+    if (!mine.includes(k) && !mates(S, i, k)) oppPts = Math.min(oppPts, res.pts[k]);
+  });
+  const win = res.w === null ? 0 : mine.includes(res.w) ? 1 : -1;
+  return win + (oppPts - myPts) / 200;
+}
+
+/** Choix du Mèt : pour chaque coup, quelques dizaines de mondes possibles joués jusqu'au bout. */
+export function masterPick(S: State, i: number, o: Move[], samples = MET_N): Move {
+  const r = rand;
+  const score = o.map(() => 0);
+  const prior = o.map((x) => evalMove(S, i, x, 2).s);
+  // l'heuristique du niveau Difficile sert à départager des coups proches
+  const keep = o.map((_, k) => k);
+  for (let n = 0; n < samples; n++) {
+    const world = sampleWorld(S, i, r);
+    if (!world) break;
+    for (const k of keep) {
+      const C = cloneForRollout(S, world.map((h) => h.slice()));
+      place(C, i, o[k]);
+      score[k] += rolloutValue(C, i, r);
+    }
+  }
+  let bk = keep[0];
+  let bs = -1e9;
+  for (const k of keep) {
+    const v = score[k] / samples + prior[k] / MET_PRIOR;
+    if (v > bs) {
+      bs = v;
+      bk = k;
+    }
+  }
+  return o[bk];
 }

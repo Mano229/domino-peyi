@@ -14,7 +14,8 @@ function startGame(kind,seats,mode,lvl,table,ru){
 }
 function commit(){if(!G)return;if(G.kind==="host")hostPub();render();schedule()}
 /* l'ordi réfléchit plus longtemps quand il a le choix */
-function delay(){const S=G.S;let n=2;try{if(S.phase==="play")n=opts(S,S.turn).length}catch(e){}const base=n<=1?950:n===2?1450:1850;return(base+Math.random()*900)*SV.speed+Math.max(0,G.hold-Date.now())}
+/* réflexion de 0,6 s (coup forcé ou bouderie) à 2,2 s (beaucoup de choix), avant le réglage de vitesse */
+function delay(){const S=G.S;let n=2;try{if(S.phase==="play")n=opts(S,S.turn).length}catch(e){}const lo=n<=1?600:n===2?1000:n===3?1300:1500,hi=n<=1?900:n===2?1500:n===3?1900:2200;return(lo+Math.random()*(hi-lo))*SV.speed+Math.max(0,G.hold-Date.now())}
 function schedule(){
  const S=G.S,tok=++G.tok;
  if(S.phase!=="play")return;
@@ -29,7 +30,7 @@ function aiStep(){
   else if(lv>=2&&S.pw[i].z&&os.length>1&&S.seats.some((_,j)=>j!==i&&!mates(S,i,j)&&S.hands[j].length<=3))usePow(S,i,"z");
   else if(S.pw[i].c&&S.dead.length&&!os.length&&S.hands[i].length>1){let b=-1;S.hands[i].forEach(id=>{if(!(!S.chain.length&&S.forced===id)&&(b<0||sum(id)>sum(b)))b=id});if(b>=0)usePow(S,i,"c",b)}
  }
- const o=aiPick(S,i,lv);
+ const ch=CHARS[CI[s.n]],o=aiPick(S,i,lv,ch&&STYLE[ch.id]);
  if(!o)pass(S,i);else{if(Math.random()<.24){const c=CHARS[CI[s.n]];if(c){const l=pick(c.l);say(S,i,l,"bub",/Bonda/.test(l)?"bonda":/lavé/.test(l)?"lave":"")}}place(S,i,o)}
  commit();
 }

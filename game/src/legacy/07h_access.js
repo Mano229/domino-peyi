@@ -70,8 +70,21 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ---------- leçon : le jeu montre du doigt le domino à poser (3 premiers tours) ---------- */
+/* conseil « Ki sa ou ka fè ? » : 3 par partie, contre l'ordi seulement ; le Mèt choisit le coup */
+const HINTS=3;
+const hintOk=()=>G&&G.kind==="solo"&&!(G.tuto&&!G.tuto.real)&&(G.hints==null?HINTS:G.hints)>0;
+function hintAsk(){
+ if(!hintOk())return;const S=G.S,v=G.view;if(S.phase!=="play"||S.turn!==v)return;
+ const os=opts(S,v);if(os.length<2)return;
+ const m=aiPick(S,v,3);if(!m)return;
+ G.hints=(G.hints==null?HINTS:G.hints)-1;G.hint={key:S.manche+":"+S.tc,id:m.id,s:m.s};
+ const side=S.chain.length&&os.filter(x=>x.id===m.id).length>1?(m.s==="L"?", à gauche":", à droite"):"";
+ toast("Mèt Siméon : joue le "+tt(m.id)+side+" · "+G.hints+" conseil"+(G.hints>1?"s":"")+" restant"+(G.hints>1?"s":""));srSay("Conseil : joue le "+tt(m.id)+side);
+ render();
+}
 function tutoPoint(){
  const T=G&&G.tuto;$$("#hand .ht.hint").forEach(b=>b.classList.remove("hint"));
+ if(G&&G.hint&&G.hint.key===G.S.manche+":"+G.S.tc&&G.S.turn===G.view){const k=G.S.hands[G.view].indexOf(G.hint.id),b=$(`#hand .ht[data-k="${k}"]`);if(b)b.classList.add("hint");return}
  if(!T||T.real)return;const S=G.S;if(S.phase!=="play"||S.turn!==0||G.view!==0||G.pending||G.pend)return;
  const os=opts(S,0);if(!os.length)return;
  const key=S.manche+":"+S.tc;if(!T.pt)T.pt=[];if(!T.pt.includes(key)){if(T.pt.length>=3)return;T.pt.push(key)}else if(T.pt.indexOf(key)>2)return;

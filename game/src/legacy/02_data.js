@@ -18,6 +18,9 @@ const MB="https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/m
 const C3D=id=>"https://mkzhmkzyipeqoehgynba.supabase.co/storage/v1/object/public/dp/c3d/"+id+"_320.jpg";
 const IMG3ERR=id=>`onerror="var f=+(this.dataset.f||0);this.dataset.f=f+1;if(f==0)this.src='${MB}assets/c/${id}.webp';else this.remove()"`;
 const avHTML=(av,name,col)=>{const c=CHARS[av];return `<div class="ava" style="--ac:${c?c.c:okCol(col)}">${esc(ini(name||(c&&c.n)))}${c?`<img src="${C3D(c.id)}" alt="" loading="lazy" ${IMG3ERR(c.id)}>`:""}</div>`};
+/* personnalité de jeu de chaque perso (voir Style dans engine.ts) */
+const STYLE={papalolo:"kase",manginette:"prudan",tontongaby:"lou",lucette:"prudan",tijo:"flanbwayan",fanfan:"lou",dede:"kase",rosette:"prudan",simeon:"kase",tipaul:"flanbwayan"};
+const STYLE_TXT={kase:"aime fermer le jeu",prudan:"garde la main",lou:"lâche ses gros dominos",flanbwayan:"sort ses doubles tôt"};
 const LEVELS=[
 {n:"Lakou Man Ginette",lieu:"Trois-Îlets",ai:[0,0],opp:["Man Ginette","Ti-Jo"],mode:"classic",prize:60,table:"vet"},
 {n:"Lolo bò lanmè",lieu:"Sainte-Anne",ai:[0,1],opp:["Tonton Gaby","Lucette"],mode:"classic",prize:80,table:"plaj"},
@@ -26,7 +29,7 @@ const LEVELS=[
 {n:"Marché couvert",lieu:"Fort-de-France",ai:[1,2],opp:["Lucette","Dédé"],mode:"classic",prize:130,table:"mjon"},
 {n:"Fête patronale",lieu:"Le François",ai:[2,1],opp:["Dédé","Mèt Siméon"],mode:"clash",prize:160,table:"mvet"},
 {n:"Vidé kanaval",lieu:"Le Marin",ai:[2,2],opp:["Madan Rosette","Ti-Paul"],mode:"classic",prize:200,table:"mwouj"},
-{n:"Gran tounwa",lieu:"Le Lamentin",ai:[2,2],opp:["Papa Lolo","Mèt Siméon"],mode:"clash",prize:300,table:"flmq"}
+{n:"Gran tounwa",lieu:"Le Lamentin",ai:[3,2],opp:["Papa Lolo","Mèt Siméon"],mode:"clash",prize:300,table:"flmq"}
 ];
 const SKINS=[{id:"ivwa",n:"Ivwa",p:0},{id:"bwa",n:"Bwa",p:150},{id:"lanme",n:"Lanmè",p:250},{id:"kann",n:"Kann",p:300},{id:"nak",n:"Nak",p:300},{id:"gwoka",n:"Gwoka",p:350},{id:"madras",n:"Madras",p:400},{id:"wonm",n:"Wonm vyé",p:450},{id:"nwe",n:"Nwè é lò",p:500},{id:"tembe",n:"Tembé",p:600},{id:"lo",n:"Lò",p:800}];
 const SKV={ivwa:["#fbf6e6","#111","#d8ccb0"],bwa:["repeating-linear-gradient(100deg,#b07a45 0 6px,#a06c3a 6px 11px)","#fff6e0","#5e3a18"],lanme:["linear-gradient(160deg,#5fd0d6,#1d8fa0)","#fff","#0f6170"],nak:["linear-gradient(135deg,#f7fbff,#dfe8f4 45%,#f7eaf3)","#1f2d4a","#b8c4d6"],madras:["repeating-linear-gradient(0deg,transparent 0 9px,#d7263d66 9px 11px),repeating-linear-gradient(90deg,#f5c518 0 9px,#2f9e6366 9px 11px)","#1b1b1b","#9c2a1a"],nwe:["linear-gradient(160deg,#2a2a2a,#111)","#f5c518","#000"],lo:["linear-gradient(135deg,#fbe39a,#d4a437 55%,#f6d77a)","#3a2600","#9a7420"],
