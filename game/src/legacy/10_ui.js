@@ -26,7 +26,7 @@ function refresh(){
  coinShow();$("#shCoins").textContent=SV.coins;countUp($("#tTro"),SV.tro);$("#tName").textContent=myName().toUpperCase();setH($("#tAv"),avHTML(SV.av,myName()).replace(/^<div class="ava"[^>]*>|<\/div>$/g,""));$("#tAv").style.setProperty("--ac",CHARS[SV.av]?CHARS[SV.av].c:"#f5b700");
  const inSeg=SV.tro-SV.road*ROAD;$("#rdFill").style.width=Math.min(100,inSeg/ROAD*100)+"%";$("#rdTxt").textContent=inSeg+"/"+ROAD;$("#rdGift").innerHTML=roadGift(SV.road)+' <span class="coin sm"></span>';
  misCheck();
- qSumShow();$("#misSum").textContent=MIS.filter(m=>SV.mis.c[m.id]).length+"/"+MIS.length;dailyCard();
+ qSumShow();$("#misSum").textContent=MIS.filter(m=>SV.mis.c[m.id]).length+"/"+MIS.length;dailyCard();tourCard();feteCard();
  setH($("#mis"),MIS.map(m=>{const p=Math.min(SV.mis.p[m.id]||0,m.g);return `<div class="mi"><span>${m.t}</span><b>${SV.mis.c[m.id]?"Fini":p+"/"+m.g}</b><div class="bar"><i style="width:${p/m.g*100}%"></i></div></div>`}).join(""));
  $("#carTxt").textContent="Karyè · table "+Math.min(SV.career+1,LEVELS.length)+"/"+LEVELS.length;
  setH($("#lvls"),LEVELS.map((L,i)=>{const lock=i>SV.career,done=SV.done.includes(i),tb=TABLES.find(t=>t.id===L.table);return `<button class="panel lv${lock?" lock":""}" data-i="${i}" ${lock?"disabled":""}><div class="img" style="background:${tb.bg}">${avHTML(CI[L.opp[0]],L.opp[0])}<span class="n ol lil">${i+1}</span></div><div class="tx"><h3>${L.n}${L.mode==="clash"?" · Rapid":""}</h3><small>${L.lieu} · ${L.opp.join(" & ")}</small><small><span class="coin sm"></span> ${done?"20 (déjà gagnée)":L.prize}</small><span class="b3 sm st ${lock?"g":done?"bl":""}">${lock?"Gagne la table "+i:done?"Rejouer":"Jouer"}</span></div></button>`}).join(""));
@@ -119,7 +119,7 @@ go("#nHome",()=>show("home"));go("#nProf",()=>show("profile"));go("#nMore",()=>s
 go("#qOpt",()=>qSheet());go("#goDay",()=>dailyOpen());
 go("#gMore",()=>gMenu($("#gMenu").hidden));go("#gEmo",()=>{gMenu(false);if(G){G.emo=!G.emo;render()}});go("#gSnd",()=>{SV.mute=!SV.mute;save();muteApply();gMenu(false);toast(SV.mute?"Son coupé":"Son remis")});
 document.addEventListener("click",e=>{const m=$("#gMenu");if(m&&!m.hidden&&!e.target.closest("#gMenu,#gMore"))gMenu(false)});
-go("#achBtn",()=>achModal());
+go("#achBtn",()=>achModal());go("#goTour",()=>tourOpen());go("#pawolBtn",()=>pawolOpen());
 go("#goCar",()=>show("career"));go("#goFam",()=>show("fam"));go("#goShop",()=>show("shop"));go("#goSet",()=>show("settings"));go("#goProf",()=>show("profile"));go("#goRank",()=>show("rank"));
 const RULESX=()=>RULES+`<div class="mact"><button class="b3 o" data-a="tuto">Leçon interactive (1 min)</button></div>`;go("#goRules",()=>modal(RULESX()));go("#gRules",()=>modal(G?RULES:RULESX()));go("#priv",()=>modal(PRIV));
 $$(".back-b").forEach(b=>b.onclick=()=>{SFX.tick();show("home")});
@@ -177,6 +177,8 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="tuto")startTuto();
  else if(a==="qPlay"){closeModal();$("#qGo").click()}
  else if(a==="dayGo")dailyStart();
+ else if(a==="tourGo")tourIntro(+b.dataset.i);
+ else if(a==="tourPlay")tourPlay(+b.dataset.i);
  else if(a==="gmOn"){closeModal();gmSet(true);toast("Mode Gran moun activé (Réglages pour l'enlever)")}
  else if(a==="buy"||a==="equip")shopBuy(b.dataset.c,b.dataset.id);
  else if(a==="wish"){wishToggle(b.dataset.c,b.dataset.id);shopOpen(b.dataset.c,b.dataset.id)}

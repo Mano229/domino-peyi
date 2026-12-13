@@ -134,6 +134,7 @@ input{user-select:text;-webkit-user-select:text}
 @media (max-height:460px){.topbar .road .tag{display:none}.camp{gap:6px;padding:26px 12px 12px}.camp .rew{display:none}.pill button{font-size:15px;padding:5px 10px;min-height:36px}.lab{font-size:15px;margin-bottom:3px}.play{font-size:26px;padding:6px 26px;min-height:44px}#home{padding-top:22px}.bigb{min-height:62px}.boss{min-height:96px}.side{padding:8px 12px}.mi{margin:2px 0;font-size:13px}.side h3{font-size:18px}.mgrid .b3{min-height:44px}.pav{width:56px}}
 </style>
 <section class="scr" id="home">
+ <p class="fete" id="fete" hidden role="status"></p>
  <div class="hplay panel">
   <span class="sign c ol lil" style="--o:#5a2a0a">LAKOU</span>
   <button class="b3 play ol" id="qGo" style="--o:#145a14"><span data-i18n="play">Jouer</span></button>
@@ -144,6 +145,7 @@ input{user-select:text;-webkit-user-select:text}
   <button class="hcard on ol" id="goFam" style="--o:#8a3000"><span class="dmini" id="miniD"></span><span><b data-i18n="playOnline">Jouer en ligne</b><small data-i18n="withFamily">entre amis &amp; famille</small></span></button>
   <button class="hcard boss" id="goCar"><div class="ava" data-av="0"></div><div class="bt"><span data-i18n="challenge">Défie Papa Lolo</span><small id="carTxt">Karyè · table 1/8</small></div></button>
   <button class="hcard day ol" id="goDay" style="--o:#123a75"><span class="dic" data-ic="calendar"></span><span><b>Défi jodi a</b><small id="dayTxt">La même donne pour tout le monde</small></span></button>
+  <button class="hcard tour ol" id="goTour" style="--o:#0d5a3a"><span class="dic" data-ic="map"></span><span><b>Tour des îles</b><small id="tourTxt">L'histoire de Papa Lolo</small></span></button>
  </div>
  <details class="side mis" id="misBox"><summary><span class="lil" data-i18n="missions">MISYON JODI A</span><b id="misSum"></b></summary><div id="mis"></div></details>
 </section>
@@ -339,6 +341,7 @@ input{user-select:text;-webkit-user-select:text}
   <button class="b3 sm" id="bkCode" style="--o:#7a4a00">Mon code de sauvegarde</button>
   <button class="b3 bl sm" id="bkLoad">Récupérer ma partie</button>
   <button class="b3 bl sm" id="goRules"><span data-ic="book"></span><span data-i18n="rules">Règles</span></button>
+  <button class="b3 bl sm" id="pawolBtn"><span data-ic="chat"></span>Pawòl domino</button>
   <button class="b3 bl sm" id="newsBtn"><span data-ic="sparkle"></span>Quoi de neuf ?</button>
   <p class="hint" id="verTxt" style="text-align:center;margin:0"></p>
   <button class="b3 sm" id="bugBtn"><span data-ic="bug"></span>Signaler un problème</button>

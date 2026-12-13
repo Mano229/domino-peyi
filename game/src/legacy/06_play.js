@@ -31,7 +31,7 @@ function aiStep(){
   else if(S.pw[i].c&&S.dead.length&&!os.length&&S.hands[i].length>1){let b=-1;S.hands[i].forEach(id=>{if(!(!S.chain.length&&S.forced===id)&&(b<0||sum(id)>sum(b)))b=id});if(b>=0)usePow(S,i,"c",b)}
  }
  const ch=CHARS[CI[s.n]],o=aiPick(S,i,lv,ch&&STYLE[ch.id]);
- if(!o)pass(S,i);else{if(Math.random()<.24){const c=CHARS[CI[s.n]];if(c){const l=pick(c.l);say(S,i,l,"bub",/Bonda/.test(l)?"bonda":/lavé/.test(l)?"lave":"")}}place(S,i,o)}
+ if(!o)pass(S,i);else{if(Math.random()<.24){const c=CHARS[CI[s.n]];if(c){const l=islLine(S)||pick(c.l);say(S,i,l,"bub",/Bonda/.test(l)?"bonda":/lavé/.test(l)?"lave":"")}}place(S,i,o)}
  commit();
 }
 function act(a){

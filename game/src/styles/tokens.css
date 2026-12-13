@@ -365,3 +365,17 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
 .achl li.ok{opacity:1;background:linear-gradient(#fff6cf,#ffe58a)}
 .achl small{grid-column:1;color:#6b3a1e}.achl span{grid-row:1/3;grid-column:2;align-self:center;font-weight:800}
 .achl .ic{width:20px;height:20px;fill:#2e8b2e}
+/* Tour des îles */
+.hcard.tour{background:linear-gradient(#2fae6e,#167a49);color:#fff}
+.hcard.tour small{color:#eafff2}
+.tourl{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:min(60vh,520px);overflow:auto}
+.tourl button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;background:#fff;border-radius:12px;padding:8px 12px;color:#3a1f0e}
+.tourl button small{grid-column:1;color:#6b3a1e}.tourl button .ic{grid-row:1/3;grid-column:2;align-self:center;width:20px;height:20px;fill:#6b3a1e}
+.tourl button.ok{background:linear-gradient(#eafff2,#c9f2da)}.tourl button.cur{box-shadow:0 0 0 3px #ffc21a}
+.tourl button:disabled{opacity:.55}
+.story{font-size:17px;line-height:1.45;margin:10px 4px;font-style:italic}
+.rules{font-size:14px;background:#fff;border-radius:12px;padding:8px 10px}
+.pawol{max-height:min(60vh,540px);overflow:auto;text-align:left}.pawol h3{margin:12px 0 4px}
+.pawol dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.pawol dt{font-weight:800}.pawol dd{margin:0;color:#5a3a1e}
+.fete{grid-column:1/-1;margin:0;padding:6px 14px;border-radius:14px;background:linear-gradient(90deg,#ffe14a,#ff9e3a);color:#3a1f0e;text-align:center;box-shadow:0 3px 0 #b36b00}
+.fete small{display:block;font-size:13px}

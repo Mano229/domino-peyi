@@ -22,3 +22,12 @@ sauf si « fèmé nul » est choisi.
 
 Points à faire relire par des joueurs de chaque île : le but d'Haïti (4 manches), celui de Porto Rico (500 ou 200 selon
 les tables) et le bonus de capicúa, qui varie selon les clubs.
+
+## Tour des îles et Pawòl domino
+
+Le Tour des îles (`07l_tour.js`) raconte en 10 chapitres le voyage de Papa Lolo, de la Martinique à la Jamaïque
+et retour, chaque chapitre avec les règles de son île. Pendant ces parties, les ordis parlent avec les expressions
+de l'île (`PAWOL`), qu'on retrouve dans **Plis → Pawòl domino**.
+
+À faire relire par des joueurs de chaque île : les expressions haïtiennes, cubaines et portoricaines
+(« chiva », « pollona », « botar la gorda »…) et les dates des fêtes (`fetesOf`).
