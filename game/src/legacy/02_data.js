@@ -104,7 +104,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+
 function misCheck(){if(SV.mis.d!==today())SV.mis={d:today(),p:{},c:{}}}
 function misAdd(id,n=1){misCheck();SV.mis.p[id]=(SV.mis.p[id]||0)+n;const m=MIS.find(x=>x.id===id);if(!SV.mis.c[id]&&SV.mis.p[id]>=m.g){SV.mis.c[id]=1;SV.coins+=30;toast("Misyon fini : "+m.t+" · +30")}save()}
 function badge(id){if(SV.bd[id])return;const t=BADGES.find(x=>x.id===id);if(!t)return;SV.bd[id]=1;SV.coins+=t.r;save();setTimeout(()=>toast("Badj : "+t.n+" · +"+t.r),1300)}
-const ROAD=40,roadGift=k=>150+50*Math.min(k,10);
+const ROAD=40,roadGift=k=>100+25*Math.min(k,8);
 function addTro(d){SV.tro=Math.max(0,SV.tro+d);while(SV.tro>=(SV.road+1)*ROAD){const g=roadGift(SV.road);SV.road++;SV.coins+=g;setTimeout(()=>{toast("Déblocage ! +"+g+" pièces");SFX.win()},1800)}save()}
 
 /* ---------- Supabase (classement + en ligne) ---------- */

@@ -125,6 +125,7 @@ function partieModal(){
   if(me>=0&&coch.includes(me))M.cochd++;
   if(totGames()>=10)badge("ten");
   if(G.daily&&me>=0)dailyDone(win,S.w[me],nC);
+  if(me>=0&&G.kind!=="hot"&&!(G.tuto&&!G.tuto.real)){SV.isl=SV.isl||{};SV.isl[S.isl||"mq"]=1;if(win&&S.seats.some((s,i)=>!myU.includes(i)&&s.lv>=3))SV.metW=1;seaAdd({win,daily:G.daily,online:online()});achScan()}
   if(G.kind==="hot")dt=0;
   SV.coins+=gain;addTro(dt);G.rk=rankAfter(win,nul,dt,nC,S,me);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
   if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen",(me+1)%S.n),300)}else if(!nul)SFX.lose();

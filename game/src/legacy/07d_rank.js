@@ -58,12 +58,12 @@ function chestSVG(t,cls){const K=KES[t];return `<svg class="kes ${cls||""}" view
 function openChest(i){
  if(!SV.ks||!SV.ks.length){toast("Pas de kès à ouvrir");return}
  if(i==null||!SV.ks[i])i=0;const k=SV.ks.splice(i,1)[0],K=KES[k.t];
- const coins=K.coins[0]+Math.floor(Math.random()*(K.coins[1]-K.coins[0]+1));let item=null;
- if(Math.random()<K.item){const pool=[...SKINS.filter(x=>!SV.skins.includes(x.id)).map(x=>["sk",x]),...TABLES.filter(x=>!SV.tables.includes(x.id)).map(x=>["tb",x]),...GLASSES.filter(x=>!SV.glasses.includes(x.id)).map(x=>["vr",x])].filter(([,x])=>x.p>0&&x.p<=K.cap);
-  if(pool.length){item=pool[Math.random()*pool.length|0];(item[0]==="sk"?SV.skins:item[0]==="tb"?SV.tables:SV.glasses).push(item[1].id)}}
- SV.coins+=coins;save();
- const lab={sk:"Dominos",tb:"Table",vr:"Verre"};
- modal(`<span class="sign c ol lil" style="--o:#5a2a0a">${esc(K.n).toUpperCase()}</span><div class="kopen">${chestSVG(k.t,"shake")}<div class="kloot" hidden><div class="loot"><span class="coin"></span><b class="lil" data-to="${coins}">0</b></div>${item?`<div class="loot it"><small>${lab[item[0]]}</small><b class="lil">${esc(item[1].n)}</b><small>Nouveau !</small></div>`:""}</div></div><div class="mact"><button class="b3" data-a="${SV.ks.length?"kes":"close"}">${SV.ks.length?"Kès suivant":"Super !"}</button></div>`);
+ const R=ECO.openChest(k.t,ecoCatalog(),ecoOwned,SV.pity||0,Math.random);SV.pity=R.pity;SV.kOpen=(SV.kOpen||0)+1;
+ const coins=R.coins+R.dupCoins;let item=null;
+ if(R.item){ecoGive(R.item);item=[R.item.c,{n:ecoName(R.item)}]}
+ SV.coins+=coins;save();achScan();
+ const lab={sk:"Dominos",tb:"Tapi",vr:"Bwason",ly:"Lyé",ps:"Pèsonaj"};
+ modal(`<span class="sign c ol lil" style="--o:#5a2a0a">${esc(K.n).toUpperCase()}</span><div class="kopen">${chestSVG(k.t,"shake")}<div class="kloot" hidden><div class="loot"><span class="coin"></span><b class="lil" data-to="${coins}">0</b></div>${item?`<div class="loot it"><small>${lab[item[0]]}</small><b class="lil">${esc(item[1].n)}</b><small>${R.pityHit?"Garantie Ékstra":"Nouveau !"}</small></div>`:""}${R.dup?`<div class="loot it"><small>Doublon : ${esc(ecoName(R.dup))}</small><b class="lil">+${R.dupCoins}</b><small>pièces</small></div>`:""}</div>${oddsH(k.t)}</div><div class="mact"><button class="b3" data-a="${SV.ks.length?"kes":"close"}">${SV.ks.length?"Kès suivant":"Super !"}</button></div>`);
  SFX.shuffle();
  setTimeout(()=>{const box=$("#mbox .kopen");if(!box)return;box.querySelector(".kes").classList.add("open");const l=box.querySelector(".kloot");l.hidden=false;SFX.win();
   const q=box.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/3,undefined,26);popIn([...l.children],90);const b=l.querySelector("[data-to]");countUp(b,coins);if(item)setTimeout(()=>SFX.coins(),300);refresh()},RM()?0:950);

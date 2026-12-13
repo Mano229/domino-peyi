@@ -77,7 +77,7 @@ function hintAsk(){
  if(!hintOk())return;const S=G.S,v=G.view;if(S.phase!=="play"||S.turn!==v)return;
  const os=opts(S,v);if(os.length<2)return;
  const m=aiPick(S,v,3);if(!m)return;
- G.hints=(G.hints==null?HINTS:G.hints)-1;G.hint={key:S.manche+":"+S.tc,id:m.id,s:m.s};
+ G.hints=(G.hints==null?HINTS:G.hints)-1;SV.hintU=1;G.hint={key:S.manche+":"+S.tc,id:m.id,s:m.s};
  const side=S.chain.length&&os.filter(x=>x.id===m.id).length>1?(m.s==="L"?", à gauche":", à droite"):"";
  toast("Mèt Siméon : joue le "+tt(m.id)+side+" · "+G.hints+" conseil"+(G.hints>1?"s":"")+" restant"+(G.hints>1?"s":""));srSay("Conseil : joue le "+tt(m.id)+side);
  render();

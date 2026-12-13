@@ -78,21 +78,21 @@ function dailyOffer(){
  Object.keys(SHOPC).forEach(c=>{const C=SHOPC[c],own=C.own()||[];C.arr().forEach(x=>{if(x.p>0&&!x.soon&&!own.includes(x.id))pool.push([c,x])})});
  if(!pool.length)return null;const [c,x]=pool[seed%pool.length];return{c,x,p:Math.round(x.p*.7/10)*10};
 }
-const priceOf=(c,x)=>{const o=dailyOffer();return o&&o.c===c&&o.x.id===x.id?o.p:x.p};
+const priceOf=(c,x)=>{const o=dailyOffer(),d=o&&o.c===c&&o.x.id===x.id?o.p:x.p,w=weekPrice(c,x.id);return w!=null?Math.min(d,w):d};
 
 function shopRender(){
  const C=SHOPC[shopTab]||SHOPC.ly,own=C.own()||[],cur=C.cur(),o=dailyOffer();
  const offer=o?`<button class="offer" data-c="${o.c}" data-id="${o.x.id}"><span class="otag">Lòfè jodi a · −30 %</span>${itemPV(o.c,o.x)}<b>${esc(o.x.n)}</b><span class="oprice"><s>${o.x.p}</s> <span class="coin sm"></span> ${o.p}</span></button>`:"";
  const cards=C.arr().map(x=>{const has=x.p===0||own.includes(x.id),on=cur===x.id,r=RAR[rarOf(x.p)],pr=priceOf(shopTab,x);
   return `<button class="sit${on?" on":""}${x.soon?" soon":""}" data-c="${shopTab}" data-id="${x.id}" style="--rc:${r.c}" aria-label="${esc(x.n)}${on?", équipé":has?", à toi":""}">${itemPV(shopTab,x)}<span class="rar">${RAR_SHAPE[rarOf(x.p)]} ${r.n}</span><b>${esc(x.n)}</b><span class="st">${x.soon?"Bientôt":on?"Équipé":has?"À toi":`<span class="coin sm"></span> ${pr}`}</span></button>`}).join("");
- setH($("#shopItems"),offer+`<div class="sgrid">${cards}</div>`);
+ setH($("#shopItems"),weekH()+offer+`<div class="sgrid">${cards}</div>`);
 }
 /* fiche d'un objet : grand aperçu, description, acheter ou équiper */
 function shopOpen(c,id){
  const C=SHOPC[c],x=C.arr().find(z=>z.id===id);if(!x)return;
  const own=C.own()||[],has=x.p===0||own.includes(id),on=C.cur()===id,r=RAR[rarOf(x.p)],pr=priceOf(c,x);
  const d=x.d||DRINK_D[x.id]||(c==="tb"?"Un tapis pour ta table de jeu.":c==="sk"?"Un jeu de dominos à ton style.":"");
- const btn=x.soon?`<p class="note">Cette illustration arrive dans une prochaine mise à jour.</p>`:on?`<button class="b3 g" data-a="close">Déjà équipé</button>`:has?`<button class="b3 bl" data-a="equip" data-c="${c}" data-id="${id}">Équiper</button>`:`<button class="b3" data-a="buy" data-c="${c}" data-id="${id}"><span class="coin sm"></span> Acheter ${pr}</button>`;
+ const btn=x.soon?`<p class="note">Cette illustration arrive dans une prochaine mise à jour.</p>`:on?`<button class="b3 g" data-a="close">Déjà équipé</button>`:has?`<button class="b3 bl" data-a="equip" data-c="${c}" data-id="${id}">Équiper</button>`:`<button class="b3" data-a="buy" data-c="${c}" data-id="${id}"><span class="coin sm"></span> Acheter ${pr}</button><button class="b3 bl sm" data-a="wish" data-c="${c}" data-id="${id}" aria-pressed="${wished(c,id)}">${icon("heart")} ${wished(c,id)?"Dans tes envies":"Envie"}</button>`;
  modal(`<span class="sign c ol lil" style="--o:#5a2a0a">${esc(SHOPC[c].lab).toUpperCase()}</span><div class="sfiche" style="--rc:${r.c}">${itemPV(c,x,true)}<div class="sinfo"><span class="rar">${RAR_SHAPE[rarOf(x.p)]} ${r.n}</span><h2>${esc(x.n)}</h2><p>${esc(d)}</p>${c==="ps"&&x.l?`<p class="quote">« ${esc(x.l[0])} »</p>`:""}</div></div><div class="mact">${btn}<button class="b3 g sm" data-a="close">Retour</button></div>`);
 }
 function shopBuy(c,id){

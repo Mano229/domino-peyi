@@ -36,7 +36,7 @@ function refresh(){
  const M=SV.ms[prTab];
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prRank"),rankPanelHTML());setH($("#prHist"),h2hTopHTML()+histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
- setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
+ setH($("#prSea"),seaH());setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
  setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
  $("#vibRow").hidden=!navigator.vibrate;
@@ -117,6 +117,7 @@ go("#nHome",()=>show("home"));go("#nProf",()=>show("profile"));go("#nMore",()=>s
 go("#qOpt",()=>qSheet());go("#goDay",()=>dailyOpen());
 go("#gMore",()=>gMenu($("#gMenu").hidden));go("#gEmo",()=>{gMenu(false);if(G){G.emo=!G.emo;render()}});go("#gSnd",()=>{SV.mute=!SV.mute;save();muteApply();gMenu(false);toast(SV.mute?"Son coupé":"Son remis")});
 document.addEventListener("click",e=>{const m=$("#gMenu");if(m&&!m.hidden&&!e.target.closest("#gMenu,#gMore"))gMenu(false)});
+go("#achBtn",()=>achModal());
 go("#goCar",()=>show("career"));go("#goFam",()=>show("fam"));go("#goShop",()=>show("shop"));go("#goSet",()=>show("settings"));go("#goProf",()=>show("profile"));go("#goRank",()=>show("rank"));
 const RULESX=()=>RULES+`<div class="mact"><button class="b3 o" data-a="tuto">Leçon interactive (1 min)</button></div>`;go("#goRules",()=>modal(RULESX()));go("#gRules",()=>modal(G?RULES:RULESX()));go("#priv",()=>modal(PRIV));
 $$(".back-b").forEach(b=>b.onclick=()=>{SFX.tick();show("home")});
@@ -176,6 +177,7 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="dayGo")dailyStart();
  else if(a==="gmOn"){closeModal();gmSet(true);toast("Mode Gran moun activé (Réglages pour l'enlever)")}
  else if(a==="buy"||a==="equip")shopBuy(b.dataset.c,b.dataset.id);
+ else if(a==="wish"){wishToggle(b.dataset.c,b.dataset.id);shopOpen(b.dataset.c,b.dataset.id)}
  else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);
  else if(a==="card")shareCard();
  else if(a==="rev")wantRematch();
@@ -195,7 +197,7 @@ if("serviceWorker" in navigator&&!import.meta.env.DEV&&(location.protocol==="htt
 {const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${im.src})`);$("#bg").classList.add("img")};im.crossOrigin="anonymous";im.onerror=()=>{if(!im.src.endsWith(".png"))im.src=MB+"assets/bg.png"};im.src=MB+"assets/bg.webp";setTimeout(lyeApply,300)}
 $(".boss .ava").outerHTML=avHTML(0,"Papa Lolo");
 fillIcons();SV.locale=normalizeLocale(SV.locale);applyLocale(SV.locale);setSeg("locale",SV.locale);refresh();show("home");
-{const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();gmSuggest();if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
+{const sr=seasonCheck();if(!SV.welcomed||!SV.name)welcome();else{syncPlayer();gmSuggest();wishCheck();achScan(!SV.ach);if(sr)setTimeout(()=>{if(!G&&$("#modal").hidden)seasonModal(sr)},900)}}
 /* lien d'invitation : …/index.html?t=CODE ouvre directement la table */
 {const t=(new URLSearchParams(location.search).get("t")||"").toUpperCase().replace(/[^A-Z]/g,"");if(t.length>=4&&t.length<=6){try{history.replaceState(null,"",location.pathname)}catch(e){}show("fam");$("#netCode").value=t;if(SV.welcomed&&SV.name)setTimeout(()=>$("#netJoin").click(),400);else toast("Choisis ton nom, puis touche Rejoindre")}}
 /*DEV*/window.__net=()=>NET&&NET.L;window.__vc=VC;window.__dp={get G(){return G},get SV(){return SV},get NET(){return NET},set NET(v){NET=v},FMTS,show,renderLobby,revIn,wantRematch,aiStep,opts,startGame,deal,applyAct,evalMove,champOf,cochons,showShame,shareResult};/*END*/
