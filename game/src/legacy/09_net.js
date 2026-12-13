@@ -141,7 +141,7 @@ function netLeave(){vcStop();if(!NET)return;clearTimeout(NET.wait);const L=NET.L
 function renderLobby(){
  if(!NET)return;const host=NET.role==="host",lob=NET.lobby||{},seats=host?NET.seats:(lob.seats||[]),f=host?NET.fmt:(lob.fmt||FMTS["3"]),fs=host?NET.fs:lob.fs;
  $("#lbCode").textContent=NET.code;
- $("#lbFmt").textContent=fmtTxt(f,fs)+" · "+((host?NET.mode:lob.mode)==="clash"?"Clash":"Klasik");
+ $("#lbFmt").textContent=fmtTxt(f,fs)+" · "+((host?NET.mode:lob.mode)==="clash"?"Rapid":"Klasik");
  $("#lbSeats").innerHTML=RN(f.n).map(i=>{const s=seats[i],tm=f.team?`<small class="tm">Équipe ${i%2+1}</small>`:"";if(!s)return `<div class="seat free"><span class="av"></span><b>Place libre</b>${tm}<small>l'ordi si personne</small></div>`;return `<div class="seat"><span class="av">${avHTML(s.av,s.n)}</span><b>${esc(clean(s.n))}${s.p===SV.pid?" (toi)":""}</b>${tm}<small>${i===0?"hôte":"en ligne"}${s.p!==SV.pid&&h2hTxt(clean(s.n))?" · "+h2hTxt(clean(s.n)):""}</small></div>`}).join("");
  $("#lbHost").hidden=!host;const lp=$("#lbPush");if(lp)lp.hidden=!host;
  lobbyExtras();

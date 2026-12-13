@@ -2,8 +2,10 @@
 /* ---------- écrans ---------- */
 const SCR=["home","career","fam","lobby","shop","rank","profile","settings"];
 let curScr="home";
+const TABS=["home","shop","rank","profile","settings"],tabOf=id=>({career:"home",fam:"home",lobby:"home"})[id]||id;
 function show(id){
- const prev=curScr;curScr=id;
+ const prev=curScr;curScr=id;gMenu(false);
+ $$("#tabbar button").forEach(b=>{if(b.dataset.tab===tabOf(id))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const g=id==="game";musScene(g?"game":"menu");if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
@@ -24,9 +26,10 @@ function refresh(){
  coinShow();$("#shCoins").textContent=SV.coins;countUp($("#tTro"),SV.tro);$("#tName").textContent=myName().toUpperCase();setH($("#tAv"),avHTML(SV.av,myName()).replace(/^<div class="ava"[^>]*>|<\/div>$/g,""));$("#tAv").style.setProperty("--ac",CHARS[SV.av]?CHARS[SV.av].c:"#f5b700");
  const inSeg=SV.tro-SV.road*ROAD;$("#rdFill").style.width=Math.min(100,inSeg/ROAD*100)+"%";$("#rdTxt").textContent=inSeg+"/"+ROAD;$("#rdGift").innerHTML=roadGift(SV.road)+' <span class="coin sm"></span>';
  misCheck();
+ qSumShow();$("#misSum").textContent=MIS.filter(m=>SV.mis.c[m.id]).length+"/"+MIS.length;dailyCard();
  setH($("#mis"),MIS.map(m=>{const p=Math.min(SV.mis.p[m.id]||0,m.g);return `<div class="mi"><span>${m.t}</span><b>${SV.mis.c[m.id]?"Fini":p+"/"+m.g}</b><div class="bar"><i style="width:${p/m.g*100}%"></i></div></div>`}).join(""));
  $("#carTxt").textContent="Karyè · table "+Math.min(SV.career+1,LEVELS.length)+"/"+LEVELS.length;
- setH($("#lvls"),LEVELS.map((L,i)=>{const lock=i>SV.career,done=SV.done.includes(i),tb=TABLES.find(t=>t.id===L.table);return `<button class="panel lv${lock?" lock":""}" data-i="${i}" ${lock?"disabled":""}><div class="img" style="background:${tb.bg}">${avHTML(CI[L.opp[0]],L.opp[0])}<span class="n ol lil">${i+1}</span></div><div class="tx"><h3>${L.n}${L.mode==="clash"?" · Clash":""}</h3><small>${L.lieu} · ${L.opp.join(" & ")}</small><small><span class="coin sm"></span> ${done?"20 (déjà gagnée)":L.prize}</small><span class="b3 sm st ${lock?"g":done?"bl":""}">${lock?"Gagne la table "+i:done?"Rejouer":"Jouer"}</span></div></button>`}).join(""));
+ setH($("#lvls"),LEVELS.map((L,i)=>{const lock=i>SV.career,done=SV.done.includes(i),tb=TABLES.find(t=>t.id===L.table);return `<button class="panel lv${lock?" lock":""}" data-i="${i}" ${lock?"disabled":""}><div class="img" style="background:${tb.bg}">${avHTML(CI[L.opp[0]],L.opp[0])}<span class="n ol lil">${i+1}</span></div><div class="tx"><h3>${L.n}${L.mode==="clash"?" · Rapid":""}</h3><small>${L.lieu} · ${L.opp.join(" & ")}</small><small><span class="coin sm"></span> ${done?"20 (déjà gagnée)":L.prize}</small><span class="b3 sm st ${lock?"g":done?"bl":""}">${lock?"Gagne la table "+i:done?"Rejouer":"Jouer"}</span></div></button>`}).join(""));
  shopRender();
  if(document.activeElement!==$("#prName"))$("#prName").value=SV.name;
  setH($("#prAvs"),CHARS.map((c,i)=>{const ok=charOwned(i);return `<button data-av="${i}" aria-pressed="${SV.av===i}" class="${ok?"":"lock"}" aria-label="${esc(c.n)} ${esc(ini(c.n))}${ok?"":", à débloquer dans la boutique"}">${avHTML(i,c.n)}${ok?"":`<span class="lk">${icon("store")}</span>`}</button>`}).join(""));
@@ -41,6 +44,15 @@ function refresh(){
  $("#hot4").hidden=segVal("hFmt")==="3";
  setH($("#miniD"),tileAB(6,5,1,"",'style="--s:20px"')+tileAB(4,4,1,"",'style="--s:20px"'));
 }
+const Q_LAB={mode:{classic:"Klasik",clash:"Rapid"},lv:{0:"ordi fasil",1:"ordi mwayen",2:"ordi fò",3:"ordi mèt"},fmt:{3:"3 jwè",4:"4 jwè","2c2":"2 contre 2"},fs:{pts:"fèmé compté",nul:"fèmé nul"}};
+function qSumShow(){const q=SV.q,el=$("#qSum");if(el)el.textContent=[Q_LAB.mode[q.mode],Q_LAB.fmt[q.fmt],Q_LAB.lv[q.lv],Q_LAB.fs[q.fs]].filter(Boolean).join(" · ")}
+function qSheet(){
+ const K={qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs"};
+ const P=(g,lab,opts)=>'<p class="lab">'+lab+'</p><div class="pill" data-g="'+g+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(SV.q[K[g]])===o[0])+'">'+o[1]+'</button>').join("")+'</div>';
+ modal('<span class="sign c ol lil" style="--o:#5a2a0a">TA PARTIE</span><div class="qsheet">'+P("qMode","Mode",[["classic","KLASIK"],["clash","RAPID"]])+P("qLvl","Ordi",[["0","FASIL"],["1","MWAYEN"],["2","FÒ"]])+P("qFmt","Joueurs",[["3","3 JWÈ"],["4","4 JWÈ"],["2c2","2 C. 2"]])+P("qFs","Fèmé",[["pts","COMPTÉ"],["nul","NUL"]])+'</div><div class="mact"><button class="b3 g sm" data-a="close">Fermer</button><button class="b3" data-a="qPlay">Jouer</button></div>');
+}
+function gMenu(on){const m=$("#gMenu"),b=$("#gMore");if(!m)return;m.hidden=!on;b.setAttribute("aria-expanded",String(!!on));$("#gSndT").textContent=SV.mute?"Remettre le son":"Couper le son";if(on){const f=m.querySelector("button");if(f)f.focus()}}
+function muteApply(){if(typeof AC==="undefined"||!AC)return;if(SV.mute)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})}
 async function loadRank(){
  const box=$("#rkList");box.innerHTML='<p style="text-align:center;padding:20px">Chargement…</p>';
  if(!await waitSb(6000)){box.innerHTML='<p style="text-align:center;padding:20px">Pas de connexion au serveur.</p>';return}
@@ -61,7 +73,7 @@ const RULES=`<span class="sign c ol lil" style="--o:#5a2a0a">RÈG DU JEU</span><
 <li>3 points = victoire. Si <b>tous les joueurs ont au moins 1 point</b>, la partie s'arrête : celui qui a le plus de points gagne (égalité en tête = partie nulle).</li>
 <li>Ceux qui finissent avec 0 point sont <b>cochon</b>.</li>
 <li><b>2 contre 2</b> : les partenaires sont face à face, l'équipe marque ensemble ; au fèmé, l'équipe avec le moins de points en main gagne. Premier à 3.</li>
-<li><b>Clash</b> : 3 pouvoirs par manche, un seul par tour. <b>Pasé</b> fait sauter le tour du suivant, <b>Zyé</b> montre le jeu des autres jusqu'à ton prochain tour, <b>Chanjé</b> échange un domino contre un domino mis de côté (pas à 4 joueurs, ni sur le domino d'ouverture).</li>
+<li><b>Rapid</b> : 3 pouvoirs par manche, un seul par tour. <b>Pasé</b> fait sauter le tour du suivant, <b>Zyé</b> montre le jeu des autres jusqu'à ton prochain tour, <b>Chanjé</b> échange un domino contre un domino mis de côté (pas à 4 joueurs, ni sur le domino d'ouverture).</li>
 <li>Victoire : +8 trophées (+2 par cochon). Défaite ou abandon : −3. Rien en mode même téléphone. Tous les 40 trophées, un cadeau.</li>
 </ul><div class="mact"><button class="b3" data-a="close">Mwen konprann</button></div>`;
 const PRIV=`<span class="sign c ol lil" style="--o:#5a2a0a">CONFIDENTIALITÉ</span>
@@ -77,7 +89,7 @@ function welcome2(){modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TON P
 /* ---------- événements ---------- */
 let firstTouch=false;
 document.addEventListener("pointerdown",()=>{if(firstTouch)return;firstTouch=true;audio();musStart()},{capture:true});
-$$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=sg.dataset.g;setSeg(g,b.dataset.v);SFX.tick();const v=b.dataset.v;
+document.addEventListener("click",e=>{const sg=e.target.closest(".pill");if(!sg)return;const b=e.target.closest("button");if(!b||!sg.contains(b))return;const g=sg.dataset.g;setSeg(g,b.dataset.v);SFX.tick();const v=b.dataset.v;
  if(g==="track"){SV.track=v;save();musScene(MUS.scene||"menu",true,true)}
  else if(g==="mmenu"){SV.mmenu=v;save();musScene(MUS.scene||"menu",true)}
  else if(g==="speed"){SV.speed=+v;save()}
@@ -93,12 +105,17 @@ $$(".pill").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest
  else if(g==="rkTab"){rkTab=v;loadRank()}
  else if(g==="hFmt")refresh();
  else if(["qMode","qLvl","qFmt","qFs"].includes(g)){SV.q[{qMode:"mode",qLvl:"lv",qFmt:"fmt",qFs:"fs"}[g]]=v;save()}
- else if(g==="lLvl"&&NET&&NET.role==="host"){NET.lv=+v}}));
+ else if(g==="lLvl"&&NET&&NET.role==="host"){NET.lv=+v}
+ if(["qMode","qLvl","qFmt","qFs"].includes(g))qSumShow()});
 $("#mvol").oninput=e=>{SV.mvol=+e.target.value;save();if(MG)MG.gain.value=musLevel();if(MEL&&!MSRC)MEL.volume=Math.min(1,musLevel()/.7)};
 $("#vvol").oninput=e=>{SV.vvol=+e.target.value;save();if(VG)VG.gain.value=SV.vvol};$("#vvol").onchange=()=>VOX("domino",null);
 $("#svol").oninput=e=>{SV.svol=+e.target.value;save();if(SG)SG.gain.value=SV.svol};
 $("#svol").onchange=()=>SFX.clack();
 const go=(id,f)=>$(id).onclick=()=>{SFX.tick();f()};
+go("#nHome",()=>show("home"));go("#nProf",()=>show("profile"));go("#nMore",()=>show("settings"));
+go("#qOpt",()=>qSheet());go("#goDay",()=>dailyOpen());
+go("#gMore",()=>gMenu($("#gMenu").hidden));go("#gEmo",()=>{gMenu(false);if(G){G.emo=!G.emo;render()}});go("#gSnd",()=>{SV.mute=!SV.mute;save();muteApply();gMenu(false);toast(SV.mute?"Son coupé":"Son remis")});
+document.addEventListener("click",e=>{const m=$("#gMenu");if(m&&!m.hidden&&!e.target.closest("#gMenu,#gMore"))gMenu(false)});
 go("#goCar",()=>show("career"));go("#goFam",()=>show("fam"));go("#goShop",()=>show("shop"));go("#goSet",()=>show("settings"));go("#goProf",()=>show("profile"));go("#goRank",()=>show("rank"));
 const RULESX=()=>RULES+`<div class="mact"><button class="b3 o" data-a="tuto">Leçon interactive (1 min)</button></div>`;go("#goRules",()=>modal(RULESX()));go("#gRules",()=>modal(G?RULES:RULESX()));go("#priv",()=>modal(PRIV));
 $$(".back-b").forEach(b=>b.onclick=()=>{SFX.tick();show("home")});
@@ -154,6 +171,8 @@ $("#mbox").onclick=e=>{const w=e.target.closest("button[data-wav]");if(w){SV.av=
  else if(a==="wName"){const v=$("#wName").value.trim();if(!v){toast("Écris un pseudo");return}SV.name=clean(v);save();welcome2()}
  else if(a==="welcome"){if(!SV.name){welcome();return}SV.welcomed=true;save();syncPlayer();closeModal();refresh();if(!SV.tuto)setTimeout(startTuto,150)}
  else if(a==="tuto")startTuto();
+ else if(a==="qPlay"){closeModal();$("#qGo").click()}
+ else if(a==="dayGo")dailyStart();
  else if(a==="gmOn"){closeModal();gmSet(true);toast("Mode Gran moun activé (Réglages pour l'enlever)")}
  else if(a==="buy"||a==="equip")shopBuy(b.dataset.c,b.dataset.id);
  else if(a==="kes")openChest(b.dataset.i!=null?+b.dataset.i:0);

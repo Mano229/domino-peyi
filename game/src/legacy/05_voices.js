@@ -13,7 +13,7 @@ function musSynth(k){const tr=TR[MSYN[k]];if(!tr||MU.timer)return;MU.trk=MSYN[k]
 function musStart(){musScene(document.body.classList.contains("ingame")?"game":"menu",true)}
 function musPlay(k){if(k==="off"||!MSYN[k])return;if(!audio())return;if(MBAD[k]||!MFILE[k])musSynth(k);else musFile(k)}
 function musStop(){clearInterval(MU.timer);MU.timer=null;if(MEL)MEL.pause()}
-document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});if(MEL)MEL.pause()}else{AC.resume().catch(()=>{});if(MEL&&MUS.k&&MFILE[MUS.k]&&!MBAD[MUS.k]&&MEL.src&&!MU.timer)MEL.play().catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});if(MEL)MEL.pause()}else if(!SV.mute){AC.resume().catch(()=>{});if(MEL&&MUS.k&&MFILE[MUS.k]&&!MBAD[MUS.k]&&MEL.src&&!MU.timer)MEL.play().catch(()=>{})}});
 function vib(ms){if(SV.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* voix */
 const VB={},VBAD={};let vLast=0;

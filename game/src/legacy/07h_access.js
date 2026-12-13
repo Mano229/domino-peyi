@@ -78,3 +78,9 @@ function tutoPoint(){
  let best=os[0],bs=-1e9;os.forEach(o=>{const s=evalMove(S,0,o,1).s;if(s>bs){bs=s;best=o}});
  const k=S.hands[0].indexOf(best.id),b=$(`#hand .ht[data-k="${k}"]`);if(b)b.classList.add("hint");
 }
+/* feuille du bas : glisser vers le bas pour fermer (quand la feuille a un bouton de fermeture) */
+(()=>{let y0=null,dy=0;const box=()=>$("#mbox");
+ document.addEventListener("touchstart",e=>{const b=box();if($("#modal").hidden||!b.contains(e.target)||b.scrollTop>0||!b.querySelector("[data-a=close]"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+ document.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);box().style.transform=dy?"translateY("+dy+"px)":""},{passive:true});
+ document.addEventListener("touchend",()=>{if(y0==null)return;const b=box();y0=null;b.style.transform="";if(dy>90){const c=b.querySelector("[data-a=close]");if(c)c.click()}});
+})();

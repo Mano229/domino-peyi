@@ -106,7 +106,7 @@ input{user-select:text;-webkit-user-select:text}
 <style>
 .cup{display:inline-block;width:22px;height:22px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f29a12' stroke='%238a4a00' stroke-width='1' d='M6 3h12v3h3v2a5 5 0 0 1-5 5 6 6 0 0 1-3 2.6V18h3v3H8v-3h3v-2.4A6 6 0 0 1 8 13a5 5 0 0 1-5-5V6h3zm-1 5a3 3 0 0 0 1.6 2.6A9 9 0 0 1 6 8zm14 0h-1a9 9 0 0 1-.6 2.6A3 3 0 0 0 19 8z'/%3E%3Cpath fill='%23ffe07a' d='M8 4h3v7a4 4 0 0 1-3-4z'/%3E%3C/svg%3E")}
 .cup.big{width:34px;height:34px}
-#home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:clamp(10px,2vw,26px);align-items:center;padding-top:14px}
+
 .col{display:grid;gap:14px;align-content:center}
 .bigb{display:flex;align-items:center;gap:10px;text-align:left;font-size:clamp(18px,2.6vw,27px);line-height:1;padding:12px 16px;min-height:76px}
 .bigb small{display:block;font-size:.72em;color:#fff3a0}
@@ -130,34 +130,22 @@ input{user-select:text;-webkit-user-select:text}
 .mi .bar i{display:block;height:100%;background:#7fff5a}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mgrid .b3{font-size:15px;padding:8px 6px;border-radius:16px;min-height:56px;display:grid;justify-items:center;gap:2px}
-@media (max-aspect-ratio:1/1){#home{grid-template-columns:1fr;overflow:auto;align-items:start}.road{display:none}}
+@media (max-aspect-ratio:1/1){.road{display:none}}
 @media (max-height:460px){.topbar .road .tag{display:none}.camp{gap:6px;padding:26px 12px 12px}.camp .rew{display:none}.pill button{font-size:15px;padding:5px 10px;min-height:36px}.lab{font-size:15px;margin-bottom:3px}.play{font-size:26px;padding:6px 26px;min-height:44px}#home{padding-top:22px}.bigb{min-height:62px}.boss{min-height:96px}.side{padding:8px 12px}.mi{margin:2px 0;font-size:13px}.side h3{font-size:18px}.mgrid .b3{min-height:44px}.pav{width:56px}}
 </style>
 <section class="scr" id="home">
- <div class="col">
-  <button class="b3 o bigb ol" id="goFam" style="--o:#8a3000"><span class="dmini" id="miniD"></span><span><span data-i18n="playOnline">Jouer en ligne</span><br><small data-i18n="withFamily">entre amis &amp; famille</small></span></button>
-  <button class="boss" id="goCar"><div class="ava" data-av="0"></div><div class="bt"><span data-i18n="challenge">Défie Papa Lolo</span><small id="carTxt">Karyè · table 1/8</small></div></button>
- </div>
-<div class="panel camp">
+ <div class="hplay panel">
   <span class="sign c ol lil" style="--o:#5a2a0a">LAKOU</span>
-  <div class="row">
-   <div><p class="lab" data-i18n="mode">Mode</p><div class="pill" data-g="qMode"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">CLASH</button></div></div>
-   <div><p class="lab" data-i18n="ai">Ordi</p><div class="pill" data-g="qLvl"><button data-v="0">FASIL</button><button data-v="1" aria-pressed="true">MWAYEN</button><button data-v="2">FÒ</button></div></div>
-  </div>
-  <div class="row">
-   <div><p class="lab" data-i18n="players">Joueurs</p><div class="pill" data-g="qFmt"><button data-v="3" aria-pressed="true">3 JWÈ</button><button data-v="4">4 JWÈ</button><button data-v="2c2">2 C. 2</button></div></div>
-   <div><p class="lab">Fèmé</p><div class="pill" data-g="qFs"><button data-v="pts" aria-pressed="true">FÈMÉ COMPTÉ</button><button data-v="nul">FÈMÉ NUL</button></div></div>
-  </div>
-  <button class="b3 play ol" id="qGo" style="--o:#145a14">JOUER</button>
+  <button class="b3 play ol" id="qGo" style="--o:#145a14"><span data-i18n="play">Jouer</span></button>
+  <p class="qsum" id="qSum"></p>
+  <button class="b3 bl sm" id="qOpt">Changer de partie</button>
  </div>
- <div class="col">
-  <div class="side"><h3 class="lil" data-i18n="missions">MISYON JODI A</h3><div id="mis"></div></div>
-  <div class="mgrid">
-   <button class="b3 bl" id="goShop" data-i18n="shop">Boutik</button>
-   <button class="b3 bl" id="goRank" data-i18n="ranking">Klasman</button>
-   <button class="b3 bl" id="goRules" data-i18n="rules">Règ</button>
-  </div>
+ <div class="hcards">
+  <button class="hcard on ol" id="goFam" style="--o:#8a3000"><span class="dmini" id="miniD"></span><span><b data-i18n="playOnline">Jouer en ligne</b><small data-i18n="withFamily">entre amis &amp; famille</small></span></button>
+  <button class="hcard boss" id="goCar"><div class="ava" data-av="0"></div><div class="bt"><span data-i18n="challenge">Défie Papa Lolo</span><small id="carTxt">Karyè · table 1/8</small></div></button>
+  <button class="hcard day ol" id="goDay" style="--o:#123a75"><span class="dic" data-ic="calendar"></span><span><b>Défi jodi a</b><small id="dayTxt">La même donne pour tout le monde</small></span></button>
  </div>
+ <details class="side mis" id="misBox"><summary><span class="lil" data-i18n="missions">MISYON JODI A</span><b id="misSum"></b></summary><div id="mis"></div></details>
 </section>
 
 <style>
@@ -195,7 +183,7 @@ input{user-select:text;-webkit-user-select:text}
    <button class="b3 bl sm" id="pushOn"><span data-ic="bell"></span>Recevoir les invitations</button>
   </div>
   <div class="panel"><span class="sign c ol lil" style="--o:#5a2a0a">CRÉE UNE TABLE</span>
-   <div class="pill" data-g="nMode" style="justify-self:center"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">CLASH</button></div>
+   <div class="pill" data-g="nMode" style="justify-self:center"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">RAPID</button></div>
    <p class="lab" style="margin:0;text-align:center">Joueurs</p>
    <div class="pill" data-g="nFmt" style="justify-self:center"><button data-v="3" aria-pressed="true">3</button><button data-v="4">4</button><button data-v="2c2">2 c. 2</button></div>
    <p class="lab" style="margin:0;text-align:center">Fèmé</p>
@@ -209,7 +197,7 @@ input{user-select:text;-webkit-user-select:text}
    <input class="fld" id="hot2" maxlength="14" placeholder="Joueur 2" aria-label="Joueur 2">
    <input class="fld" id="hot3" maxlength="14" placeholder="Joueur 3 (ou l'ordi)" aria-label="Joueur 3">
    <input class="fld" id="hot4" maxlength="14" placeholder="Joueur 4 (ou l'ordi)" aria-label="Joueur 4" hidden>
-   <div class="pill" data-g="hMode" style="justify-self:center"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">CLASH</button></div>
+   <div class="pill" data-g="hMode" style="justify-self:center"><button data-v="classic" aria-pressed="true">KLASIK</button><button data-v="clash">RAPID</button></div>
    <p class="lab" style="margin:0;text-align:center">Fèmé</p>
    <div class="pill" data-g="hFs" style="justify-self:center"><button data-v="pts" aria-pressed="true">AUX POINTS</button><button data-v="nul">SANS COMPTER</button></div>
    <button class="b3" id="hotGo">Commencer</button>
@@ -346,6 +334,7 @@ input{user-select:text;-webkit-user-select:text}
   <p class="hint" style="margin:0">Ta progression (pièces, tables, verres, stats) est sauvegardée en ligne. Garde ton code pour la retrouver sur un autre téléphone.</p>
   <button class="b3 sm" id="bkCode" style="--o:#7a4a00">Mon code de sauvegarde</button>
   <button class="b3 bl sm" id="bkLoad">Récupérer ma partie</button>
+  <button class="b3 bl sm" id="goRules"><span data-ic="book"></span><span data-i18n="rules">Règles</span></button>
   <button class="b3 bl sm" id="newsBtn"><span data-ic="sparkle"></span>Quoi de neuf ?</button>
   <p class="hint" id="verTxt" style="text-align:center;margin:0"></p>
   <button class="b3 sm" id="bugBtn"><span data-ic="bug"></span>Signaler un problème</button>
@@ -353,6 +342,13 @@ input{user-select:text;-webkit-user-select:text}
   <button class="b3 r sm" id="reset">Tout effacer</button>
  </div>
 </section>
+<nav class="tabbar" id="tabbar" aria-label="Navigation">
+ <button data-tab="home" id="nHome"><span data-ic="house"></span><b>Lakou</b></button>
+ <button data-tab="shop" id="goShop"><span data-ic="store"></span><b data-i18n="shop">Boutik</b></button>
+ <button data-tab="rank" id="goRank"><span data-ic="trophy"></span><b data-i18n="ranking">Klasman</b></button>
+ <button data-tab="profile" id="nProf"><span data-ic="user"></span><b>Pwofil</b></button>
+ <button data-tab="settings" id="nMore"><span data-ic="dots"></span><b>Plis</b></button>
+</nav>
 </div>
 
 <style>
@@ -485,7 +481,7 @@ input{user-select:text;-webkit-user-select:text}
 .seat .tm{background:#148fa6;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px}
 .pv.gl{background:radial-gradient(ellipse at 50% 80%,#c97a3f,#8a4520);padding:8px}
 .pv.gl svg{height:76px;width:auto}
-/* outils (pouvoirs Clash) : une rangée au-dessus de ta carte */
+/* outils (pouvoirs du mode Rapid) : une rangée au-dessus de ta carte */
 .tools{top:auto;left:calc(10px + var(--sal));bottom:calc(clamp(58px,8.5vw,82px) + 46px + var(--sab));grid-auto-flow:column;display:grid;gap:6px}
 .tools button{width:auto;min-width:56px;min-height:42px;padding:4px 10px;font-size:14px}
 /* adversaire de gauche (4 joueurs) */
@@ -532,7 +528,7 @@ input{user-select:text;-webkit-user-select:text}
 #shame{background:#6b2b16}
 body.ingame #toast{bottom:auto;top:calc(58px + var(--sat))}
 @media (max-height:460px){.camp .lab{display:block;font-size:12px;margin:0}}
-@media (max-height:460px){#home{grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr) minmax(0,.85fr)}.camp .lab{display:none!important}.camp .row{gap:6px}#home .camp{gap:5px;padding:26px 8px 8px}.camp .play{margin-top:2px}.side h3{font-size:16px}.mi{font-size:12px}}
+@media (max-height:460px){.camp .lab{display:none!important}.camp .row{gap:6px}#home .camp{gap:5px;padding:26px 8px 8px}.camp .play{margin-top:2px}.side h3{font-size:16px}.mi{font-size:12px}}
 @media (max-height:460px){.mgrid .b3{font-size:13px;padding:6px 2px}}
 
 /* pose en 3D : vol + atterrissage */
@@ -553,7 +549,13 @@ body.ingame #toast{bottom:auto;top:calc(58px + var(--sat))}
  <div class="scene"><div class="tbl" id="tbl"><div class="felt" id="felt"><div id="chain"></div><div class="ends" id="ends"></div></div></div></div>
  <div class="cup" id="cup" aria-hidden="true"></div>
  <div class="order" id="order"></div>
- <div class="gq"><button id="gRules" aria-label="Règles">?</button><button id="quit" aria-label="Quitter"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
+ <div class="gq"><button id="gMore" aria-label="Menu" aria-expanded="false" aria-controls="gMenu"><span data-ic="dots"></span></button></div>
+ <div class="gmenu" id="gMenu" hidden role="menu">
+  <button role="menuitem" id="gEmo"><span data-ic="chat"></span>Réactions</button>
+  <button role="menuitem" id="gSnd"><span data-ic="speaker"></span><span id="gSndT">Couper le son</span></button>
+  <button role="menuitem" id="gRules"><span data-ic="question"></span>Règles</button>
+  <button role="menuitem" id="quit"><span data-ic="signout"></span>Quitter</button>
+ </div>
  <div class="opp" id="opB"></div><div class="oh" id="ohB"></div>
  <div class="opp" id="opA"></div><div class="oh" id="ohA"></div>
  <div class="opp left" id="opC" hidden></div><div class="oh" id="ohC" hidden></div>

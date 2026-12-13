@@ -123,6 +123,7 @@ function partieModal(){
   }else if(nul)gain+=15;else if(me>=0)dt=-3;
   if(me>=0&&coch.includes(me))M.cochd++;
   if(totGames()>=10)badge("ten");
+  if(G.daily&&me>=0)dailyDone(win,S.w[me],nC);
   if(G.kind==="hot")dt=0;
   SV.coins+=gain;addTro(dt);G.rk=rankAfter(win,nul,dt,nC,S,me);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
   if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen",(me+1)%S.n),300)}else if(!nul)SFX.lose();

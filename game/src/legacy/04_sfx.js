@@ -19,5 +19,5 @@ const SFX={
 };
 let tT=0;
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;t.style.animation="none";void t.offsetWidth;t.style.animation="";clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,2600)}
-function modal(html){if($("#modal").hidden)uiSound("pop");$("#mbox").innerHTML=html;$("#modal").hidden=false;document.body.classList.add("mopen")}
+function modal(html){if($("#modal").hidden)uiSound("pop");$("#mbox").innerHTML='<div class="grab" aria-hidden="true"></div>'+html;$("#mbox").scrollTop=0;$("#modal").hidden=false;document.body.classList.add("mopen")}
 function closeModal(){$("#modal").hidden=true;document.body.classList.remove("mopen")}

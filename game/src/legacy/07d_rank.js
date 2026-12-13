@@ -75,7 +75,7 @@ function histHTML(){
  const H=SV.hist||[];if(!H.length)return `<p class="note">Tes parties apparaîtront ici.</p>`;
  const ago=d=>{const m=Math.round((Date.now()-d)/6e4);return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" j"};
  const R={w:["Gagné","w"],l:["Perdu","l"],n:["Nul","n"],a:["Abandon","l"]};
- return H.map(h=>`<div class="hrow ${R[h.r][1]}"><span class="hres">${R[h.r][0]}</span><span class="hop">${h.mode==="clash"?"Clash · ":""}${h.team?"2 c. 2":h.n+" jwè"} · ${esc((h.opp||[]).join(", "))}${h.pig?" · 🐷 "+h.pig:""}${h.me?" · toi kochon":""}</span><span class="hdt">${h.dt?(h.dt>0?"+":"")+h.dt:""}</span><small>${ago(h.d)}</small></div>`).join("");
+ return H.map(h=>`<div class="hrow ${R[h.r][1]}"><span class="hres">${R[h.r][0]}</span><span class="hop">${h.mode==="clash"?"Rapid · ":""}${h.team?"2 c. 2":h.n+" jwè"} · ${esc((h.opp||[]).join(", "))}${h.pig?" · 🐷 "+h.pig:""}${h.me?" · toi kochon":""}</span><span class="hdt">${h.dt?(h.dt>0?"+":"")+h.dt:""}</span><small>${ago(h.d)}</small></div>`).join("");
 }
 
 /* fin de partie : points de saison, kès, historique */

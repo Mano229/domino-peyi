@@ -3,7 +3,7 @@ let AC=null,MG,SG,VG,NB;
 function audio(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
  if(!AC){try{AC=new C();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);MG=AC.createGain();SG=AC.createGain();MG.connect(comp);SG.connect(comp);VG=AC.createGain();VG.connect(comp);VG.gain.value=SV.vvol;MG.gain.value=musLevel();SG.gain.value=SV.svol;NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
- if(AC.state==="suspended")AC.resume().catch(()=>{});
+ if(AC.state==="suspended"&&!SV.mute)AC.resume().catch(()=>{});
  if(typeof SMPL!=="undefined"&&!SMPL.go)setTimeout(smpLoad,50);
  return AC;
 }

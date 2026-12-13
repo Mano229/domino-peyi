@@ -3,7 +3,7 @@
  * 3 ou 4 joueurs, 2 contre 2, modes Klasik et Clash, fèmé compté ou nul.
  * Tout ce qui est ici est testé dans engine.test.ts.
  */
-import { pick, rand, rhex, shuffle } from './random';
+import { pick, rand, rhex, seeded, shuffle } from './random';
 import { T, sum } from './tiles';
 
 export type Side = 'L' | 'R';
@@ -48,6 +48,7 @@ export interface State {
   seats: Seat[];
   n: number;
   team: boolean;
+  seed?: number;
   fs: boolean;
   w: number[];
   manche: number;
@@ -97,7 +98,7 @@ export function say(S: State, s: number, t: string, k?: string, v?: string): voi
   S.msgs = (S.msgs || []).concat({ n: S.mn, s, t, k: k || 'bub', v: v || '' }).slice(-6);
 }
 
-export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?: string }): State {
+export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?: string; seed?: number }): State {
   ru = ru || {};
   const n = seats.length;
   return {
@@ -107,6 +108,7 @@ export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?
     n,
     team: !!(ru.team && n === 4),
     fs: ru.fs === 'nul',
+    seed: ru.seed || 0,
     w: Array(n).fill(0),
     manche: 0,
     starter: 0,
@@ -123,7 +125,8 @@ export function newState(seats: Seat[], mode: string, ru?: { team?: boolean; fs?
 
 export function deal(S: State): void {
   const n = S.n;
-  const ids = shuffle([...Array(28).keys()]);
+  // donne semée (Défi jodi a) : même suite de donnes pour tout le monde, quoi que fassent les ordis
+  const ids = shuffle([...Array(28).keys()], S.seed ? seeded(S.seed * 31 + S.manche) : undefined);
   S.hands = RN(n).map((i) => ids.slice(i * 7, i * 7 + 7).sort((x, y) => x - y));
   S.dead = ids.slice(n * 7);
   Object.assign(S, {

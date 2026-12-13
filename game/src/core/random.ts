@@ -20,9 +20,9 @@ export const seeded = (seed: number): (() => number) => {
 
 export const pick = <T>(a: readonly T[]): T => a[(rand() * a.length) | 0];
 
-export const shuffle = <T>(a: T[]): T[] => {
+export const shuffle = <T>(a: T[], r: () => number = rand): T[] => {
   for (let i = a.length - 1; i > 0; i--) {
-    const j = (rand() * (i + 1)) | 0;
+    const j = (r() * (i + 1)) | 0;
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

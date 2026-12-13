@@ -102,8 +102,9 @@ for (const fmt of ONLY ? [] : ['3', '4']) {
   await page.waitForTimeout(600); /* fin de l'animation d'entrée */
   await checkAccessibility(page, fmt, 'profil');
   await page.locator('#profile .back').click();
-  await page.click(`[data-g=qFmt] button[data-v="${fmt}"]`);
-  await page.click('#qGo');
+  await tap(page, "#qOpt");
+  await page.click(`#mbox [data-g=qFmt] button[data-v="${fmt}"]`);
+  await page.click("#mbox [data-a=qPlay]");
   await page.waitForFunction(() => !document.querySelector('#game')?.hidden);
   const isFourPlayerGame = await page.locator('#game').evaluate(el => el.classList.contains('four'));
   if (isFourPlayerGame !== (fmt === '4')) throw new Error(`Le format ${fmt} joueurs n'a pas été appliqué`);
@@ -162,6 +163,7 @@ for (const fmt of ONLY ? [] : ['3', '4']) {
   if (!focused) throw new Error('Les flèches ne parcourent pas la main');
   lap('Leçon guidée et accessibilité OK');
   /* Gran moun */
+  await page.click('#gMore');
   await page.click('#quit');
   await page.locator('#mbox button[data-a=abandon]').click({ timeout: 5000 });
   await page.click('#goSet');

@@ -8,7 +8,7 @@ const seatAv=s=>typeof s.av==="number"?s.av:(CI[s.n]!=null?CI[s.n]:-1);
 const bucket=()=>G.kind==="solo"?"solo":G.kind==="hot"?"hot":"net";
 const online=()=>G&&(G.kind==="host"||G.kind==="client");
 function startGame(kind,seats,mode,lvl,table,ru){
- G={kind,S:newState(seats,mode,ru),lvl,table,view:0,tok:0,co:{},bub:{},seenMsg:0,lastClk:0,okKey:"",mk:null,aw:{},shown:{},swap:false,pend:null,emo:false,pending:false,lastManche:0,hold:0,apk:"",ended:false};
+ G={daily:!!(ru&&ru.seed),kind,S:newState(seats,mode,ru),lvl,table,view:0,tok:0,co:{},bub:{},seenMsg:0,lastClk:0,okKey:"",mk:null,aw:{},shown:{},swap:false,pend:null,emo:false,pending:false,lastManche:0,hold:0,apk:"",ended:false};
  seats.forEach(s=>{if(s.k==="net")addFriend(s.p)});
  deal(G.S);show("game");vsScreen();G.hold=Date.now()+5600;commit();setTimeout(()=>{if(G)render()},5700);
 }
