@@ -41,7 +41,7 @@ async function hostCreate(){
   const seats=NET.started&&G?G.S.seats:NET.seats,si=seats.findIndex(s=>s.p===id);
   if(si>=0){
    if(NET.pk[id]===pk){hostPub();return}
-   if(p.t&&NET.tok[id]&&p.t===NET.tok[id]){await setKey(id,pk);if(NET.started&&G){const s=G.S.seats[si];if(s.k==="away"){s.k="net";say(G.S,si,s.n+" est revenu","info")}commit()}else hostPub()}
+   if(p.t&&NET.tok[id]&&p.t===NET.tok[id]){await setKey(id,pk);if(NET.started&&G){const s=G.S.seats[si];if(s.k==="away"||s.dc){const back=s.dc||s.k==="away";s.k="net";s.dc=0;if(back)say(G.S,si,s.n+" est revenu","info")}commit()}else hostPub()}
    return}
   if(!NET.started&&NET.seats.length<NET.fmt.n){await setKey(id,pk);if(NET.seats.some(s=>s.p===id)||NET.seats.length>=NET.fmt.n)return;NET.seats.push({n:clean(p.n),k:"net",av:Number.isInteger(p.av)&&p.av>=0&&p.av<CHARS.length?p.av:0,p:id});SFX.tick();toast(clean(p.n)+" a rejoint la table");renderLobby()}
   hostPub()};
@@ -58,7 +58,9 @@ function seatGone(id,quit){
  if(!NET.started){NET.seats.splice(si,1);delete NET.keys[id];toast("Un joueur a quitté la table");renderLobby();hostPub();return}
  const s=G.S.seats[si];if(s.k!=="net"&&!(quit&&s.k==="away"))return;
  if(quit){s.k="ai";s.lv=1;s.p=null;say(G.S,si,s.n+" a quitté : l'ordi prend sa place","info")}
- else{s.k="away";s.lv=1;say(G.S,si,s.n+" a perdu la connexion : l'ordi joue en attendant son retour","info")}
+ else{/* 45 s pour revenir (le temps d'un tour) ; ensuite l'ordi joue à sa place jusqu'à son retour */
+  if(s.dc)return;s.dc=Date.now();s.lv=1;say(G.S,si,s.n+" a perdu la connexion : on l'attend 45 s","info");
+  setTimeout(()=>{if(!G||G.kind!=="host"||G.S.seats[si]!==s||!s.dc||s.k!=="net")return;s.k="away";say(G.S,si,"L'ordi joue pour "+s.n+" en attendant son retour","info");commit()},45000)}
  commit();
 }
 async function setKey(id,pk){NET.pk[id]=pk;NET.keys[id]=await derive(pk);NET.tok[id]=rhex(12)}

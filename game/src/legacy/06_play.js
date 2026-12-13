@@ -12,7 +12,7 @@ function startGame(kind,seats,mode,lvl,table,ru){
  seats.forEach(s=>{if(s.k==="net")addFriend(s.p)});
  deal(G.S);show("game");vsScreen();G.hold=Date.now()+5600;commit();setTimeout(()=>{if(G)render()},5700);
 }
-function commit(){if(!G)return;if(G.kind==="host")hostPub();render();schedule()}
+function commit(){if(!G)return;if(G.kind==="host")hostPub();recTick();render();schedule()}
 /* l'ordi réfléchit plus longtemps quand il a le choix */
 /* réflexion de 0,6 s (coup forcé ou bouderie) à 2,2 s (beaucoup de choix), avant le réglage de vitesse */
 function delay(){const S=G.S;let n=2;try{if(S.phase==="play")n=opts(S,S.turn).length}catch(e){}const lo=n<=1?600:n===2?1000:n===3?1300:1500,hi=n<=1?900:n===2?1500:n===3?1900:2200;return(lo+Math.random()*(hi-lo))*SV.speed+Math.max(0,G.hold-Date.now())}

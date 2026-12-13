@@ -379,3 +379,6 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
 .pawol dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.pawol dt{font-weight:800}.pawol dd{margin:0;color:#5a3a1e}
 .fete{grid-column:1/-1;margin:0;padding:6px 14px;border-radius:14px;background:linear-gradient(90deg,#ffe14a,#ff9e3a);color:#3a1f0e;text-align:center;box-shadow:0 3px 0 #b36b00}
 .fete small{display:block;font-size:13px}
+.rsnake{display:flex;gap:2px;align-items:center;overflow-x:auto;padding:16px 8px;background:var(--felt,#2e7d4f);border-radius:14px;min-height:70px;--s:26px}
+.rsnake .t{flex:none}.rsnake .t.last{outline:3px solid #ffc21a;outline-offset:1px;border-radius:4px}
+.rctl [data-d="-1"] .ic{transform:scaleX(-1)}
