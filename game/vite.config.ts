@@ -35,6 +35,7 @@ function legacy(): Plugin {
         "import { ALL, T, tt, sum } from '/src/core/tiles';",
         "import { ISLANDS, islandOf } from '/src/core/islands';",
         "import * as ECO from '/src/core/economy';",
+        "import * as SHOP from '/src/core/shop';",
         "import { CHANGELOG } from '/src/core/changelog';",
         "import { icon } from '/src/ui/icons';",
         "import { logoSvg } from '/src/ui/logo';",

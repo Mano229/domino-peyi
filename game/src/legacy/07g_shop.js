@@ -2,16 +2,7 @@
    Illustrations des lieux et des nouveaux persos générées pour le jeu (originales) ;
    les boissons sont dessinées en vectoriel pour rester nettes à toutes les tailles. */
 const ART=MB.replace(/m\/$/,"");
-const LYE=[
- {id:"lakou",n:"Lakou Grann",p:0,img:"bg/lakou.jpg",d:"La cour de grand-mère, à l'ombre du pied à pain, les poules autour."},
- {id:"plaj",n:"Ans lanmè",p:400,img:"bg/plaj.jpg",d:"Le sable blanc, les yoles tirées sur la plage et le carbet en paille."},
- {id:"mache",n:"Gran mache",p:700,img:"bg/mache.jpg",d:"Le marché couvert : épices, fruits, punchs maison et parasols madras."},
- {id:"distilri",n:"Distilri",p:900,soon:1,d:"La cour de la vieille distillerie, entre les fûts et la canne coupée."},
- {id:"veranda",n:"Lavéranda lannuit",p:900,soon:1,d:"La véranda éclairée, les lucioles et la lune sur les cocotiers."},
- {id:"kanaval",n:"Vidé kanaval",p:1200,soon:1,d:"La rue en fête, les masques, les tambours et les confettis."},
- {id:"ponton",n:"Ponton pèchè",p:1200,soon:1,d:"Le ponton au lever du soleil, les gommiers amarrés."},
- {id:"mon",n:"Mòn an nyaj",p:1500,soon:1,d:"La forêt tropicale au pied du volcan, dans la brume."},
- {id:"vila",n:"Vila lò",p:2500,soon:1,d:"La terrasse de la villa et sa piscine face au coucher de soleil."}];
+const LYE=SHOP.PLACES;
 const LYEURL=x=>x.img?ART+x.img:null;
 /* nouveaux persos à débloquer */
 const CHARS_FREE=10;
@@ -56,7 +47,7 @@ const DRINK_D={dlo:"Un grand verre d'eau fraîche, glaçons et citron vert.",tip
 
 /* ---------- rareté ---------- */
 const RAR=[{n:"Kouran",c:"#6aa84f"},{n:"Ra",c:"#2f8fd8"},{n:"Ékstra",c:"#9b59d0"},{n:"Lèjand",c:"#e0a800"}];
-const rarOf=p=>p<=150?0:p<=350?1:p<=900?2:3;
+const rarOf=ECO.rarityOf;
 
 /* ---------- catégories ---------- */
 const SHOPC={
@@ -72,13 +63,12 @@ function itemPV(cat,x,big){
  if(cat==="vr")return `<div class="spv vr">${x.s}</div>`;
  return `<div class="spv ps" style="--ac:${x.c}"><img src="${C3D(x.id)}" alt="" loading="lazy"></div>`;
 }
-/* offre du jour : un objet pas encore à toi, −30 % */
+/* offre du jour : un objet pas encore à toi, −30 % (règle dans src/core/shop.ts) */
 function dailyOffer(){
- const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(),pool=[];
- Object.keys(SHOPC).forEach(c=>{const C=SHOPC[c],own=C.own()||[];C.arr().forEach(x=>{if(x.p>0&&!x.soon&&!own.includes(x.id))pool.push([c,x])})});
- if(!pool.length)return null;const [c,x]=pool[seed%pool.length];return{c,x,p:Math.round(x.p*.7/10)*10};
+ const pool=[];Object.keys(SHOPC).forEach(c=>{const C=SHOPC[c],own=C.own()||[];C.arr().forEach(x=>{if(x.p>0&&!x.soon&&!own.includes(x.id))pool.push({c,id:x.id,p:x.p,x})})});
+ const o=SHOP.dailyOffer(pool,new Date());return o?{c:o.x.c,x:o.x.x,p:o.p}:null;
 }
-const priceOf=(c,x)=>{const o=dailyOffer(),d=o&&o.c===c&&o.x.id===x.id?o.p:x.p,w=weekPrice(c,x.id);return w!=null?Math.min(d,w):d};
+const priceOf=(c,x)=>{const o=dailyOffer();return SHOP.bestPrice(x.p,o&&o.c===c&&o.x.id===x.id?o.p:null,weekPrice(c,x.id))};
 
 function shopRender(){
  const C=SHOPC[shopTab]||SHOPC.ly,own=C.own()||[],cur=C.cur(),o=dailyOffer();

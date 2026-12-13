@@ -7,6 +7,22 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.0.0',
+    date: '2026-12-13',
+    items: [
+      'Nouvel accueil : un grand bouton Jouer, et la barre Lakou, Boutik, Klasman, Pwofil, Plis en bas',
+      'Tour des îles : l’histoire de Papa Lolo en 10 chapitres, de la Martinique à la Jamaïque',
+      'Règles des îles : Guadeloupe, Haïti, Dominikana (capicúa), Pòtoriko, Kiba en double-neuf, Jamayik',
+      'Nouvel ordi « Mèt », et un conseil « Ki sa ou ka fè ? » 3 fois par partie',
+      'Défi jodi a : la même donne pour tout le monde, chaque jour',
+      'Saisons de 6 semaines, 40 succès, vitrine de la semaine et liste d’envies',
+      'Coffres honnêtes : les chances sont affichées, un Ékstra garanti tous les 10 coffres',
+      'Rewè : revois tes 3 dernières parties coup par coup',
+      'Gran moun, mode daltonien, anglais, mode discret et réglage de l’ambiance',
+      'Le jeu marche hors ligne, et le mode Clash s’appelle maintenant Rapid',
+    ],
+  },
+  {
     v: '4.0.0',
     date: '2026-12-13',
     items: [

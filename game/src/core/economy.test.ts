@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CHESTS, chestOdds, openChest, PITY, rarityOf, seasonOf, tierOf, tierReward, weeklyShop, type Item } from './economy';
+import {
+  CHESTS,
+  chestOdds,
+  openChest,
+  PITY,
+  rarityOf,
+  seasonOf,
+  tierOf,
+  tierReward,
+  weeklyShop,
+  type Item,
+} from './economy';
 import { seeded } from './random';
 
 const catalog: Item[] = [];

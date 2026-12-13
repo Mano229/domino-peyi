@@ -224,7 +224,8 @@ export function advance(S: State): void {
 export function place(S: State, i: number, o: Move): void {
   const t = T(o.id);
   // capicúa : le dernier domino pouvait aller des deux côtés
-  const capi = S.hands[i].length === 1 && S.chain.length > 1 && La(S) !== Rb(S) && t.includes(La(S)) && t.includes(Rb(S));
+  const capi =
+    S.hands[i].length === 1 && S.chain.length > 1 && La(S) !== Rb(S) && t.includes(La(S)) && t.includes(Rb(S));
   S.hands[i] = S.hands[i].filter((x) => x !== o.id);
   if (!S.chain.length) {
     S.chain.push(t[0] * 10 + t[1]);
@@ -519,7 +520,7 @@ function sampleWorld(S: State, i: number, r: () => number): number[][] | null {
       const need = S.hands[j].length;
       const bad = tries < 10 ? S.seen[j] : [];
       const got: number[] = [];
-      for (let k = 0; k < left.length && got.length < need; ) {
+      for (let k = 0; k < left.length && got.length < need;) {
         const t = T(left[k]);
         if (bad.includes(t[0]) || bad.includes(t[1])) k++;
         else got.push(left.splice(k, 1)[0]);
@@ -602,7 +603,10 @@ export function masterPick(S: State, i: number, o: Move[], samples = MET_N): Mov
     const world = sampleWorld(S, i, r);
     if (!world) break;
     for (const k of keep) {
-      const C = cloneForRollout(S, world.map((h) => h.slice()));
+      const C = cloneForRollout(
+        S,
+        world.map((h) => h.slice()),
+      );
       place(C, i, o[k]);
       score[k] += rolloutValue(C, i, r);
     }

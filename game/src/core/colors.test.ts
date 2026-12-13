@@ -18,7 +18,8 @@ const dir = (d: string, ext: string) =>
     .join('\n');
 
 describe('charte : pas de nouvelle couleur en dur', () => {
-  it('index.html', () => expect(hex(readFileSync(resolve(root, 'index.html'), 'utf8'))).toBeLessThanOrEqual(CEILING.html));
+  it('index.html', () =>
+    expect(hex(readFileSync(resolve(root, 'index.html'), 'utf8'))).toBeLessThanOrEqual(CEILING.html));
   it('code legacy', () => expect(hex(dir('src/legacy', '.js'))).toBeLessThanOrEqual(CEILING.legacy));
   it('interface et 3D', () =>
     expect(hex(dir('src/ui', '.ts') + dir('src/three', '.ts'))).toBeLessThanOrEqual(CEILING.ts));

@@ -16,7 +16,8 @@ function play(lv: number[], team: boolean): number {
     }
     const i = S.turn;
     const m = aiPick(S, i, lv[i]);
-    if (!(m ? applyAct(S, i, { t: 'play', id: m.id, s: m.s }) : applyAct(S, i, { t: 'pass' }))) throw new Error('coup refusé');
+    if (!(m ? applyAct(S, i, { t: 'play', id: m.id, s: m.s }) : applyAct(S, i, { t: 'pass' })))
+      throw new Error('coup refusé');
   }
   throw new Error('partie sans fin');
 }
@@ -31,7 +32,7 @@ describe('niveau Mèt', () => {
     for (let g = 0; g < GAMES; g++) {
       // on alterne les places pour que l'ordre de jeu ne favorise personne
       const metEven = g % 2 === 0;
-      const lv = [0, 1, 2, 3].map((i) => (i % 2 === 0 === metEven ? 3 : 2));
+      const lv = [0, 1, 2, 3].map((i) => ((i % 2 === 0) === metEven ? 3 : 2));
       const c = play(lv, true);
       if (c < 0) continue;
       const metSeat = metEven ? 0 : 1;
