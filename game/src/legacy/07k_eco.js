@@ -38,7 +38,7 @@ const ACH=[
  ["r1","Karyè 1","Finir la première table de la Karyè",()=>(SV.done||[]).length>=1,20],["r4","Mitan chimen","Finir 4 tables de la Karyè",()=>(SV.done||[]).length>=4,80],["r8","Gran tounwa","Finir toute la Karyè",()=>(SV.done||[]).length>=8,250],
  ["d1","Défi jodi a","Jouer un défi du jour",()=>!!(SV.day&&SV.day.ok),20],["d3","3 jou","Défi du jour 3 jours de suite",()=>(SV.day&&SV.day.streak||0)>=3,60],["d7","Simenn konplé","Défi du jour 7 jours de suite",()=>(SV.day&&SV.day.streak||0)>=7,150],
  ["i3","Twa zil","Jouer avec les règles de 3 îles",()=>Object.keys(SV.isl||{}).length>=3,60],["i8","Tou dé zil","Jouer avec les règles des 8 îles",()=>Object.keys(SV.isl||{}).length>=8,200],
- ["met","Bat Mèt la","Gagner une partie contre un ordi Mèt",()=>!!SV.metW,150],["hint","Kouté gran moun","Utiliser un conseil",()=>!!SV.hintU,10],
+ ["met","Bat Mèt la","Gagner une partie contre un ordi Mèt",()=>!!SV.metW,150],["p4","Lakou plen","Finir une partie à 4 joueurs",()=>!!SV.p4,10],
  ["sea5","Sezon 5","Atteindre le palier 5 de la saison",()=>ECO.tierOf(seaCur().xp)>=5,30],["sea15","Sezon 15","Atteindre le palier 15",()=>ECO.tierOf(seaCur().xp)>=15,80],["sea30","Sezon konplé","Finir une saison (palier 30)",()=>ECO.tierOf(seaCur().xp)>=30,250],
  ["tro100","Twofé","Avoir 100 trophées",()=>SV.tro>=100,50],["tro500","Gwo twofé","Avoir 500 trophées",()=>SV.tro>=500,200],
  ["k10","Kès ouvè","Ouvrir 10 kès",()=>(SV.kOpen||0)>=10,50],["fam","An fanmi","Jouer une partie avec quelqu'un",()=>!!(SV.bd&&SV.bd.fanmi),30]

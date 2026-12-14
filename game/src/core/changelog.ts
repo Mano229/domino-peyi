@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     items: [
       'Brassage avant chaque manche : les dominos face cachée tournent sur la table, celui qui commence mélange, puis chacun tire ses dominos',
       'Les dominos de chaque adversaire sont debout devant lui sur la table, comme dans une vraie partie',
+      'Le bouton d’aide « Ki sa ou ka fè ? » est retiré : à toi de trouver le bon coup',
     ],
   },
   {

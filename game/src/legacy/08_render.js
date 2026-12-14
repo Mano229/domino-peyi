@@ -57,7 +57,6 @@ function render(){
  let actH="";
  if(my&&G.pend)actH=G.pend.map(x=>`<button class="b3 bl sm" data-s="${x.s}">${x.s==="L"?"◀ Sur le "+La(S):"Sur le "+Rb(S)+" ▶"}</button>`).join("");
  else if(my&&!os.length&&!G.swap)actH=`<button class="b3 r" data-pass="1">Mwen boudé</button>`;
- else if(my&&os.length>1&&!G.swap&&hintOk()&&!(G.hint&&G.hint.key===S.manche+":"+S.tc))actH=`<button class="b3 bl sm hintb" data-hint="1" aria-label="Conseil : ki sa ou ka fè ? ${G.hints==null?HINTS:G.hints} restants">${icon("bulb")} Ki sa ou ka fè ?</button>`;
  setH($("#act"),actH);
  if(my&&!os.length&&!G.swap&&!(G.tuto&&(!G.tuto.real||G.tuto.cur))){const key=S.gid+":"+S.manche+":"+S.tc;if(G.apk!==key){G.apk=key;setTimeout(()=>{if(G&&G.apk===key&&G.S.phase==="play"&&G.S.turn===G.view&&!G.swap&&!G.pending&&!opts(G.S,G.view).length)act({t:"pass"})},1900)}}
  if(my&&G.kind==="client"&&os.length){const key="t"+S.gid+":"+S.manche+":"+S.tc;if(G.sk!==key){G.sk=key;VOX("seaw",(G.view+S.n-1)%S.n)}}
@@ -128,7 +127,7 @@ function partieModal(){
   if(G.daily&&me>=0)dailyDone(win,S.w[me],nC);
   if(G.tour!=null)tourDone(win);
   recSave();
-  if(me>=0&&G.kind!=="hot"&&!(G.tuto&&!G.tuto.real)){SV.isl=SV.isl||{};SV.isl[S.isl||"mq"]=1;if(win&&S.seats.some((s,i)=>!myU.includes(i)&&s.lv>=3))SV.metW=1;seaAdd({win,daily:G.daily,online:online()});achScan()}
+  if(me>=0&&G.kind!=="hot"&&!(G.tuto&&!G.tuto.real)){SV.isl=SV.isl||{};SV.isl[S.isl||"mq"]=1;if(win&&S.seats.some((s,i)=>!myU.includes(i)&&s.lv>=3))SV.metW=1;if(S.n===4)SV.p4=1;seaAdd({win,daily:G.daily,online:online()});achScan()}
   if(G.kind==="hot")dt=0;
   SV.coins+=gain;addTro(dt);G.rk=rankAfter(win,nul,dt,nC,S,me);save();syncPlayer();if(gain>0)setTimeout(()=>SFX.coins(),900);G.gain=gain;G.dt=dt;G.msg=msg;
   if(me>=0&&coch.includes(me))SFX.pig();else if(win){SFX.win();boom(coch.length?"cochon":"win");setTimeout(()=>VOX("ougenyen",(me+1)%S.n),300)}else if(!nul)SFX.lose();

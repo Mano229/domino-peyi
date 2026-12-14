@@ -154,7 +154,7 @@ $("#hand").onclick=e=>{const b=e.target.closest(".ht");if(!b||!G)return;if(b.cla
  if(!o.length){toast("Ce domino ne passe pas");return}
  if(o.length===2){G.pend=o;render();return}
  act({t:"play",id,s:o[0].s})};
-$("#act").onclick=e=>{const b=e.target.closest("button");if(!b||!G)return;if(b.dataset.pass){act({t:"pass"});return}if(b.dataset.hint){hintAsk();return}const o=G.pend&&G.pend.find(x=>x.s===b.dataset.s);if(o)act({t:"play",id:o.id,s:o.s})};
+$("#act").onclick=e=>{const b=e.target.closest("button");if(!b||!G)return;if(b.dataset.pass){act({t:"pass"});return}const o=G.pend&&G.pend.find(x=>x.s===b.dataset.s);if(o)act({t:"play",id:o.id,s:o.s})};
 $("#tools").onclick=e=>{const b=e.target.closest("button");if(!b||!G||b.disabled)return;SFX.tick();
  if(b.dataset.p){const k=b.dataset.p;if(k==="c"){G.swap=!G.swap;G.pend=null;toast(G.swap?"Touche le domino à échanger":"Échange annulé");render()}else act({t:"pow",k})}};
 $("#chatb").onclick=()=>{if(!G)return;G.emo=!G.emo;render()};
