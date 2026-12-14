@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.3.0',
+    date: '2026-12-14',
+    items: [
+      'Les 12 personnages sont maintenant sculptés en 3D : vrai visage (arcades, nez, pommettes, lèvres, sourire), vrai corps et vrais bras',
+      'Chacun a ses vêtements sculptés : col, boutons, poche, revers de manches, volants, décolleté',
+      'Barbes, moustaches et cheveux font partie du visage ; yeux avec paupières qui clignent',
+      'Les épaules et les coudes plient comme de vrais bras quand ils posent, frappent ou fêtent',
+    ],
+  },
+  {
     v: '5.2.0',
     date: '2026-12-14',
     items: [
