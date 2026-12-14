@@ -93,9 +93,9 @@ export const ISLANDS: IslandRules[] = [
     score: 'points',
     target: 500,
     allScore: false,
-    capicua: 0,
+    capicua: 100,
     shame: 'Chiva',
-    txt: '2 contre 2, 7 dominos. On marque les points de toutes les mains. Première équipe à 500. Gagner sans que l’autre équipe marque, c’est la chiva.',
+    txt: '2 contre 2, 7 dominos. On marque les points de toutes les mains. Capicú : +100. Première équipe à 500. Gagner sans que l’autre équipe marque, c’est la chiva.',
   },
   {
     id: 'cu',
@@ -109,7 +109,7 @@ export const ISLANDS: IslandRules[] = [
     allScore: false,
     capicua: 0,
     shame: 'Pollona',
-    txt: 'Double-neuf : 55 dominos, 10 chacun, 15 restent à dormir. 2 contre 2. Première équipe à 100 points.',
+    txt: 'Double-neuf : 55 dominos, 10 chacun, 15 restent à dormir. 2 contre 2. Le plus gros double sorti ouvre. Première équipe à 100 points.',
   },
   {
     id: 'jm',

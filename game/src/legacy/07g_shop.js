@@ -72,7 +72,7 @@ const priceOf=(c,x)=>{const o=dailyOffer();return SHOP.bestPrice(x.p,o&&o.c===c&
 
 function shopRender(){
  const C=SHOPC[shopTab]||SHOPC.ly,own=C.own()||[],cur=C.cur(),o=dailyOffer();
- const offer=o?`<button class="offer" data-c="${o.c}" data-id="${o.x.id}"><span class="otag">Lòfè jodi a · −30 %</span>${itemPV(o.c,o.x)}<b>${esc(o.x.n)}</b><span class="oprice"><s>${o.x.p}</s> <span class="coin sm"></span> ${o.p}</span></button>`:"";
+ const offer=o?`<button class="offer" data-c="${o.c}" data-id="${o.x.id}"><span class="otag">Lòfè jodi-a · −30 %</span>${itemPV(o.c,o.x)}<b>${esc(o.x.n)}</b><span class="oprice"><s>${o.x.p}</s> <span class="coin sm"></span> ${o.p}</span></button>`:"";
  const cards=C.arr().map(x=>{const has=x.p===0||own.includes(x.id),on=cur===x.id,r=RAR[rarOf(x.p)],pr=priceOf(shopTab,x);
   return `<button class="sit${on?" on":""}${x.soon?" soon":""}" data-c="${shopTab}" data-id="${x.id}" style="--rc:${r.c}" aria-label="${esc(x.n)}${on?", équipé":has?", à toi":""}">${itemPV(shopTab,x)}<span class="rar">${RAR_SHAPE[rarOf(x.p)]} ${r.n}</span><b>${esc(x.n)}</b><span class="st">${x.soon?"Bientôt":on?"Équipé":has?"À toi":`<span class="coin sm"></span> ${pr}`}</span></button>`}).join("");
  setH($("#shopItems"),weekH()+offer+`<div class="sgrid">${cards}</div>`);

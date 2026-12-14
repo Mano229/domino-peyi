@@ -55,6 +55,25 @@ describe('règles des îles', () => {
     expect(t[0]).toBe(t[1]);
   });
 
+  it('Porto Rico : capicú +100, mais pas en finissant sur un double', () => {
+    const mk = (last: number) => {
+      const S = newState(seats(4), 'classic', { team: true, isl: 'pr' });
+      deal(S);
+      S.chain = [13, 32];
+      S.hands = [[last], [idOf(6, 6)], [idOf(5, 5)], [idOf(0, 0)]];
+      S.turn = 0;
+      S.w = [0, 0, 0, 0];
+      return S;
+    };
+    const A = mk(idOf(1, 2));
+    place(A, 0, { id: idOf(1, 2), s: 'R' });
+    expect(A.w[0]).toBe(22 + 100);
+    const B = mk(idOf(2, 2));
+    B.chain = [23, 32]; // 2 aux deux bouts : le 2-2 va des deux côtés, mais c'est un double
+    place(B, 0, { id: idOf(2, 2), s: 'R' });
+    expect(B.w[0]).toBe(22);
+  });
+
   it('Rép. dominicaine : le gagnant marque toutes les mains, +30 pour une capicúa', () => {
     const S = newState(seats(4), 'classic', { team: true, isl: 'do' });
     deal(S);

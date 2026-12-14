@@ -14,7 +14,7 @@ export const CHANGELOG: Release[] = [
       'Tour des îles : l’histoire de Papa Lolo en 10 chapitres, de la Martinique à la Jamaïque',
       'Règles des îles : Guadeloupe, Haïti, Dominikana (capicúa), Pòtoriko, Kiba en double-neuf, Jamayik',
       'Nouvel ordi « Mèt », et un conseil « Ki sa ou ka fè ? » 3 fois par partie',
-      'Défi jodi a : la même donne pour tout le monde, chaque jour',
+      'Défi jodi-a : la même donne pour tout le monde, chaque jour',
       'Saisons de 6 semaines, 40 succès, vitrine de la semaine et liste d’envies',
       'Coffres honnêtes : les chances sont affichées, un Ékstra garanti tous les 10 coffres',
       'Rewè : revois tes 3 dernières parties coup par coup',
@@ -30,7 +30,7 @@ export const CHANGELOG: Release[] = [
       'Lyé : choisis le décor de ton jeu (Lakou Grann, Ans lanmè, Gran mache… d’autres arrivent)',
       'Toutes les boissons redessinées, et 4 nouvelles : jus de maracudja, chodo, shrubb, sorbet coco',
       'Deux nouveaux persos à débloquer : Tatie Sully et Kapitèn Sonson',
-      'Lòfè jodi a : un objet à −30 % chaque jour',
+      'Lòfè jodi-a : un objet à −30 % chaque jour',
     ],
   },
   {

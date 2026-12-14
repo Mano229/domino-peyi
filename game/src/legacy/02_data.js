@@ -6,7 +6,7 @@ const CHARS=[
  {id:"tontongaby",n:"Tonton Gaby",c:"#f5b700",l:["Woy ! Pran sa !","Domino sé lavi !","Bonda manman'w !","Kalot ka vini, ou tann ?"]},
  {id:"lucette",n:"Lucette",c:"#ff9a6b",l:["An nou wè...","Mwen pa pè'w.","Tchip !","Ou ka tranblé kon fèy bwa !"]},
  {id:"tijo",n:"Ti-Jo",c:"#5fd38e",l:["Ay, sa cho !","Gadé sa !","Mwen ka jwé vit !","Ou sé an kochon, ou pa konnèt !"]},
- {id:"fanfan",n:"Fanfan",c:"#6cc7e0",l:["Lanmè a bèl jodi a.","Pwason ka mòdé !","Hmm...","Alé péché, domino pa ta'w !"]},
+ {id:"fanfan",n:"Fanfan",c:"#6cc7e0",l:["Lanmè-a bèl jòdi-a.","Pwason ka mòdé !","Hmm...","Alé péché, domino pa ta'w !"]},
  {id:"dede",n:"Dédé",c:"#f08a3c",l:["Ou fèmé ? Pa ankò !","Mi bèl kou !","Hé hé hé.","Bonda manman'w, sa ou fè la ?"]},
  {id:"rosette",n:"Madan Rosette",c:"#ee7fb5",l:["Kanaval pa fini !","Mwen la, mwen la !","Pa tjenbé rèd !","Ou ka ploré déja ?"]},
  {id:"simeon",n:"Mèt Siméon",c:"#d8c08a",l:["Kalkil, kalkil...","Mwen ka kontè tout.","Sé konsa.","Sé pa jé timoun, alé lékòl !"]},

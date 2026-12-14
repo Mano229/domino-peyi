@@ -146,7 +146,7 @@ export function newState(
 
 export function deal(S: State): void {
   const n = S.n;
-  // donne semée (Défi jodi a) : même suite de donnes pour tout le monde, quoi que fassent les ordis
+  // donne semée (Défi jodi-a) : même suite de donnes pour tout le monde, quoi que fassent les ordis
   const hs = S.hs || 7;
   const ids = shuffle([...Array(setCount(S.top || 6)).keys()], S.seed ? seeded(S.seed * 31 + S.manche) : undefined);
   S.hands = RN(n).map((i) => ids.slice(i * hs, i * hs + hs).sort((x, y) => x - y));
