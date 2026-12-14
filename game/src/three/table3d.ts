@@ -39,6 +39,8 @@ export interface Table3D {
   set(tiles: Tile3D[], skin: Skin): void;
   drop(id: number, from: { x: number; y: number } | null, dur: number, big: boolean): void;
   bump(id: number, lvl: number): void;
+  /** cache un domino déjà placé (le perso l'a encore en main) ; drop le fait réapparaître */
+  hide(id: number): void;
   /** caméra vivante : la table « encaisse » la pose (0 à 1) */
   nudge(strength: number): void;
   /** fin de manche : ralenti, la caméra s'approche du dernier domino puis revient */
@@ -367,6 +369,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
       const b = p.base;
       const S = big ? 1.3 : 1.16;
       p.busy = true;
+      p.g.visible = true;
       p.g.position.copy(start);
       anim(
         dur,
@@ -408,6 +411,22 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
           p.g.scale.copy(b);
         },
       );
+    },
+
+    hide(id) {
+      const p = pieces.get(id);
+      if (!p) return;
+      p.g.visible = false;
+      dirty = true;
+      kick();
+      // sécurité : il réapparaît même si la pose n'arrive jamais
+      setTimeout(() => {
+        if (!p.g.visible) {
+          p.g.visible = true;
+          dirty = true;
+          kick();
+        }
+      }, 1500);
     },
 
     bump(id, lvl) {

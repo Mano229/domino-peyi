@@ -42,6 +42,7 @@ export type Key =
   | 'voices'
   | 'aiSpeed'
   | 'table3d'
+  | 'players3d'
   | 'vibration'
   | 'bigMode'
   | 'colorBlind'
@@ -79,6 +80,7 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     voices: 'Voix du jeu',
     aiSpeed: "Vitesse de l'ordi",
     table3d: 'Table en 3D',
+    players3d: 'Joueurs en 3D autour de la table',
     vibration: 'Vibrations',
     bigMode: 'Gran moun : tout plus grand et plus lisible',
     colorBlind: 'Mode daltonien',
@@ -115,6 +117,7 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     voices: 'Vwa jé a',
     aiSpeed: 'Vitès òdi a',
     table3d: 'Tab an 3D',
+    players3d: 'Jwè an 3D otou tab-la',
     vibration: 'Vibrasyon',
     bigMode: 'Gran moun : tout pi gran, pi klè',
     colorBlind: 'Mòd daltonien',
@@ -151,6 +154,7 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     voices: 'Vwa jé a',
     aiSpeed: 'Vitès òdi a',
     table3d: 'Tab an 3D',
+    players3d: 'Jwè an 3D otou tab-la',
     vibration: 'Vibrasyon',
     bigMode: 'Gran moun : tout pi gran, pi klè',
     colorBlind: 'Mòd daltonien',
@@ -187,6 +191,7 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     voices: 'Vwa jé a',
     aiSpeed: 'Vitès òdi a',
     table3d: 'Tab an 3D',
+    players3d: 'Jwè an 3D otou tab-la',
     vibration: 'Vibrasyon',
     bigMode: 'Gran moun : tout pli gran, pli klè',
     colorBlind: 'Mòd daltonien',
@@ -223,6 +228,7 @@ export const CATALOG: Record<LocaleId, Record<Key, string>> = {
     voices: 'Game voices',
     aiSpeed: 'Computer speed',
     table3d: '3D table',
+    players3d: '3D players around the table',
     vibration: 'Vibration',
     bigMode: 'Gran moun: bigger and easier to read',
     colorBlind: 'Colour-blind mode',

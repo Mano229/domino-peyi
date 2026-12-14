@@ -10,6 +10,34 @@ function t3Apply(){
  if(T3P)return;
  T3P=import("/src/three/table3d.ts").then(m=>m.createTable3D(felt)).then(t=>{if(!t||!SV.t3){if(t)t.dispose();T3P=null;return}T3=t;felt.classList.add("t3");if(G){const b=$("#chain");if(b)b.__h="";render()}}).catch(e=>{console.warn("table 3D indisponible",e);T3P=null});
 }
+/* ---------- joueurs en 3D (three.js) assis derrière la table ---------- */
+let P3=null,P3P=null;
+const p3On=()=>SV.p3!==false&&SV.t3&&!!$("#game")&&!$("#game").hidden&&innerWidth>innerHeight;
+function p3Apply(){
+ const on=p3On();
+ document.body.classList.toggle("p3",on&&!!P3);
+ if(!on){if(P3){P3.dispose();P3=null}P3P=null;document.body.classList.remove("p3");$$(".opp,.oh").forEach(e=>{e.style.left=e.style.top=""});return}
+ if(P3||P3P)return;
+ P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#game"),$("#tbl"))).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
+}
+addEventListener("resize",()=>{const want=p3On();if(!!P3!==want||!want)p3Apply()});
+/* qui est assis où, à qui le tour, et les étiquettes (nom, score, dominos) à côté de chaque perso */
+function p3Sync(S){
+ if(!P3)return;
+ const sp=spots().filter(([k])=>!(k==="C"&&S.n===3));
+ P3.seats(sp.map(([k,i])=>{const s=S.seats[i],c=CHARS[seatAv(s)];return{slot:k,seat:i,id:c?c.id:null,color:okCol(s.c)}}));
+ const ts=S.phase==="play"?S.turn:null,tk=ts!=null&&S.seats[ts]&&(S.seats[ts].k==="ai"||S.seats[ts].k==="away");
+ P3.turn(sp.some(x=>x[1]===ts)?ts:null,!!tk);
+ const gr=$("#game").getBoundingClientRect();
+ sp.forEach(([k])=>{const a=P3.anchor(k),e=$("#op"+k),o=$("#oh"+k);if(!a||!e)return;
+  /* le nom sur la poitrine, ses dominos posés devant lui sur le bord de la table */
+  e.style.left=a.x+"px";e.style.top=(a.rim-e.offsetHeight-2)+"px";
+  if(o){o.style.left=a.x+"px";o.style.top=(a.rim+3)+"px"}});
+ /* fin de manche : le gagnant fête, les autres boudent */
+ if(S.phase!=="play"&&S.res&&G.p3m!==S.gid+":"+S.manche){G.p3m=S.gid+":"+S.manche;const w=S.res.w;
+  setTimeout(()=>{if(!P3)return;sp.forEach(([,i])=>{const won=w!=null&&!S.res.blocked&&(i===w||S.team&&mates(S,w,i));won?P3.cheer(i):P3.sulk(i)})},1300)}
+}
+const p3Has=i=>!!P3&&G&&i!==(G.view<0?0:G.view)&&spots().some(x=>x[1]===i);
 const t3Id=()=>{const S=G&&G.S;return S&&S.hi!=null?S.chain[S.hi]:null};
 
 /* force d'un coup : 1 pose, 2 double, 3 « Domino ! », 4 cochon */

@@ -11,7 +11,7 @@ function oppHTML(i){
 function render(){
  if(!G)return;const S=G.S;
  try{
- for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass")SFX.pass()}}}
+ for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass"){SFX.pass();if(p3Has(m.s))P3.knock(m.s)}else if(p3Has(m.s))P3.talk(m.s)}}}
  if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)G.clkSnd=1;G.lastClk=S.clk}
  if(S.manche!==G.sweepM){if(G.sweepM!=null)sweepChain();G.sweepM=S.manche}
  if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{banner(S);SFX.shuffle()},S.manche===1?3100:250)}
@@ -27,6 +27,7 @@ function render(){
  spots().forEach(([k,i])=>{const e=$("#op"+k);e.className="opp"+(S.phase==="play"&&S.turn===i?" on":"")+(S.pz[i]?" pz":"");setH(e,oppHTML(i));
   const oh=$("#oh"+k);setH(oh,rev?`<div class="reveal">${S.hands[i].map(id=>tileH(id,1)).join("")}</div>`:S.hands[i].map(()=>'<i class="back3"></i>').join(""));thinkHand(oh,!rev&&S.phase==="play"&&S.turn===i,S.tc*7+i)});
  setH($("#order"),'<i class="fl"></i>'+RN(S.n).map(k=>(S.turn+k)%S.n).map(i=>`<span class="av${i===S.turn&&S.phase==="play"?" on":""}${mates(S,v,i)||i===v&&S.team?" mt":""}">${avHTML(seatAv(S.seats[i]),S.seats[i].n,S.seats[i].c)}</span>`).join(""));
+ p3Sync(S);
  layoutChain(S);{const fl=flyTile(S,v);if(G.clkSnd){G.clkSnd=0;if(!fl)setTimeout(()=>SFX.clack(),300)}}
  setH($("#ends"),`<span>${S.chain.length?`◀<b>${La(S)}</b>`:""}</span><span class="sl"${S.isl?` data-isl="${S.isl}"`:""}>${S.isl?esc(islandOf(S.isl).name)+" · ":""}Manch ${S.manche}</span><span>${S.chain.length?`<b>${Rb(S)}</b>▶`:""}</span>`);
  const my=vis&&S.phase==="play"&&S.turn===v&&!G.pending&&S.seats[v].k!=="ai"&&S.seats[v].k!=="away",os=my?opts(S,v):[];
@@ -157,7 +158,11 @@ function flyTile(S,v){
  const da=G.dropAt&&Date.now()-G.dropAt.t<1500?G.dropAt:null;G.dropAt=null;
  /* force de la pose : un geste vif (> 1,5 px/ms) claque comme un double, très vif (> 3) comme un domino final */
  if(da&&da.v>3)lvl2=Math.max(lvl,3);else if(da&&da.v>1.5)lvl2=Math.max(lvl,2);let src=null;if(S.hb===v)src=da?{getBoundingClientRect:()=>({left:da.x,top:da.y,width:1,height:1})}:$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
- if(T3){const D=fin?1150:dbl?580:500;let f=null;if(src){const a=src.getBoundingClientRect();f={x:a.left+a.width/2,y:a.top+a.height/2}}T3.drop(c,f,D,fin||lvl2>=3);setTimeout(()=>{impact(lvl2,t);T3.nudge(lvl2/3)},D*.78);if(fin)setTimeout(()=>T3&&T3.celebrate(c),D+80);return true}
+ if(T3){const D=fin?1150:dbl?580:500;let f=null;if(src){const a=src.getBoundingClientRect();f={x:a.left+a.width/2,y:a.top+a.height/2}}
+  /* un adversaire en 3D lève le domino, puis il part de sa main */
+  const lead=p3Has(S.hb)?P3.play(S.hb,D,fin||lvl2>=3?3:lvl2):0;
+  const go=()=>{if(!T3)return;if(lead){const h=P3&&P3.handAt(S.hb);if(h)f=h}T3.drop(c,f,D,fin||lvl2>=3);setTimeout(()=>{impact(lvl2,t);T3.nudge(lvl2/3)},D*.78);if(fin)setTimeout(()=>T3&&T3.celebrate(c),D+80)};
+  if(lead){T3.hide(c);setTimeout(go,lead)}else go();return true}
  if(!src)return later();const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return later();
  const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2),r=(Math.random()<.5?-1:1)*(140+Math.random()*80);
  /* trajet, élan au-dessus de la table (anticipation), claquement, arrêt net (hit-stop), écrasement, retour */

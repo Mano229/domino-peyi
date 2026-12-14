@@ -326,6 +326,8 @@ input{user-select:text;-webkit-user-select:text}
   <div class="pill" data-g="speed"><button data-v="1.5">TRANQUILLE</button><button data-v="1">NORMAL</button><button data-v="0.6">VITE</button></div>
   <p class="lab" data-i18n="table3d">Table en 3D</p>
   <div class="pill" data-g="t3"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
+  <p class="lab" data-i18n="players3d">Joueurs en 3D autour de la table</p>
+  <div class="pill" data-g="p3"><button data-v="1">OUI</button><button data-v="0">NON</button></div>
   <div id="vibRow"><p class="lab" data-i18n="vibration">Vibrations</p>
   <div class="pill" data-g="vib"><button data-v="1">OUI</button><button data-v="0">NON</button></div></div>
   <p class="lab" data-i18n="bigMode">Gran moun : tout plus grand et plus lisible</p>
@@ -551,6 +553,20 @@ body.ingame #toast{bottom:auto;top:calc(58px + var(--sat))}
 .bub.reac img{width:64px;height:64px;display:block}
 @keyframes reacPop{from{transform:scale(.3)}to{transform:none}}
 
+
+/* joueurs en 3D assis derrière la table */
+canvas.p3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+body.p3 #game .tbl{top:calc(26% + var(--sat))}
+body.p3 .opp .fr{display:none}
+body.p3 #opA,body.p3 #opB,body.p3 #opC{flex-direction:row;align-items:center;gap:2px;transform:translateX(-50%);right:auto}
+body.p3 .opp .nm{display:flex;align-items:center;gap:4px}
+body.p3 .opp .nm b{font-size:12px;padding:1px 8px;max-width:110px}
+body.p3 .opp .tagx{display:none}
+body.p3 .opp.on .nm b{background:var(--lanme);box-shadow:0 0 0 2px var(--krem),0 0 14px var(--lanme)}
+body.p3 #opA .bub,body.p3 #opB .bub,body.p3 #opC .bub{left:50%;right:auto;transform:translateX(-50%);margin-top:22px}
+body.p3 .opp .bub::before{left:50%;right:auto;margin-left:-6px}
+body.p3 #ohA,body.p3 #ohB,body.p3 #ohC{flex-direction:row;transform:translateX(-50%);right:auto;--bw:9px;--bh:15px}
+body.p3 .order{display:none}
 </style>
 <section id="game" hidden>
  <div class="scene"><div class="tbl" id="tbl"><div class="felt" id="felt"><div id="chain"></div><div class="ends" id="ends"></div></div></div></div>

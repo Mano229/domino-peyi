@@ -7,6 +7,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.1.0',
+    date: '2026-12-14',
+    items: [
+      'Les adversaires sont maintenant assis en 3D derrière la table : Papa Lolo, Man Ginette, Tonton Gaby et toute la bande',
+      'Ils lèvent le domino, puis le claquent sur le tapis (plus fort pour un double ou le dernier domino)',
+      'Ils frappent la table quand ils passent, parlent quand ils lancent une phrase, réfléchissent à leur tour',
+      'Fin de manche : le gagnant lève les bras, les autres boudent',
+      'Réglage « Joueurs en 3D autour de la table » pour revenir à l’ancienne vue',
+    ],
+  },
+  {
     v: '5.0.0',
     date: '2026-12-13',
     items: [

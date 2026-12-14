@@ -6,7 +6,7 @@ const TABS=["home","shop","rank","profile","settings"],tabOf=id=>({career:"home"
 function show(id){
  const prev=curScr;curScr=id;gMenu(false);
  $$("#tabbar button").forEach(b=>{if(b.dataset.tab===tabOf(id))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const g=id==="game";musScene(g?"game":"menu");if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);
+ const g=id==="game";musScene(g?"game":"menu");if(g){ambLeaves();ambStart();t3Apply()}else ambStop();$("#game").hidden=!g;$("#menus").hidden=g;document.body.classList.toggle("ingame",g);p3Apply();
  $("#bg").className=$("#bg").className.replace(" dim","")+(id!=="home"&&!g?" dim":"");
  SCR.forEach(s=>$("#"+s).hidden=s!==id);$("#topbar").hidden=id!=="home";
  if(g){requestAnimationFrame(()=>render())}else if(prev!==id)screenIn($("#"+id),id==="home"?-1:1);
@@ -37,7 +37,7 @@ function refresh(){
  setH($("#prStats"),[[M.games,"parties"],[M.wins,"gagnées"],[M.mw,"manches gagnées"],[M.coch,"cochons infligés"],[M.cochd,"fois cochon"],[SV.tro,"trophées (total)"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join(""));
  setH($("#prRank"),rankPanelHTML());setH($("#prHist"),h2hTopHTML()+histHTML());{const r=rankOf(SV.ss?SV.ss.pts:0);setH($("#tRank"),rankSVG(r.t,30,null));$("#tRank").title=r.name}
  setH($("#prSea"),seaH());setH($("#prBadges"),BADGES.map(t=>`<div class="badge${SV.bd[t.id]?" ok":""}"><i>${SV.bd[t.id]?icon("check"):""}</i><div><b>${t.n}</b><small>${t.d}</small></div><span>+${t.r}</span></div>`).join(""));
- setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
+ setSeg("track",SV.track);setSeg("speed",String(SV.speed));setSeg("vib",SV.vib?"1":"0");setSeg("t3",SV.t3?"1":"0");setSeg("p3",SV.p3!==false?"1":"0");setSeg("voice",SV.voice?"1":"0");setSeg("rankOn",SV.rank?"1":"0");setSeg("shopTab",shopTab);setSeg("prTab",prTab);setSeg("rkTab",rkTab);
  setSeg("qMode",SV.q.mode);setSeg("qLvl",SV.q.lv);setSeg("qFmt",SV.q.fmt);setSeg("qFs",SV.q.fs);
  $("#vibRow").hidden=!navigator.vibrate;
  $("#mvol").value=SV.mvol;$("#svol").value=SV.svol;$("#vvol").value=SV.vvol;$("#avol").value=SV.avol==null?.6:SV.avol;setSeg("disc",SV.disc?"1":"0");setSeg("mmenu",SV.mmenu);
@@ -99,7 +99,8 @@ document.addEventListener("click",e=>{const sg=e.target.closest(".pill");if(!sg)
  else if(g==="disc"){SV.disc=v==="1";save();if(AC){OUT&&OUT.gain.setTargetAtTime(discLevel(),AC.currentTime,.1);VG&&(VG.gain.value=SV.disc?0:SV.vvol)}ambSet();toast(SV.disc?"Mode discret activé":"Mode discret désactivé")}
  else if(g==="gm")gmSet(v==="1");
  else if(g==="cb"){SV.cb=v==="1";save();a11yApply()}
- else if(g==="t3"){SV.t3=v==="1";save();t3Apply()}
+ else if(g==="t3"){SV.t3=v==="1";save();t3Apply();p3Apply()}
+ else if(g==="p3"){SV.p3=v==="1";save();p3Apply()}
  else if(g==="voice"){SV.voice=v==="1";save();if(SV.voice)VOX("domino")}
  else if(g==="rankOn"){const on=v==="1";if(on===SV.rank)return;SV.rank=on;save();if(on){syncPlayer();toast("Tu apparais au classement")}else unpublish().then(ok=>toast(ok?"Ta ligne a été supprimée du classement":"Suppression impossible pour le moment, réessaie plus tard"))}
  else if(g==="shopTab"){shopTab=v;refresh()}
