@@ -7,6 +7,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.2.0',
+    date: '2026-12-14',
+    items: [
+      'Brassage avant chaque manche : les dominos face cachée tournent sur la table, celui qui commence mélange, puis chacun tire ses dominos',
+      'Les dominos de chaque adversaire sont debout devant lui sur la table, comme dans une vraie partie',
+    ],
+  },
+  {
     v: '5.1.0',
     date: '2026-12-14',
     items: [

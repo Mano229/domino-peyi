@@ -57,6 +57,10 @@ export interface Players3D {
   /** position à l'écran de la main qui tient le domino */
   handAt(seat: number): { x: number; y: number } | null;
   knock(seat: number): void;
+  /** les deux mains mélangent les dominos pendant dur ms */
+  mix(seat: number, dur: number): void;
+  /** nombre de dominos debout devant ce joueur (dos tourné vers nous) */
+  rack(seat: number, n: number): void;
   talk(seat: number): void;
   cheer(seat: number): void;
   sulk(seat: number): void;
@@ -64,6 +68,9 @@ export interface Players3D {
   relayout(): void;
   dispose(): void;
 }
+
+/** crème des dominos (faces et dos) */
+const CREAM = '#fbf6e6';
 
 /* ---------- textures dessinées (madras, fleurs, jean, paille, paillettes) ---------- */
 const texCache = new Map<string, CanvasTexture>();
@@ -139,7 +146,7 @@ function tex(kind: string): CanvasTexture {
         x.fillRect(xx - 1, yy + 1.5, 2, 1);
       }
   } else if (kind === 'tile') {
-    x.fillStyle = '#fbf6e6';
+    x.fillStyle = CREAM;
     x.fillRect(0, 0, 128, 128);
     x.fillStyle = '#c9bda0';
     x.fillRect(4, 62, 120, 4);
@@ -212,9 +219,11 @@ interface Char {
   yaw: number;
   mats: Material[];
   geos: BufferGeometry[];
+  rack: Group;
+  rackN: number;
 }
 
-function buildChar(look: Look, seed: number): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw'> {
+function buildChar(look: Look, seed: number): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'> {
   const mats: Material[] = [];
   const geos: BufferGeometry[] = [];
   const M = (color: string, o: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }> = {}) => {
@@ -534,6 +543,9 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   rim.position.set(0.8, 0.6, -0.9);
   scene.add(key, rim);
   const occM = new MeshBasicMaterial({ colorWrite: false });
+  const rackGeo = new RoundedBoxGeometry(0.22, 0.4, 0.08, 2, 0.025);
+  const rackMat = new MeshStandardMaterial({ color: new Color(CREAM), roughness: 0.4 });
+  let occZ = 0;
   let occ: Mesh | null = null;
 
   const chars = new Map<number, Char>();
@@ -584,6 +596,15 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
       c.root.rotation.set(0.3, c.yaw, 0);
       anchors[c.slot] = { x: p.x, rim: p.y, top: p.y - s * 1.75, size: s };
     });
+    occZ = maxS * 0.62;
+    chars.forEach((c) => {
+      const a = anchors[c.slot];
+      if (!a) return;
+      // les dominos debout sur le tapis, juste devant le joueur
+      c.rack.position.set(a.x, -(a.rim + a.size * 0.22), occZ + a.size * 0.5);
+      c.rack.scale.setScalar(a.size);
+      c.rack.rotation.set(0.35, c.yaw * 0.6, 0);
+    });
     // le cache : la table et tout ce qui est en dessous, juste devant les bustes
     if (occ) {
       scene.remove(occ);
@@ -597,7 +618,7 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     sh.lineTo(Math.min(a.x, d.x), -H - 10);
     sh.closePath();
     occ = new Mesh(new ShapeGeometry(sh), occM);
-    occ.position.z = maxS * 0.62;
+    occ.position.z = occZ;
     occ.renderOrder = -1;
     scene.add(occ);
   }
@@ -717,20 +738,20 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
         if (old && old.id === id && old.slot === s.slot) continue;
         changed = true;
         if (old) {
-          scene.remove(old.root);
+          scene.remove(old.root, old.rack);
           old.mats.forEach((m) => m.dispose());
           old.geos.forEach((g) => g.dispose());
         }
         const look = s.id && LOOKS[s.id] ? LOOKS[s.id] : defaultLook(s.color);
         const b = buildChar(look, s.seat);
-        const c: Char = { ...b, seat: s.seat, slot: s.slot, id, pose: { ...REST }, act: null, think: false, blinkAt: now() + 1000 * Math.random(), blink: 0, phase: s.seat * 1.7, yaw: 0 };
-        scene.add(c.root);
+        const c: Char = { ...b, seat: s.seat, slot: s.slot, id, pose: { ...REST }, act: null, think: false, blinkAt: now() + 1000 * Math.random(), blink: 0, phase: s.seat * 1.7, yaw: 0, rack: new Group(), rackN: -1 };
+        scene.add(c.root, c.rack);
         chars.set(s.seat, c);
       }
       chars.forEach((c, k) => {
         if (!keep.has(k)) {
           changed = true;
-          scene.remove(c.root);
+          scene.remove(c.root, c.rack);
           c.mats.forEach((m) => m.dispose());
           c.geos.forEach((g) => g.dispose());
           chars.delete(k);
@@ -784,6 +805,38 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
         [1050, {}],
       ]);
     },
+    mix(seat, dur) {
+      if (reduce()) return;
+      const c = run(seat, [[0, {}], [dur, {}]]);
+      if (c && c.act)
+        c.act.fx = (t) => {
+          const on = t > 120 && t < dur - 150 ? 1 : 0;
+          const w = t / 150;
+          return {
+            lean: 0.16 * on,
+            hX: 0.25 * on,
+            rX: on ? -1.15 + Math.sin(w) * 0.18 : REST.rX,
+            rZ: on ? -0.35 + Math.cos(w) * 0.2 : REST.rZ,
+            rE: on ? -0.25 + Math.cos(w) * 0.15 : REST.rE,
+            lX: on ? -1.15 + Math.sin(w + Math.PI) * 0.18 : REST.lX,
+            lZ: on ? -0.35 + Math.cos(w + Math.PI) * 0.2 : REST.lZ,
+            lE: on ? -0.25 + Math.cos(w + Math.PI) * 0.15 : REST.lE,
+          };
+        };
+    },
+    rack(seat, n) {
+      const c = charOf(seat);
+      if (!c || c.rackN === n) return;
+      c.rackN = n;
+      c.rack.clear();
+      const gap = 0.235;
+      for (let i = 0; i < n; i++) {
+        const m = new Mesh(rackGeo, rackMat);
+        m.position.set((i - (n - 1) / 2) * gap, 0, 0);
+        c.rack.add(m);
+      }
+      kick();
+    },
     talk(seat) {
       if (reduce()) return;
       const c = run(seat, [[0, {}], [1500, {}]]);
@@ -827,6 +880,8 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
       });
       chars.clear();
       marks.forEach((m) => m.remove());
+      rackGeo.dispose();
+      rackMat.dispose();
       renderer.dispose();
       cv.remove();
     },

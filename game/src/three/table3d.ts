@@ -39,6 +39,9 @@ export interface Table3D {
   set(tiles: Tile3D[], skin: Skin): void;
   drop(id: number, from: { x: number; y: number } | null, dur: number, big: boolean): void;
   bump(id: number, lvl: number): void;
+  /** brassage : les dominos face cachée tournent au milieu, puis glissent vers chaque joueur.
+   *  dirs = directions des joueurs à l'écran (0 = bas, 1 = droite, 2 = haut, 3 = gauche) */
+  shuffle(dur: number, dirs: number[]): void;
   /** cache un domino déjà placé (le perso l'a encore en main) ; drop le fait réapparaître */
   hide(id: number): void;
   /** caméra vivante : la table « encaisse » la pose (0 à 1) */
@@ -142,7 +145,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   let anims: Anim[] = [];
   let raf = 0;
   let dirty = true;
-  const now0 = () => performance.now();
+  const now0 = () => ((window as unknown as { __p3t?: number }).__p3t ?? performance.now());
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function hexes(s: string): string[] {
@@ -410,6 +413,55 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
           p.g.rotation.set(0, p.rotY, 0);
           p.g.scale.copy(b);
         },
+      );
+    },
+
+    shuffle(dur, dirs) {
+      if (reduce() || !dirs.length) return;
+      const n = 28;
+      const s = pieces.size ? sc : Math.max(0.14, Math.min(W, H) * K * 0.1);
+      const R0 = Math.min(W, H) * K * 0.42;
+      const tmp: { g: Group; a: number; r: number; sp: number; to: Vector3; d: number }[] = [];
+      for (let i = 0; i < n; i++) {
+        const body = new Mesh(unit, bodyMat);
+        body.castShadow = true;
+        const g = new Group();
+        g.add(body);
+        g.scale.setScalar(s);
+        scene.add(g);
+        const dir = dirs[i % dirs.length];
+        const hw = (W / 2) * K * 0.92;
+        const hh = (H / 2) * K * 0.88;
+        const slot = Math.floor(i / dirs.length) - 3;
+        const to =
+          dir === 0 ? new Vector3(slot * s * 1.1, 0.17 * s, hh) :
+          dir === 2 ? new Vector3(slot * s * 1.1, 0.17 * s, -hh) :
+          dir === 1 ? new Vector3(hw, 0.17 * s, slot * s * 1.1) : new Vector3(-hw, 0.17 * s, slot * s * 1.1);
+        tmp.push({ g, a: Math.random() * Math.PI * 2, r: R0 * (0.2 + Math.random() * 0.8), sp: (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 1.6), to, d: Math.random() * 0.12 });
+      }
+      const mix = 0.72;
+      anim(
+        dur,
+        (k) => {
+          for (const t of tmp) {
+            if (k < mix) {
+              // les mains mélangent : les dominos tournent, se croisent et se cognent
+              const e = k / mix;
+              const a = t.a + t.sp * e * Math.PI * 1.6 + Math.sin(e * 9 + t.a) * 0.3;
+              const r = t.r * (0.7 + 0.3 * Math.sin(e * 7 + t.a * 3));
+              t.g.position.set(Math.cos(a) * r * 1.7, 0.17 * s + (tmp.indexOf(t) % 3) * 0.02 * s, Math.sin(a) * r * 0.85);
+              t.g.rotation.set(0, a * 1.7 + t.sp * e * 4, 0);
+            } else {
+              // chacun tire ses dominos vers lui
+              const e = ease.io(Math.min(1, Math.max(0, (k - mix - t.d) / (1 - mix - 0.12))));
+              if (!t.g.userData.from) t.g.userData.from = t.g.position.clone();
+              t.g.position.lerpVectors(t.g.userData.from as Vector3, t.to, e);
+              t.g.scale.setScalar(s * (1 - e * 0.6));
+            }
+          }
+        },
+        0,
+        () => tmp.forEach((t) => scene.remove(t.g)),
       );
     },
 

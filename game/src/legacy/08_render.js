@@ -14,7 +14,7 @@ function render(){
  for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass"){SFX.pass();if(p3Has(m.s))P3.knock(m.s)}else if(p3Has(m.s))P3.talk(m.s)}}}
  if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)G.clkSnd=1;G.lastClk=S.clk}
  if(S.manche!==G.sweepM){if(G.sweepM!=null)sweepChain();G.sweepM=S.manche}
- if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{banner(S);SFX.shuffle()},S.manche===1?3100:250)}
+ if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{if(!G||G.S!==S)return;const d=brasse(S);setTimeout(()=>{if(G&&G.S===S)banner(S)},d)},S.manche===1?3100:250)}
  const v=G.view<0?0:G.view;
  $("#felt").style.background=(TABLES.find(t=>t.id===(G.table||SV.table))||TABLES[0]).bg;
  const cov=$("#cover");

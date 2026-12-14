@@ -16,7 +16,7 @@ const p3On=()=>SV.p3!==false&&SV.t3&&!!$("#game")&&!$("#game").hidden&&innerWidt
 function p3Apply(){
  const on=p3On();
  document.body.classList.toggle("p3",on&&!!P3);
- if(!on){if(P3){P3.dispose();P3=null}P3P=null;document.body.classList.remove("p3");$$(".opp,.oh").forEach(e=>{e.style.left=e.style.top=""});return}
+ if(!on){if(P3){P3.dispose();P3=null}P3P=null;document.body.classList.remove("p3");$$(".opp,.oh").forEach(e=>{e.style.left=e.style.top=e.style.visibility=""});return}
  if(P3||P3P)return;
  P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#game"),$("#tbl"))).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
 }
@@ -29,6 +29,8 @@ function p3Sync(S){
  const ts=S.phase==="play"?S.turn:null,tk=ts!=null&&S.seats[ts]&&(S.seats[ts].k==="ai"||S.seats[ts].k==="away");
  P3.turn(sp.some(x=>x[1]===ts)?ts:null,!!tk);
  const gr=$("#game").getBoundingClientRect();
+ const dealing=G.dealing&&Date.now()<G.dealing;
+ sp.forEach(([k,i])=>{const o=$("#oh"+k),play=S.phase==="play";P3.rack(i,play&&!dealing?S.hands[i].length:0);if(o)o.style.visibility=play||dealing?"hidden":""});
  sp.forEach(([k])=>{const a=P3.anchor(k),e=$("#op"+k),o=$("#oh"+k);if(!a||!e)return;
   /* le nom sur la poitrine, ses dominos posés devant lui sur le bord de la table */
   e.style.left=a.x+"px";e.style.top=(a.rim-e.offsetHeight-2)+"px";
@@ -36,6 +38,19 @@ function p3Sync(S){
  /* fin de manche : le gagnant fête, les autres boudent */
  if(S.phase!=="play"&&S.res&&G.p3m!==S.gid+":"+S.manche){G.p3m=S.gid+":"+S.manche;const w=S.res.w;
   setTimeout(()=>{if(!P3)return;sp.forEach(([,i])=>{const won=w!=null&&!S.res.blocked&&(i===w||S.team&&mates(S,w,i));won?P3.cheer(i):P3.sulk(i)})},1300)}
+}
+/* brassage avant chaque manche : les dominos face cachée tournent sur la table, celui qui commence
+   mélange des deux mains, puis chacun tire ses 7 dominos vers lui. Renvoie la durée (ms). */
+function brasse(S){
+ SFX.shuffle();
+ if(!T3||RM())return 0;
+ const D=1600,dir={A:1,B:2,C:3},sp=spots().filter(([k])=>!(k==="C"&&S.n===3));
+ T3.shuffle(D,[0].concat(sp.map(([k])=>dir[k])));
+ if(p3Has(S.turn))P3.mix(S.turn,D*.75);
+ G.dealing=Date.now()+D;document.body.classList.add("deal");
+ setTimeout(()=>{document.body.classList.remove("deal");if(G){G.dealing=0;render()}},D);
+ if(P3)render();
+ return D-200;
 }
 const p3Has=i=>!!P3&&G&&i!==(G.view<0?0:G.view)&&spots().some(x=>x[1]===i);
 const t3Id=()=>{const S=G&&G.S;return S&&S.hi!=null?S.chain[S.hi]:null};
