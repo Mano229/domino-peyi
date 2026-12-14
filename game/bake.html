@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"></head><body><script type="module">
-import { bake, encode } from '/src/three/persos.ts';
-window.bakeOne=(id)=>{const t=performance.now();const b=encode(bake(id));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return {b64:btoa(s),ms:performance.now()-t|0,size:b.length};};
+import { bakeLight, encode } from '/src/three/persos.ts';
+window.bakeOne=async(id)=>{const t=performance.now();const b=encode(await bakeLight(id));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return {b64:btoa(s),ms:performance.now()-t|0,size:b.length};};
 window.ready=true;
 </script></body></html>

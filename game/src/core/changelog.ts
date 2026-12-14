@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.3.1',
+    date: '2026-12-14',
+    items: [
+      'Personnages 3D allégés : 5 fois moins lourds à charger, même rendu, plus fluides sur téléphone',
+    ],
+  },
+  {
     v: '5.3.0',
     date: '2026-12-14',
     items: [

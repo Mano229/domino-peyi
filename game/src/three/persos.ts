@@ -2,6 +2,7 @@
    précalcul des maillages (outil tools/bake-persos.mjs) et lecture dans le jeu.
    Unité : le rayon de la tête. La tête est centrée en (0,0,0), le visage regarde +z. */
 import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 import { mesh, type Mesh, type V3 } from './sculpt';
 import { browShapes, headShapes, BROW, type Face } from './heads';
 import { handShapes, joints, torsoShapes, type Build } from './bodies';
@@ -47,6 +48,39 @@ export interface Part {
   n: string;
   m: Mesh;
 }
+/** allège un maillage (meshoptimizer) en gardant les formes, l'éclairage et les limites de couleur */
+export async function simplify(m: Mesh, tris: number): Promise<Mesh> {
+  await MeshoptSimplifier.ready;
+  const nv = m.pos.length / 3;
+  if (m.idx.length / 3 <= tris) return m;
+  const attr = new Float32Array(nv * 7);
+  for (let i = 0; i < nv; i++) {
+    attr.set([m.nor[i * 3], m.nor[i * 3 + 1], m.nor[i * 3 + 2], m.col[i * 3], m.col[i * 3 + 1], m.col[i * 3 + 2], m.mat[i]], i * 7);
+  }
+  const [idx] = MeshoptSimplifier.simplifyWithAttributes(m.idx, m.pos, 3, attr, 7, [0.3, 0.3, 0.3, 2, 2, 2, 4], null, tris * 3, 0.05);
+  const [remap, unique] = MeshoptSimplifier.compactMesh(idx);
+  const pos = new Float32Array(unique * 3), nor = new Float32Array(unique * 3), col = new Float32Array(unique * 3), mat = new Uint8Array(unique);
+  for (let i = 0; i < nv; i++) {
+    const t = remap[i];
+    if (t === 0xffffffff) continue;
+    for (let k = 0; k < 3; k++) {
+      pos[t * 3 + k] = m.pos[i * 3 + k];
+      nor[t * 3 + k] = m.nor[i * 3 + k];
+      col[t * 3 + k] = m.col[i * 3 + k];
+    }
+    mat[t] = m.mat[i];
+  }
+  return { pos, nor, col, mat, idx: new Uint32Array(idx) };
+}
+
+/** budget de triangles par pièce : léger pour les téléphones */
+export const BUDGET: Record<string, number> = { head: 9000, torso: 5500, 'hand.L': 1400, 'hand.R': 1400 };
+
+export async function bakeLight(id: string): Promise<Part[]> {
+  const parts = bake(id);
+  return Promise.all(parts.map(async (p) => ({ n: p.n, m: await simplify(p.m, BUDGET[p.n] || 4000) })));
+}
+
 export function bake(id: string, q = 1): Part[] {
   const L = LOOKS[id], P = PERSOS[id];
   const hp = headPalette(L, P), bp = bodyPalette(L, P);
