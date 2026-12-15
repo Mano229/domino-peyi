@@ -140,7 +140,7 @@ body .pill button[aria-pressed='true'] {
 @keyframes leaf{from{transform:translateX(0) translateY(0) rotate(var(--r))}50%{transform:translateX(55vw) translateY(14px) rotate(calc(var(--r) + 200deg))}to{transform:translateX(115vw) translateY(-6px) rotate(calc(var(--r) + 420deg))}}
 /* matière de la table : grain léger et vignette */
 #felt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
- background:radial-gradient(ellipse at center,transparent 55%,#0000002e 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+ background:radial-gradient(ellipse 60% 55% at 50% 42%,#fff1d024,transparent 72%),radial-gradient(ellipse at center,transparent 50%,#0000004a 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .15 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #chain{z-index:1}
 /* ardoise à la craie */
 .ends .sl,.ends b{background:#2f3a33;color:#f4f1e6;border:2px solid #8a5a2b;border-radius:7px;padding:0 8px;text-shadow:0 0 1px #fff9,1px 1px 0 #0003;font-weight:400}
@@ -392,3 +392,9 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
 [data-isl=cu]{--isl-a:#002a8f;--isl-b:#cf142b;--isl-t:#fff}
 [data-isl=jm],[data-isl=jc]{--isl-a:#007a3d;--isl-b:#fed100;--isl-t:#111}
 #ends .sl[data-isl]{background:linear-gradient(var(--isl-a),color-mix(in srgb,var(--isl-a) 75%,#000));color:var(--isl-t);box-shadow:0 0 0 2px var(--isl-b)}
+
+/* décor de jeu : lieu derrière la table, bois veiné du cadre, liseré du tapis */
+:root{--scene-bg:radial-gradient(ellipse 70% 55% at 50% 30%,#ffd59a30,transparent 70%),linear-gradient(#1a0c0400 35%,#2a120566 72%,#140802aa),radial-gradient(ellipse at 50% 40%,transparent 50%,#0007 100%),var(--lieu,none) center 38%/cover no-repeat,radial-gradient(ellipse at 50% 120%,#d99a55,transparent 60%),linear-gradient(#f6e2b8,#e9c387);
+ --tbl-wood:linear-gradient(170deg,#ffffff26,transparent 35%,#0000 70%,#0003),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .13 0 0 0 0 .03 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center/100% 100%,linear-gradient(#cc6c36,#a14b1c);
+ --tbl-depth:0 34px 50px #0007,0 8px 14px #0004,inset 0 -8px 0 #7d3713,inset 0 6px 0 #e9905099,inset 0 0 0 1px #5a2a0e;
+ --felt-edge:inset 0 0 0 2px #f2c27a59,inset 0 0 0 4px #0003,inset 0 12px 30px #0005}

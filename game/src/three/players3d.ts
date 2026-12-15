@@ -692,7 +692,7 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   scene.add(new HemisphereLight(0xfff4e4, 0x7a4a2c, 1.9));
   const key = new DirectionalLight(0xfff0d8, 2.4);
   key.position.set(-0.45, 0.55, 1);
-  const rim = new DirectionalLight(0xffd2a0, 1.1);
+  const rim = new DirectionalLight(0xffc48a, 1.6);
   rim.position.set(0.8, 0.6, -0.9);
   scene.add(key, rim);
   const occM = new MeshBasicMaterial({ colorWrite: false });

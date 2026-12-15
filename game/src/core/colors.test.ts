@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * Ailleurs, le nombre de couleurs écrites en dur ne doit plus jamais augmenter.
  * Quand on en retire, baisser le plafond ici : il ne remonte pas.
  */
-const CEILING = { html: 374, legacy: 438, ts: 20, art: 144 };
+const CEILING = { html: 364, legacy: 438, ts: 20, art: 144 };
 /** Les personnages 3D (looks.ts, players3d.ts) sont du contenu, comme une image : peau, tissus, madras.
  *  Leurs couleurs ne passent pas par la charte de l'interface, mais leur nombre a aussi un plafond. */
 const ART = ['looks.ts', 'players3d.ts', 'persos.ts'];

@@ -92,4 +92,4 @@ function shopBuy(c,id){
  C.set(id);save();closeModal();refresh();lyeApply();toast(x.n+(own.includes(id)?" équipé !":""));
 }
 /* le lieu choisi devient le décor du jeu */
-function lyeApply(){const x=LYE.find(l=>l.id===SV.lye)||LYE[0],u=LYEURL(x);if(!u)return;const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${u})`);$("#bg").classList.add("img")};im.src=u}
+function lyeApply(){const x=LYE.find(l=>l.id===SV.lye)||LYE[0],u=LYEURL(x);if(!u)return;const im=new Image();im.onload=()=>{$("#bg").style.setProperty("--bgi",`url(${u})`);document.documentElement.style.setProperty("--lieu",`url(${u})`);$("#bg").classList.add("img")};im.src=u}

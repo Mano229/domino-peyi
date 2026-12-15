@@ -363,12 +363,15 @@ input{user-select:text;-webkit-user-select:text}
 <style>
 /* ===== jeu ===== */
 #game{position:fixed;inset:0;overflow:hidden;background:#f3d9a8}
-#game::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#d99a55,transparent 60%),linear-gradient(#f6e2b8,#e9c387)}
+/* le lieu choisi (lakou, plage, marché) derrière la table : flou de profondeur, lumière de fin d'après-midi, dérive très lente */
+#game::before{content:"";position:absolute;inset:-5%;background:var(--scene-bg);filter:blur(2.5px) saturate(1.1);transform:scale(1.03);animation:lieu 80s ease-in-out infinite alternate;will-change:transform}
+@keyframes lieu{to{transform:scale(1.09) translate(-1.4%,-.9%)}}
+@media (prefers-reduced-motion:reduce){#game::before{animation:none}}
 .scene{position:absolute;inset:0;perspective:1200px;perspective-origin:50% 0%}
-.tbl{position:absolute;left:4%;right:4%;top:6%;bottom:calc(clamp(24px,7vh,46px)*2 + 2px);transform:rotateX(24deg);transform-origin:50% 100%;border-radius:34px;background:linear-gradient(#d0703a,#a8501f);box-shadow:0 30px 40px #0005,inset 0 -8px 0 #8a3f17,inset 0 6px 0 #e58a4a;padding:clamp(18px,3.4vw,40px)}
+.tbl{position:absolute;left:4%;right:4%;top:6%;bottom:calc(clamp(24px,7vh,46px)*2 + 2px);transform:rotateX(24deg);transform-origin:50% 100%;border-radius:34px;background:var(--tbl-wood);box-shadow:var(--tbl-depth);padding:clamp(18px,3.4vw,40px)}
 .tbl::before,.tbl::after{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:radial-gradient(#8a3f17,#a8501f);box-shadow:inset 0 4px 8px #0005}
 .tbl::before{left:14px;bottom:14px}.tbl::after{right:14px;bottom:14px}
-.felt{position:relative;width:100%;height:100%;border-radius:14px;background:var(--felt);box-shadow:inset 0 0 0 3px #0002,inset 0 10px 30px #0004;overflow:hidden}
+.felt{position:relative;width:100%;height:100%;border-radius:14px;background:var(--felt);box-shadow:var(--felt-edge);overflow:hidden}
 #chain{position:absolute;inset:0}
 #chain .t{position:absolute;transition:left .25s,top .25s}
 .ends{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;font-family:"Lilita One";font-size:15px;color:#fff;text-shadow:0 2px 0 #0007;pointer-events:none}

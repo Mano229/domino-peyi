@@ -7,6 +7,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.4.0',
+    date: '2026-12-15',
+    items: [
+      "On joue maintenant dans le lieu choisi : la lakou, la plage ou le marché apparaissent derrière la table, avec la lumière de fin d'après-midi",
+      'Cadre de table en bois veiné, tapis avec ses fibres et la lumière de la lampe, liseré doré',
+      'Dominos en résine vernie : reflets doux, couleur ivoire, points gravés',
+      'Les claquements viennent du côté où le domino tombe, avec une légère résonance de véranda',
+    ],
+  },
+  {
     v: '5.3.1',
     date: '2026-12-14',
     items: [

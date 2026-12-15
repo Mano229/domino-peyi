@@ -7,7 +7,9 @@ import {
   Group,
   HemisphereLight,
   Mesh,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
+  PMREMGenerator,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
@@ -21,6 +23,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /** Un domino posé, en pixels du tapis (même repère que la mise en page HTML). */
 export interface Tile3D {
@@ -119,8 +122,14 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
 
   const scene = new Scene();
   const cam = new PerspectiveCamera(30, 1, 0.1, 100);
-  scene.add(new HemisphereLight(0xfff4e0, 0x5a3418, 1.35));
-  const sun = new DirectionalLight(0xfff1d6, 2.1);
+  // reflets doux d'une pièce : le vernis des dominos accroche la lumière
+  const pmrem = new PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.3;
+  scene.add(new HemisphereLight(0xfff4e0, 0x5a3418, 1.15));
+  const sun = new DirectionalLight(0xffe7c2, 1.9);
   sun.position.set(-3, 9, 4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -136,7 +145,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   const faceGeo = new PlaneGeometry(1.9, 0.9);
   const pieces = new Map<number, Piece>();
   const tex = new Map<string, CanvasTexture>();
-  let bodyMat = new MeshStandardMaterial({ color: 0xfbf6e6, roughness: 0.45 });
+  let bodyMat: MeshStandardMaterial = resin(0xfbf6e6);
   let skinKey = '';
   let skin: Skin = ['#fbf6e6', '#111', '#d8ccb0'];
   let W = 1;
@@ -148,6 +157,14 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   const now0 = () => ((window as unknown as { __p3t?: number }).__p3t ?? performance.now());
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /** résine vernie : couche brillante fine sur un corps légèrement satiné */
+  function resin(color: number | string): MeshStandardMaterial {
+    return new MeshPhysicalMaterial({ color, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  }
+  /** face des dominos : même vernis, points gravés (la texture sert aussi de relief) */
+  function faceMat(): MeshStandardMaterial {
+    return new MeshPhysicalMaterial({ roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.3, bumpScale: 2.2, envMapIntensity: 0.6 });
+  }
   function hexes(s: string): string[] {
     return s.match(/#[0-9a-f]{3,8}\b/gi) || ['#fbf6e6'];
   }
@@ -278,7 +295,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   function make(id: number): Piece {
     const body = new Mesh(unit, bodyMat);
     body.castShadow = true;
-    const face = new Mesh(faceGeo, new MeshStandardMaterial({ roughness: 0.5 }));
+    const face = new Mesh(faceGeo, faceMat());
     face.rotation.x = -Math.PI / 2;
     face.position.y = 0.171;
     const g = new Group();
@@ -298,11 +315,12 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
         tex.forEach((t) => t.dispose());
         tex.clear();
         bodyMat.dispose();
-        bodyMat = new MeshStandardMaterial({ color: hexes(sk[0])[0].slice(0, 7), roughness: 0.45 });
+        bodyMat = resin(hexes(sk[0])[0].slice(0, 7));
         pieces.forEach((p) => (p.body.material = bodyMat));
         pieces.forEach((p, id) => {
           const m = p.face.material as MeshStandardMaterial;
           m.map = faceTex(Math.min(Math.floor(id / 10), id % 10), Math.max(Math.floor(id / 10), id % 10));
+          m.bumpMap = m.map;
           m.needsUpdate = true;
         });
       }
@@ -317,6 +335,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
         if (fresh) {
           const m = p.face.material as MeshStandardMaterial;
           m.map = faceTex(lo, hi);
+          m.bumpMap = m.map;
           m.needsUpdate = true;
         }
         const vert = t.h > t.w;
@@ -595,6 +614,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
       cancelAnimationFrame(raf);
       ro.disconnect();
       tex.forEach((t) => t.dispose());
+      envTex.dispose();
       renderer.dispose();
       cv.remove();
     },

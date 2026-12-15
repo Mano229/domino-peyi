@@ -57,7 +57,8 @@ const t3Id=()=>{const S=G&&G.S;return S&&S.hi!=null?S.chain[S.hi]:null};
 
 /* force d'un coup : 1 pose, 2 double, 3 « Domino ! », 4 cochon */
 function impact(lvl,t){
- if(lvl>=3)SFX.slam();else if(lvl===2){SFX.clack();setTimeout(()=>{if(audio())smp(["impact_wood_heavy_001"],.55,1.15)},45)}else SFX.clack();
+ const sid=T3&&G?t3Id():null,sq=sid!=null&&T3.screenOf(sid),pan=sq?(sq.x/innerWidth*2-1)*.7:t&&t.getBoundingClientRect?((t.getBoundingClientRect().left+t.offsetWidth/2)/innerWidth*2-1)*.7:0;
+ if(lvl>=3)SFX.slam(pan);else if(lvl===2){SFX.clack(pan);setTimeout(()=>{if(audio())smp(["impact_wood_heavy_001"],.55,1.15,pan)},45)}else SFX.clack(pan);
  if(RM())return;
  const tb=$(".tbl");if(tb)shake(tb,[0,2,4,8,12][lvl],170+lvl*70);
  if(T3){const id=t3Id(),q=id!=null&&T3.screenOf(id);if(q&&lvl>=2)burst(q.x,q.y,undefined,lvl*6);if(id!=null)T3.bump(id,lvl)}
