@@ -37,6 +37,7 @@ import { PERSOS, clothUV, decode, decodeHy, splitCloth, torsoWeights, type HyGeo
 import { joints } from './bodies';
 import { eyeSpots, smileCurve } from './heads';
 import type { V3 } from './sculpt';
+import { MOTIONS, MOTION_FIELDS } from './motions';
 import { Bone, CatmullRomCurve3, Skeleton, SkinnedMesh, Texture, TextureLoader, TubeGeometry } from 'three';
 
 type SculptGeo = Record<string, BufferGeometry & { userData: { mat: Uint8Array } }>;
@@ -392,13 +393,30 @@ interface Pose {
   rX: number;
   rZ: number;
   rE: number;
+  /** torsion du bras (autour de l'axe X du parent après la levée) */
+  rY: number;
   lX: number;
   lZ: number;
   lE: number;
+  lY: number;
   mouth: number;
   bounce: number;
 }
-const REST: Pose = { lean: 0.02, turnY: 0, hX: -0.22, hY: 0, hZ: 0, rX: -0.08, rZ: 0.08, rE: -0.25, lX: -0.08, lZ: 0.08, lE: -0.25, mouth: 0, bounce: 0 };
+const REST: Pose = { lean: 0.02, turnY: 0, hX: -0.22, hY: 0, hZ: 0, rX: -0.08, rZ: 0.08, rE: -0.25, rY: 0, lX: -0.08, lZ: 0.08, lE: -0.25, lY: 0, mouth: 0, bounce: 0 };
+/** geste HY-Motion : entrée douce depuis la pose courante, sortie vers le repos */
+function motionKeys(name: string, lead = 300, tail = 600): Key[] {
+  const rows = MOTIONS[name];
+  if (!rows) return [[0, {}]];
+  const keys: Key[] = [[0, {}]];
+  for (const r of rows) {
+    const p: Partial<Pose> = {};
+    MOTION_FIELDS.forEach((f, i) => (p[f] = r[i + 1]));
+    keys.push([r[0] + lead, p]);
+  }
+  keys.push([rows[rows.length - 1][0] + lead + tail, {}]);
+  return keys;
+}
+const MUSE = ['gratte_tete', 'tapote', 'menton'];
 type Key = [number, Partial<Pose>];
 interface Act {
   t0: number;
@@ -432,6 +450,8 @@ interface Char {
   geos: BufferGeometry[];
   rack: Group;
   rackN: number;
+  /** prochain geste de réflexion (personnages à vrai squelette) */
+  museAt?: number;
 }
 
 function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: Hy): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'> {
@@ -850,8 +870,8 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   function kick() {
     if (!raf) raf = requestAnimationFrame(loop);
   }
-  function setArm(a: Arm, x: number, z: number, e: number) {
-    a.sh.rotation.set(x, 0, a.side * z);
+  function setArm(a: Arm, x: number, z: number, e: number, y = 0) {
+    a.sh.rotation.set(x, a.side * y, a.side * z);
     a.el.rotation.set(e, 0, 0);
   }
   function sample(act: Act, t: number): Partial<Pose> {
@@ -891,6 +911,15 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
       if (c.think && !still) {
         const w = Math.sin(t / 900 + c.phase);
         target = { ...target, lean: 0.02, hX: 0.1, hZ: 0.12 * w, hY: -0.1 * c.yaw - 0.15 * w, lX: -0.25, lZ: 0.45, lE: -2.35 };
+        // les personnages à vrai squelette font de vrais gestes de réflexion
+        if (HY_IDS.has(c.id) && !c.act && t > (c.museAt ?? Infinity)) {
+          const names = MUSE.filter((n) => MOTIONS[n]);
+          if (names.length) {
+            const keys = motionKeys(names[Math.floor(Math.random() * names.length)]);
+            c.act = { t0: t, keys, end: keys[keys.length - 1][0] };
+            c.museAt = t + keys[keys.length - 1][0] + 2500 + Math.random() * 3000;
+          }
+        }
       }
       if (c.act) {
         const at = t - c.act.t0;
@@ -913,8 +942,8 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
       c.spine.position.y = -1.2 + p.bounce;
       const sway = still ? 0 : Math.sin(t / 1700 + c.phase * 2) * 0.05;
       c.head.rotation.set(p.hX, p.hY + sway, p.hZ);
-      setArm(c.R, p.rX, p.rZ, p.rE);
-      setArm(c.L, p.lX, p.lZ, p.lE);
+      setArm(c.R, p.rX, p.rZ, p.rE, p.rY);
+      setArm(c.L, p.lX, p.lZ, p.lE, p.lY);
       if (!still && t > c.blinkAt) {
         c.blink = t;
         c.blinkAt = t + 2200 + Math.random() * 3200;
@@ -939,6 +968,13 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     c.act = { t0: now(), keys, end: keys[keys.length - 1][0], ...extra };
     kick();
     return c;
+  }
+  /** geste HY-Motion pour les personnages à vrai squelette ; false si non disponible */
+  function hyMove(seat: number, name: string, fx?: (t: number) => Partial<Pose>) {
+    const c = charOf(seat);
+    if (!c || !HY_IDS.has(c.id) || !MOTIONS[name]) return false;
+    run(seat, motionKeys(name, 200, 500), fx ? { fx } : {});
+    return true;
   }
   function toScreen(o: Object3D) {
     const v = new Vector3();
@@ -1001,7 +1037,11 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     },
     turn(seat, thinking) {
       turnSeat = seat;
-      chars.forEach((c) => (c.think = thinking && c.seat === turnSeat));
+      chars.forEach((c) => {
+        const was = c.think;
+        c.think = thinking && c.seat === turnSeat;
+        if (c.think && !was) c.museAt = now() + 1400 + Math.random() * 1600;
+      });
       kick();
     },
     play(seat, dur, lvl) {
@@ -1084,6 +1124,7 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     },
     cheer(seat) {
       if (reduce()) return;
+      if (hyMove(seat, 'victoire', (t) => ({ mouth: t < 1700 ? 0.9 : 0 }))) return;
       const c = run(seat, [
         [0, {}],
         [260, { rX: -2.6, rZ: 0.5, rE: -0.4, lX: -2.6, lZ: 0.5, lE: -0.4, mouth: 1, hX: -0.15 }],
@@ -1094,6 +1135,7 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     },
     sulk(seat) {
       if (reduce()) return;
+      if (hyMove(seat, 'boude')) return;
       const c = run(seat, [
         [0, {}],
         [250, { lean: -0.05, hX: 0.2, lX: -0.9, lZ: -0.5, lE: -1.9, rX: -0.9, rZ: -0.5, rE: -1.9 }],

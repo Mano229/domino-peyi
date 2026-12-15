@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.6.0',
+    date: '2026-12-15',
+    items: [
+      "Dédé et Lucette bougent comme de vraies personnes : ils se grattent la tête, se tiennent le menton quand ils réfléchissent, lèvent les bras quand ils gagnent et s'affaissent quand ils perdent",
+    ],
+  },
+  {
     v: '5.5.0',
     date: '2026-12-15',
     items: [
