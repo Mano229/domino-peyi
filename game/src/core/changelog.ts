@@ -7,6 +7,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.8.0',
+    date: '2026-12-15',
+    items: [
+      'Nouveau : ton gwoup ! Ta bande toujours connectée, même hors partie : qui est là, messages, vocal, et invitation à ta table en un geste',
+      "En ligne, la revanche relance bien la partie pour tout le monde (avant, les autres restaient bloqués sur le résultat)",
+      "Quand tu reviens dans l'appli après que l'ordi a joué pour toi, tu reprends la main tout de suite",
+    ],
+  },
+  {
     v: '5.7.0',
     date: '2026-12-15',
     items: [

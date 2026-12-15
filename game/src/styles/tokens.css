@@ -398,3 +398,27 @@ html.cb .mrow.win{outline:3px dashed #2e9e45}
  --tbl-wood:linear-gradient(170deg,#ffffff26,transparent 35%,#0000 70%,#0003),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .13 0 0 0 0 .03 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center/100% 100%,linear-gradient(#cc6c36,#a14b1c);
  --tbl-depth:0 34px 50px #0007,0 8px 14px #0004,inset 0 -8px 0 #7d3713,inset 0 6px 0 #e9905099,inset 0 0 0 1px #5a2a0e;
  --felt-edge:inset 0 0 0 2px #f2c27a59,inset 0 0 0 4px #0003,inset 0 12px 30px #0005}
+
+/* ---------- gwoup (groupe d'amis) ---------- */
+#grpPanel { grid-column: 1 / -1; }
+.grpfab { position: fixed; right: calc(12px + var(--sar)); bottom: calc(74px + var(--sab)); z-index: 30; width: 54px; height: 54px; border-radius: 18px; font-size: 26px; display: grid; place-items: center; background: linear-gradient(var(--lanme), var(--lanme-bord)); box-shadow: 0 4px 0 var(--lanme-bord), 0 8px 14px #0005; border: 3px solid var(--krem); }
+.grpfab.live::after { content: ""; position: absolute; top: -3px; left: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--vet); border: 2px solid var(--krem); }
+.grpfab i { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--wouj); color: var(--krem); font: 400 14px/22px "Lilita One"; font-style: normal; }
+body.ingame .grpfab { bottom: auto; top: calc(64px + var(--sat)); width: 44px; height: 44px; font-size: 21px; border-radius: 14px; }
+.gtop { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.gcode { font-family: "Lilita One"; font-size: 26px; letter-spacing: .12em; color: var(--lank); background: var(--krem); border-radius: 12px; padding: 2px 12px; }
+.gmem { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; }
+.gm { flex: none; display: grid; justify-items: center; gap: 2px; width: 84px; padding: 6px 4px; border-radius: 14px; background: var(--krem); }
+.gm .av { width: 44px; height: 44px; }
+.gm b { font-family: "Lilita One"; font-weight: 400; font-size: 14px; color: var(--lank); max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm small { font-size: 11px; font-weight: 800; color: var(--bwa-clair); text-align: center; line-height: 1.1; }
+.gm.mu { opacity: .5; }
+.gchat { max-height: 34vh; min-height: 120px; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding: 8px; border-radius: 14px; background: #0000000f; }
+.gmsg { justify-self: start; max-width: 82%; background: var(--krem); border-radius: 14px 14px 14px 4px; padding: 5px 10px; display: grid; }
+.gmsg.me { justify-self: end; background: var(--jon); border-radius: 14px 14px 4px 14px; }
+.gmsg b { font-family: "Lilita One"; font-weight: 400; font-size: 13px; color: var(--bwa); }
+.gmsg span { color: var(--lank); overflow-wrap: anywhere; }
+.gmsg i { font-size: 10px; color: var(--bwa-clair); justify-self: end; font-style: normal; }
+.gsend { display: flex; gap: 8px; margin-top: 8px; }
+.gsend .fld { flex: 1; font-family: Nunito, sans-serif; font-size: 17px; text-align: left; }
+body.mopen .grpfab { display: none; }

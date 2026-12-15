@@ -40,8 +40,9 @@ async function hostCreate(){
  L.h.join=async p=>{if(!NET||NET.role!=="host")return;if(!isJoinPayload({id:p.id,n:p.n,av:p.av,pk:p.pk,t:p.t||""}))return;const id=p.id,pk=p.pk;
   const seats=NET.started&&G?G.S.seats:NET.seats,si=seats.findIndex(s=>s.p===id);
   if(si>=0){
-   if(NET.pk[id]===pk){hostPub();return}
-   if(p.t&&NET.tok[id]&&p.t===NET.tok[id]){await setKey(id,pk);if(NET.started&&G){const s=G.S.seats[si];if(s.k==="away"||s.dc){const back=s.dc||s.k==="away";s.k="net";s.dc=0;if(back)say(G.S,si,s.n+" est revenu","info")}commit()}else hostPub()}
+   /* même appareil revenu de l'arrière-plan (même clé) ou nouvel onglet avec son jeton : il reprend sa place tout de suite */
+   if(NET.pk[id]===pk){if(!seatBack(si))hostPub();return}
+   if(p.t&&NET.tok[id]&&p.t===NET.tok[id]){await setKey(id,pk);if(!seatBack(si))hostPub()}
    return}
   if(!NET.started&&NET.seats.length<NET.fmt.n){await setKey(id,pk);if(NET.seats.some(s=>s.p===id)||NET.seats.length>=NET.fmt.n)return;NET.seats.push({n:clean(p.n),k:"net",av:Number.isInteger(p.av)&&p.av>=0&&p.av<CHARS.length?p.av:0,p:id});SFX.tick();toast(clean(p.n)+" a rejoint la table");renderLobby()}
   hostPub()};
@@ -53,6 +54,12 @@ async function hostCreate(){
  L.h.bye=p=>{if(!NET)return;const id=String(p.id||"");seatGone(id,true)};
  L.onLeave=key=>seatGone(key,false);
 }
+/* un joueur revient : il reprend la main, même si l'ordi jouait pour lui ; true si l'état a été republié */
+function seatBack(si){
+ if(!NET||!NET.started||!G||G.kind!=="host")return false;const s=G.S.seats[si];if(!s||!(s.k==="away"||s.dc))return false;
+ s.k="net";s.dc=0;say(G.S,si,s.n+" est revenu","info");
+ if(G.S.phase==="play"&&G.S.turn===si)G.S.left=45;
+ commit();return true}
 function seatGone(id,quit){
  if(!NET||NET.role!=="host")return;const seats=NET.started&&G?G.S.seats:NET.seats,si=seats.findIndex(s=>s.p===id);if(si<=0)return;
  if(!NET.started){NET.seats.splice(si,1);delete NET.keys[id];toast("Un joueur a quitté la table");renderLobby();hostPub();return}
@@ -121,7 +128,7 @@ async function clientJoin(code){
   if(ms>=0&&mine&&Array.isArray(mine.h))S.hands[ms]=mine.h;
   if(!Array.isArray(S.dead))S.dead=[];
   NET.hostId=S.seats[0].p;NET.gotSeat=true;
-  if(!G||G.kind!=="client"||G.S.gid!==S.gid){const fresh=!G||G.kind!=="client";G={kind:"client",S,lvl:null,table:null,view:ms,tok:0,co:fresh?{}:G.co,bub:{},seenMsg:(S.mn||0)-2,lastClk:S.clk,okKey:"",mk:null,aw:{},shown:{},swap:false,pend:null,emo:false,pending:false,lastManche:0,hold:0,apk:"",ended:false};S.seats.forEach(s=>{if(s.p&&s.k!=="ai")addFriend(s.p)});show("game");vsScreen();G.hold=Date.now()+3000}
+  if(!G||G.kind!=="client"||G.S.gid!==S.gid){const fresh=!G||G.kind!=="client";if(!fresh){closeModal();$("#shame").hidden=true;$("#shame").innerHTML=""}G={kind:"client",S,lvl:null,table:null,view:ms,tok:0,co:fresh?{}:G.co,bub:{},seenMsg:(S.mn||0)-2,lastClk:S.clk,okKey:"",mk:null,aw:{},shown:{},swap:false,pend:null,emo:false,pending:false,lastManche:0,hold:0,apk:"",ended:false};S.seats.forEach(s=>{if(s.p&&s.k!=="ai")addFriend(s.p)});show("game");vsScreen();G.hold=Date.now()+3000}
   else{G.S=S;G.view=ms}
   G.pending=false;render()}).catch(e=>console.error(e))};
  L.h.emo=p=>showEmoMsg(p);
