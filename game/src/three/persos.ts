@@ -224,3 +224,40 @@ export function splitCloth(g: BufferGeometry) {
   g.addGroup(0, a.length, 0);
   g.addGroup(a.length, c.length, 1);
 }
+
+/* ---------- persos « Hunyuan » : maillage 3D généré puis riggé dans Blender (format DPH1) ---------- */
+export interface HyGeo {
+  geo: BufferGeometry;
+  bones: string[];
+  joints: Record<string, [number, number, number]>;
+}
+/** DPH1 : en-tête JSON, positions f32, normales i8, uv u16, os u8×4, poids u8×4, indices */
+export function decodeHy(ab: ArrayBuffer): HyGeo {
+  const dv = new DataView(ab);
+  if (dv.getUint32(0, true) !== 0x31485044) throw new Error('perso 3D : format inconnu');
+  const jl = dv.getUint32(4, true);
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, jl))) as { nv: number; ni: number; bones: string[]; joints: HyGeo['joints'] };
+  let o = 8 + jl + ((4 - ((8 + jl) % 4)) % 4);
+  const nv = h.nv;
+  const pos = new Float32Array(ab.slice(o, o + nv * 12));
+  o += nv * 12;
+  const nor = new Float32Array(nv * 3);
+  for (let i = 0; i < nv * 3; i++, o++) nor[i] = dv.getInt8(o) / 127;
+  const uv = new Float32Array(nv * 2);
+  for (let i = 0; i < nv * 2; i++, o += 2) uv[i] = dv.getUint16(o, true) / 65535;
+  const si = new Uint16Array(nv * 4);
+  for (let i = 0; i < nv * 4; i++, o++) si[i] = dv.getUint8(o);
+  const sw = new Float32Array(nv * 4);
+  for (let i = 0; i < nv * 4; i++, o++) sw[i] = dv.getUint8(o) / 255;
+  const big = nv >= 65536;
+  const idx = big ? new Uint32Array(h.ni) : new Uint16Array(h.ni);
+  for (let i = 0; i < h.ni; i++, o += big ? 4 : 2) idx[i] = big ? dv.getUint32(o, true) : dv.getUint16(o, true);
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setAttribute('normal', new BufferAttribute(nor, 3));
+  g.setAttribute('uv', new BufferAttribute(uv, 2));
+  g.setAttribute('skinIndex', new BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new BufferAttribute(sw, 4));
+  g.setIndex(new BufferAttribute(idx, 1));
+  return { geo: g, bones: h.bones, joints: h.joints };
+}

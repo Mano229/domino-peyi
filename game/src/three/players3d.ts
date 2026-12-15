@@ -33,14 +33,15 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { LOOKS, defaultLook, type Look } from './looks';
-import { PERSOS, clothUV, decode, splitCloth, torsoWeights, type Perso } from './persos';
+import { PERSOS, clothUV, decode, decodeHy, splitCloth, torsoWeights, type HyGeo, type Perso } from './persos';
 import { joints } from './bodies';
 import { eyeSpots, smileCurve } from './heads';
 import type { V3 } from './sculpt';
-import { Bone, CatmullRomCurve3, Skeleton, SkinnedMesh, TubeGeometry } from 'three';
+import { Bone, CatmullRomCurve3, Skeleton, SkinnedMesh, Texture, TextureLoader, TubeGeometry } from 'three';
 
 type SculptGeo = Record<string, BufferGeometry & { userData: { mat: Uint8Array } }>;
 interface Kit {
+  keep?: (m: Material) => void;
   M: (color: string, o?: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }>) => MeshStandardMaterial;
   G: <T extends BufferGeometry>(g: T) => T;
   mesh: (g: BufferGeometry, m: Material, p?: [number, number, number], s?: [number, number, number], r?: [number, number, number]) => Mesh;
@@ -54,6 +55,13 @@ interface Kit {
 /* Le perso sculpté : un buste d'un seul tenant avec peau sur os (épaules, coudes),
    une tête et deux mains précises, montées sur des os. L'unité est le rayon de tête,
    ramenée à l'échelle des anciens persos (le rig est réduit de moitié). */
+/** le domino tenu en main, caché tant qu'on ne joue pas */
+function heldTile(K: Kit) {
+  const tile = K.mesh(K.G(new RoundedBoxGeometry(0.4, 0.76, 0.12, 2, 0.04)), K.M('#ffffff', { map: 'tile', rep: 1, r: 0.35 }), [0.05, -0.75, 0.35], [1, 1, 1], [0.25, 0, 0]);
+  tile.visible = false;
+  return tile;
+}
+
 function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
   const { M, G, mesh, dark } = K;
   const J = joints(P.build);
@@ -149,13 +157,48 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
     for (const s of [-1, 1]) chest.add(mesh(G(new CylinderGeometry(0.0, 0.14, 0.26, 4)), bm, [s * 0.12, -1.7 - J.spine[1], 0.55], [1, 1, 0.5], [0, 0, (s * Math.PI) / 2]));
   }
   // le domino tenu en main (main « R » du jeu = côté +x)
-  const tm = M('#ffffff', { map: 'tile', rep: 1, r: 0.35 });
-  const tile = mesh(G(new RoundedBoxGeometry(0.4, 0.76, 0.12, 2, 0.04)), tm, [0.05, -0.75, 0.35], [1, 1, 1], [0.25, 0, 0]);
-  tile.visible = false;
+  const tile = heldTile(K);
   aL.hand.add(tile);
   const R: Arm = { sh: aL.sh as unknown as Group, el: aL.el as unknown as Group, hand: aL.hand, tile, side: 1 };
   const L: Arm = { sh: aR.sh as unknown as Group, el: aR.el as unknown as Group, hand: aR.hand, tile: null, side: -1 };
   return { root, spine, neck: neckB as unknown as Group, head, eyes, grin: null as Object3D | null, open, R, L, Rh: 1 };
+}
+
+/** perso généré (Hunyuan3D) et riggé dans Blender : un seul maillage texturé, os placés aux repères mesurés */
+type Hy = HyGeo & { tex: Texture };
+function buildHy(hy: Hy, K: Kit) {
+  const root = new Group();
+  const spine = new Group();
+  spine.position.y = -1.2;
+  root.add(spine);
+  const rig = new Group();
+  rig.scale.setScalar(0.5);
+  rig.position.y = 2.49;
+  spine.add(rig);
+  const J = hy.joints;
+  const par: Record<string, string> = { chest: 'hips', neck: 'chest', head: 'neck', 'sh.L': 'chest', 'el.L': 'sh.L', 'hand.L': 'el.L', 'sh.R': 'chest', 'el.R': 'sh.R', 'hand.R': 'el.R' };
+  const B: Record<string, Bone> = {};
+  for (const n of hy.bones) {
+    const b = new Bone();
+    const p = J[n], pp = par[n] ? J[par[n]] : [0, 0, 0];
+    b.position.set(p[0] - pp[0], p[1] - pp[1], p[2] - pp[2]);
+    (par[n] ? B[par[n]] : rig).add(b);
+    B[n] = b;
+  }
+  rig.updateMatrixWorld(true);
+  const mat = new MeshStandardMaterial({ map: hy.tex, roughness: 0.62 });
+  K.keep?.(mat);
+  const body = new SkinnedMesh(hy.geo, mat);
+  rig.add(body);
+  body.bind(new Skeleton(hy.bones.map((n) => B[n])));
+  body.frustumCulled = false;
+  // le domino tenu en main (main « R » du jeu = côté +x)
+  const tile = heldTile(K);
+  B['hand.L'].add(tile);
+  const R: Arm = { sh: B['sh.L'] as unknown as Group, el: B['el.L'] as unknown as Group, hand: B['hand.L'], tile, side: 1 };
+  const L: Arm = { sh: B['sh.R'] as unknown as Group, el: B['el.R'] as unknown as Group, hand: B['hand.R'], tile: null, side: -1 };
+  const open = new Group();
+  return { root, spine, neck: B.neck as unknown as Group, head: B.head as unknown as Group, eyes: [] as Object3D[], grin: null as Object3D | null, open, R, L, Rh: 1 };
 }
 
 export type Slot = 'A' | 'B' | 'C';
@@ -307,6 +350,31 @@ function sculpted(id: string, ready: () => void): SculptGeo | undefined {
   return undefined;
 }
 
+/* ---------- persos générés en 3D (Hunyuan) : maillage + texture, chargés à la demande ---------- */
+const HY_IDS = new Set(['dede', 'lucette']);
+const hyCache = new Map<string, Hy | 'loading' | 'none'>();
+function hyModel(id: string, ready: () => void): Hy | undefined {
+  if (!HY_IDS.has(id)) return undefined;
+  const c = hyCache.get(id);
+  if (c && c !== 'loading' && c !== 'none') return c;
+  if (!c) {
+    hyCache.set(id, 'loading');
+    const base = new URL('persos/' + id + '.hy', document.baseURI).href;
+    Promise.all([
+      fetch(base + '.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('http ' + r.status)))),
+      new TextureLoader().loadAsync(base + '.jpg'),
+    ])
+      .then(([ab, tex]) => {
+        tex.colorSpace = SRGBColorSpace;
+        tex.anisotropy = 4;
+        hyCache.set(id, { ...decodeHy(ab), tex });
+        ready();
+      })
+      .catch(() => hyCache.set(id, 'none'));
+  }
+  return undefined;
+}
+
 /* ---------- un personnage ---------- */
 interface Arm {
   sh: Group;
@@ -366,7 +434,7 @@ interface Char {
   rackN: number;
 }
 
-function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'> {
+function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: Hy): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'> {
   const mats: Material[] = [];
   const geos: BufferGeometry[] = [];
   const M = (color: string, o: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }> = {}) => {
@@ -412,8 +480,10 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
   const hairM = M(look.hairCol, { r: 0.9 });
   const B = look.build;
 
-  const built = sc ? sculptBody() : proceduralBody();
+  const built = hy ? buildHy(hy, { M, G, mesh, white, dark, gold, skin, patterned, keep: (m: Material) => void mats.push(m) }) : sc ? sculptBody() : proceduralBody();
   const { root, spine, neck, head, eyes, grin, open, R, L, Rh } = built;
+  // perso généré : tout est déjà dans le maillage (chapeau, cheveux, bijoux) — les accessoires vont dans un groupe hors scène
+  const acc: Object3D = hy ? new Group() : head;
   function proceduralBody() {
     const root = new Group();
     const spine = new Group();
@@ -554,11 +624,11 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
   if (!sc && (look.beard === 'full' || look.beard === 'stubble')) {
     const st = look.beard === 'stubble';
     const bm = st ? M(new Color(look.skin).lerp(new Color(look.beardCol), 0.45).getStyle(), { r: 0.95 }) : beardM;
-    head.add(mesh(G(new SphereGeometry(Rh * 0.98, 22, 14, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38)), bm, [0, Rh * (st ? 0.0 : -0.1), Rh * (st ? 0.01 : 0.04)], [st ? 0.97 : 1.0, st ? 1.03 : 1.2, st ? 0.97 : 0.9]));
+    acc.add(mesh(G(new SphereGeometry(Rh * 0.98, 22, 14, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38)), bm, [0, Rh * (st ? 0.0 : -0.1), Rh * (st ? 0.01 : 0.04)], [st ? 0.97 : 1.0, st ? 1.03 : 1.2, st ? 0.97 : 0.9]));
   }
-  if (!sc && look.beard === 'goatee') head.add(mesh(G(new SphereGeometry(Rh * 0.16, 10, 8)), beardM, [0, -Rh * 0.8, Rh * 0.62], [1, 1.2, 0.8]));
-  if (!sc && look.mustache) head.add(mesh(G(new CapsuleGeometry(Rh * 0.06, Rh * 0.28, 4, 8)), beardM, [0, -Rh * 0.27, Rh * 0.96], [1, 1, 0.7], [0, 0, Math.PI / 2]));
-  if (look.pick) head.add(mesh(G(new CylinderGeometry(0.008, 0.008, Rh * 0.5, 4)), M('#d7b37a'), [Rh * 0.3, -Rh * 0.48, Rh * 0.98], [1, 1, 1], [0.2, 0, 1.2]));
+  if (!sc && look.beard === 'goatee') acc.add(mesh(G(new SphereGeometry(Rh * 0.16, 10, 8)), beardM, [0, -Rh * 0.8, Rh * 0.62], [1, 1.2, 0.8]));
+  if (!sc && look.mustache) acc.add(mesh(G(new CapsuleGeometry(Rh * 0.06, Rh * 0.28, 4, 8)), beardM, [0, -Rh * 0.27, Rh * 0.96], [1, 1, 0.7], [0, 0, Math.PI / 2]));
+  if (look.pick) acc.add(mesh(G(new CylinderGeometry(0.008, 0.008, Rh * 0.5, 4)), M('#d7b37a'), [Rh * 0.3, -Rh * 0.48, Rh * 0.98], [1, 1, 1], [0.2, 0, 1.2]));
 
   // cheveux
   const hatted = look.hat !== 'none' && look.hat !== 'feathers';
@@ -566,15 +636,15 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
   if (sc) {
     /* cheveux courts déjà sculptés */
   } else if (hatted && look.hat !== 'capback') {
-    if (look.hair !== 'none') for (const s of [-1, 1]) head.add(mesh(G(new SphereGeometry(Rh * 0.3, 10, 8)), hairM, [s * Rh * 0.8, Rh * 0.3, -Rh * 0.15], [0.45, 0.75, 1]));
+    if (look.hair !== 'none') for (const s of [-1, 1]) acc.add(mesh(G(new SphereGeometry(Rh * 0.3, 10, 8)), hairM, [s * Rh * 0.8, Rh * 0.3, -Rh * 0.15], [0.45, 0.75, 1]));
   } else {
-    if (look.hair === 'short' || look.hair === 'grey') head.add(cap(1.04, 0.42));
-    if (look.hair === 'twists' || look.hair === 'locs' || look.hair === 'braids') head.add(cap(1.05, 0.46));
+    if (look.hair === 'short' || look.hair === 'grey') acc.add(cap(1.04, 0.42));
+    if (look.hair === 'twists' || look.hair === 'locs' || look.hair === 'braids') acc.add(cap(1.05, 0.46));
   }
   if (look.hair === 'twists')
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2, b = 0.25 + (i % 3) * 0.22;
-      head.add(mesh(G(new SphereGeometry(Rh * 0.13, 8, 6)), hairM, [Math.cos(a) * Math.sin(b) * Rh, Math.cos(b) * Rh * 1.05, Math.sin(a) * Math.sin(b) * Rh]));
+      acc.add(mesh(G(new SphereGeometry(Rh * 0.13, 8, 6)), hairM, [Math.cos(a) * Math.sin(b) * Rh, Math.cos(b) * Rh * 1.05, Math.sin(a) * Math.sin(b) * Rh]));
     }
   if (look.hair === 'locs' || look.hair === 'braids') {
     const n = look.hair === 'locs' ? 22 : 30;
@@ -590,7 +660,7 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
       g.rotation.order = 'YZX';
       g.rotation.set(0, -a, locs ? 2.0 : 0.18);
       g.add(mesh(G(new CapsuleGeometry(Rh * (locs ? 0.1 : 0.085), len, 4, 6)), hairM, [0, -len / 2, 0]));
-      head.add(g);
+      acc.add(g);
     }
   }
 
@@ -598,7 +668,7 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
   const hatM = look.hat === 'wrap' ? M('#ffffff', { map: look.hatCol, rep: 2 }) : look.hat === 'straw' ? M(look.hatCol, { map: 'straw', rep: 6, r: 0.9 }) : look.hat === 'bucket' ? M(look.hatCol, { map: 'denim', rep: 3, r: 0.9 }) : M(look.hatCol, { r: 0.8 });
   const top = new Group();
   top.position.y = Rh * 0.55;
-  head.add(top);
+  acc.add(top);
   if (look.hat === 'straw') {
     top.add(mesh(G(new CylinderGeometry(Rh * 0.72, Rh * 0.86, Rh * 0.6, 22)), hatM, [0, Rh * 0.32, 0]));
     top.add(mesh(G(new CylinderGeometry(Rh * 1.6, Rh * 1.65, Rh * 0.07, 30)), hatM, [0, Rh * 0.04, 0], [1, 1, 1], [-0.12, 0, 0]));
@@ -635,10 +705,10 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string): Omit
   }
   if (look.glasses) {
     const gm = M('#c99a3d', { r: 0.3, m: 0.85 });
-    for (const s of [-1, 1]) head.add(mesh(G(new TorusGeometry(Rh * 0.2, Rh * 0.022, 6, 22)), gm, [s * Rh * 0.34, Rh * 0.12, Rh * 0.98]));
-    head.add(mesh(G(new CylinderGeometry(Rh * 0.018, Rh * 0.018, Rh * 0.24, 5)), gm, [0, Rh * 0.16, Rh * 1.0], [1, 1, 1], [0, 0, Math.PI / 2]));
+    for (const s of [-1, 1]) acc.add(mesh(G(new TorusGeometry(Rh * 0.2, Rh * 0.022, 6, 22)), gm, [s * Rh * 0.34, Rh * 0.12, Rh * 0.98]));
+    acc.add(mesh(G(new CylinderGeometry(Rh * 0.018, Rh * 0.018, Rh * 0.24, 5)), gm, [0, Rh * 0.16, Rh * 1.0], [1, 1, 1], [0, 0, Math.PI / 2]));
   }
-  if (look.hoops) for (const s of [-1, 1]) head.add(mesh(G(new TorusGeometry(Rh * 0.16, Rh * 0.025, 6, 18)), gold, [s * Rh * 0.95, -Rh * 0.3, Rh * 0.05], [1, 1, 1], [0, s * 1.2, 0]));
+  if (look.hoops) for (const s of [-1, 1]) acc.add(mesh(G(new TorusGeometry(Rh * 0.16, Rh * 0.025, 6, 18)), gold, [s * Rh * 0.95, -Rh * 0.3, Rh * 0.05], [1, 1, 1], [0, s * 1.2, 0]));
 
   // petites variations pour que deux persos ne bougent pas pareil
   root.userData.seed = seed;
@@ -906,7 +976,14 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
             api.seats(lastList);
           }
         }) : undefined;
-        const b = buildChar(look, s.seat, sc, s.id || undefined);
+        const hy = s.id ? hyModel(s.id, () => {
+          const cur = chars.get(s.seat);
+          if (cur && cur.id === id) {
+            cur.id = 'reload';
+            api.seats(lastList);
+          }
+        }) : undefined;
+        const b = buildChar(look, s.seat, hy ? undefined : sc, s.id || undefined, hy);
         const c: Char = { ...b, seat: s.seat, slot: s.slot, id, pose: { ...REST }, act: null, think: false, blinkAt: now() + 1000 * Math.random(), blink: 0, phase: s.seat * 1.7, yaw: 0, rack: new Group(), rackN: -1 };
         scene.add(c.root, c.rack);
         chars.set(s.seat, c);

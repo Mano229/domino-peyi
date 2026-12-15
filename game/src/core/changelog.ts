@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.5.0',
+    date: '2026-12-15',
+    items: [
+      'Dédé et Lucette en vraie 3D : modèles générés à partir de leurs portraits, avec squelette, textures et animations (poser, toquer, réfléchir)',
+    ],
+  },
+  {
     v: '5.4.0',
     date: '2026-12-15',
     items: [
