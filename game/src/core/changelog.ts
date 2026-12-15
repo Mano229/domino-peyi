@@ -7,6 +7,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.6.1',
+    date: '2026-12-15',
+    items: ["Nouveau logo en relief bois et or, et nouvelle icône d'application sur fond madras"],
+  },
+  {
     v: '5.6.0',
     date: '2026-12-15',
     items: [
