@@ -42,7 +42,7 @@ function p3Sync(S){
 /* brassage avant chaque manche : les dominos face cachée tournent sur la table, celui qui commence
    mélange des deux mains, puis chacun tire ses 7 dominos vers lui. Renvoie la durée (ms). */
 function brasse(S){
- SFX.shuffle();
+ SFX.shuffle();setTimeout(()=>SFX.deal(),1500);
  if(!T3||RM())return 0;
  const D=1600,dir={A:1,B:2,C:3},sp=spots().filter(([k])=>!(k==="C"&&S.n===3));
  T3.shuffle(D,[0].concat(sp.map(([k])=>dir[k])));
@@ -105,19 +105,25 @@ function thinkHand(el,on,seed){const kids=el.children;for(let j=0;j<kids.length;
 /* la musique baisse quand un perso parle */
 function duck(sec){if(!AC||!MG||!MSRC&&MEL)return;const t=AC.currentTime,base=musLevel();try{MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.setTargetAtTime(base*.35,t,.05);MG.gain.setTargetAtTime(base,t+sec+.15,.3)}catch(e){}}
 
-/* ambiance du lakou : grillons et vent léger, sous le volume des sons ; réglage « Ambiance » */
+/* ambiance du lieu : boucle enregistrée (lakou, plage, marché) sous le volume des sons, synthèse en secours ; réglage « Ambiance » */
 const ambLevel=()=>1.5*(SV.avol==null?.6:SV.avol)*(SV.disc?.3:1);
 function ambSet(){if(AMB.g&&AC)AMB.g.gain.setTargetAtTime(ambLevel(),AC.currentTime,.1)}
-const AMB={g:null,w:null,lfo:null,t:null};
+const AMB={g:null,w:null,lfo:null,t:null,rec:null,buf:{}};
+const AMBF={lakou:"lakou",veranda:"lakou",distilri:"lakou",mon:"lakou",plaj:"plage",ponton:"plage",vila:"plage",mache:"marche",kanaval:"marche"};
 function ambStart(){
  if(AMB.t||!audio()||SV.svol<=0)return;
  AMB.g=AC.createGain();AMB.g.gain.value=ambLevel();AMB.g.connect(SG);
+ const k=AMBF[SV.lye]||"lakou",G0=AMB.g;
+ const rec=b=>{if(AMB.g!==G0)return;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const g=AC.createGain();g.gain.value=.0001;s.connect(g);g.connect(G0);s.start(0,Math.random()*b.duration);g.gain.setTargetAtTime(.16,AC.currentTime,1.2);AMB.rec=s;
+  clearInterval(AMB.t);AMB.t=1;try{AMB.w&&AMB.w.stop();AMB.lfo&&AMB.lfo.stop()}catch(e){}AMB.w=AMB.lfo=null};
+ if(AMB.buf[k])rec(AMB.buf[k]);else fetch("sfx/el_amb_"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>AC.decodeAudioData(a,ok,ko))).then(b=>{AMB.buf[k]=b;rec(b)}).catch(()=>{});
+ if(AMB.rec)return;
  try{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=480;f.Q.value=.6;const g=AC.createGain();g.gain.value=.018;
   const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.06;lg.gain.value=260;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(AMB.g);s.start();l.start();AMB.w=s;AMB.lfo=l}catch(e){}
  AMB.t=setInterval(()=>{if(!AC||document.hidden||Math.random()>.4)return;const t=AC.currentTime+Math.random()*.3,f=4100+Math.random()*700,n=2+(Math.random()*3|0);
   for(let k=0;k<n;k++)osc("sine",f,t+k*.055,.004,.012,.03,AMB.g)},420);
 }
-function ambStop(){clearInterval(AMB.t);AMB.t=null;try{AMB.w&&AMB.w.stop();AMB.lfo&&AMB.lfo.stop();AMB.g&&AMB.g.disconnect()}catch(e){}AMB.w=AMB.lfo=AMB.g=null}
+function ambStop(){clearInterval(AMB.t);AMB.t=null;try{AMB.rec&&AMB.rec.stop();AMB.rec=null;AMB.w&&AMB.w.stop();AMB.lfo&&AMB.lfo.stop();AMB.g&&AMB.g.disconnect()}catch(e){}AMB.w=AMB.lfo=AMB.g=null}
 
 /* quelques feuilles qui passent sur la table */
 function ambLeaves(){

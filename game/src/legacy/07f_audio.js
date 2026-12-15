@@ -31,7 +31,7 @@ function voxGain(x){if(x[3]==null){const d=x[0].getChannelData(0),sr=x[0].sample
 const UIS={t:0};
 function uiSound(kind){
  if(kind==="turn"&&!AC||!audio()||SV.svol<=0)return;const now=performance.now();if(now-UIS.t<60)return;UIS.t=now;const t=AC.currentTime;
- if(kind==="press"){if(!smp(["impact_wood_light_000"],.32,1.9))osc("sine",520,t,.002,.12,.06,SG,0,380);osc("triangle",880,t+.01,.002,.035,.05,SG)}
+ if(kind==="press"){if(!smp(pick2(["el_ui_tap"],["impact_wood_light_000"]),SMP.el_ui_tap?.4:.32,SMP.el_ui_tap?1:1.9))osc("sine",520,t,.002,.12,.06,SG,0,380);osc("triangle",880,t+.01,.002,.035,.05,SG)}
  else if(kind==="toggle")osc("sine",1250,t,.002,.07,.045,SG,0,1450);
  else if(kind==="back"){osc("sine",640,t,.004,.08,.12,SG,0,320);noise(t,"bandpass",1200,.9,.05,.12,SG)}
  else if(kind==="pop"){osc("sine",300,t,.004,.12,.1,SG,0,720);osc("sine",900,t+.05,.003,.05,.08,SG)}

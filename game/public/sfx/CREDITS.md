@@ -1,5 +1,9 @@
 # Crédits des sons
 
+Les fichiers `el_*` (bruitages de table, foule, interface et ambiances lakou, plage, marché) ont été générés
+avec **ElevenLabs** (Sound Effects v3, décembre 2026), puis recadrés et mis au même volume.
+Sound effects generated with ElevenLabs (elevenlabs.io).
+
 Tous les bruitages de ce dossier sont sous licence **CC0 1.0** (domaine public), de Kenney (kenney.nl) :
 
 | Fichiers | Pack |

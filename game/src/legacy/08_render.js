@@ -82,7 +82,7 @@ function coachSeats(){return G.kind==="client"?[G.view]:G.kind==="hot"?localHuma
 function finishPartie(){if(!G||!ctl())return;clearTimeout(G.autoT);G.S.phase="partieEnd";commit()}
 function mancheModal(){
  const S=G.S,r=S.res,me=meSeat(),key=S.gid+":"+S.manche,myU=me>=0?unitOf(S,me):[],myWin=r.w!=null&&myU.includes(r.w);
- if(!G.aw[key+"m"]){G.aw[key+"m"]=1;const M=SV.ms[bucket()];
+ if(!G.aw[key+"m"]){G.aw[key+"m"]=1;SFX.sweep();const M=SV.ms[bucket()];
   if(myWin){SV.coins+=10;M.mw++;misAdd("m");badge("first");if(r.blocked)badge("ferme");SFX.win()}
   else if(r.w!=null){if(G.kind==="hot"&&S.seats[r.w].k!=="ai")SFX.win();else SFX.lose()}save()}
  const nm=i=>S.seats[i].n,who=i=>S.team?"l'équipe de "+nm(i):nm(i);
