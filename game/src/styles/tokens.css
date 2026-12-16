@@ -423,3 +423,10 @@ body.ingame .grpfab { bottom: auto; top: calc(64px + var(--sat)); width: 44px; h
 .gsend .fld { flex: 1; font-family: Nunito, sans-serif; font-size: 17px; text-align: left; }
 body.mopen .grpfab { display: none; }
 .gx { position: sticky; top: 0; float: right; z-index: 3; width: 44px; height: 44px; margin: -6px -6px 0 0; border-radius: 14px; font: 400 22px/1 "Lilita One"; color: var(--krem); background: linear-gradient(var(--bwa-clair), var(--bwa)); box-shadow: 0 3px 0 var(--bwa-bord); }
+
+/* ---------- vue assise : la table est dessinée en 3D, le HTML ne garde que la mise en page et les étiquettes ---------- */
+canvas.t3d.stage { z-index: 0; }
+body.stage #game .tbl { background: none; box-shadow: none; transform: none; }
+body.stage #felt { background: none !important; box-shadow: none !important; }
+body.stage #felt::after, body.stage #felt::before { display: none; }
+body.stage #game .tbl::before, body.stage #game .tbl::after { display: none; }

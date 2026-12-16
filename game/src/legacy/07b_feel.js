@@ -4,12 +4,17 @@ const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- table 3D (three.js), chargée seulement quand on joue ---------- */
 let T3=null,T3P=null;
 function t3Skin(){const k=SKV[SV.skin]||SKV.ivwa;return[k[0],k[1],k[2]]}
+/* vue assise (« scène ») : en paysage, la table entière est dessinée en 3D depuis ta chaise */
+const stOn=()=>SV.t3&&SV.stage!==false&&SV.p3!==false&&innerWidth>innerHeight;
 function t3Apply(){
  const felt=$("#felt");if(!felt)return;
- if(!SV.t3){if(T3){T3.dispose();T3=null}T3P=null;felt.classList.remove("t3");return}
+ if(!SV.t3){if(T3){T3.dispose();T3=null}T3P=null;felt.classList.remove("t3");document.body.classList.remove("stage");return}
  if(T3P)return;
- T3P=import("/src/three/table3d.ts").then(m=>m.createTable3D(felt)).then(t=>{if(!t||!SV.t3){if(t)t.dispose();T3P=null;return}T3=t;felt.classList.add("t3");if(G){const b=$("#chain");if(b)b.__h="";render()}}).catch(e=>{console.warn("table 3D indisponible",e);T3P=null});
+ const st=stOn();
+ T3P=import("/src/three/table3d.ts").then(m=>m.createTable3D(felt,st?$("#game"):undefined)).then(t=>{T3P=null;if(!t||!SV.t3){if(t)t.dispose();return}T3=t;felt.classList.add("t3");document.body.classList.toggle("stage",t.stage);t.onfit=()=>{if(P3)P3.relayout()};if(P3)P3.relayout();if(G){const b=$("#chain");if(b)b.__h="";render()}}).catch(e=>{console.warn("table 3D indisponible",e);T3P=null});
 }
+/* rotation de l'écran : la table change de façon de se dessiner */
+addEventListener("resize",()=>{if(T3&&T3.stage!==stOn()){T3.dispose();T3=null;document.body.classList.remove("stage");t3Apply()}});
 /* ---------- joueurs en 3D (three.js) assis derrière la table ---------- */
 let P3=null,P3P=null;
 const p3On=()=>SV.p3!==false&&SV.t3&&!!$("#game")&&!$("#game").hidden&&innerWidth>innerHeight;
@@ -18,7 +23,7 @@ function p3Apply(){
  document.body.classList.toggle("p3",on&&!!P3);
  if(!on){if(P3){P3.dispose();P3=null}P3P=null;document.body.classList.remove("p3");$$(".opp,.oh").forEach(e=>{e.style.left=e.style.top=e.style.visibility=""});return}
  if(P3||P3P)return;
- P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#game"),$("#tbl"))).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
+ P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#game"),$("#tbl"),()=>T3&&T3.stage?T3.rim():null)).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
 }
 addEventListener("resize",()=>{const want=p3On();if(!!P3!==want||!want)p3Apply()});
 /* qui est assis où, à qui le tour, et les étiquettes (nom, score, dominos) à côté de chaque perso */

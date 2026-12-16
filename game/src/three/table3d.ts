@@ -1,7 +1,13 @@
 /* Table en vraie 3D (three.js) : les dominos posés, la lumière, les ombres et les chutes.
-   Le tapis, le cadre et l'interface restent en HTML ; ce module dessine seulement les dominos
-   par-dessus le tapis, dans un canvas transparent, et ne calcule une image que quand quelque chose bouge. */
+   Deux façons de dessiner :
+   - à plat (portrait, ou vue assise coupée) : le tapis et le cadre restent en HTML, ce module dessine
+     seulement les dominos par-dessus le tapis, dans un canvas transparent ;
+   - vue assise (« scène ») : le canvas couvre tout l'écran de jeu et dessine aussi la table elle-même
+     (tapis, cadre en bois) vue depuis ta chaise ; les personnages se posent sur le bord du fond.
+   Dans les deux cas, une image n'est calculée que quand quelque chose bouge. */
 import {
+  ACESFilmicToneMapping,
+  BoxGeometry,
   CanvasTexture,
   DirectionalLight,
   Group,
@@ -14,7 +20,9 @@ import {
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
+  PointLight,
   Raycaster,
+  RepeatWrapping,
   Scene,
   ShadowMaterial,
   SRGBColorSpace,
@@ -52,6 +60,12 @@ export interface Table3D {
   /** fin de manche : ralenti, la caméra s'approche du dernier domino puis revient */
   celebrate(id: number): void;
   screenOf(id: number): { x: number; y: number } | null;
+  /** vue assise : coins du bord de la table à l'écran (fond gauche, fond droit, devant droit, devant gauche),
+   *  en pixels de l'écran de jeu ; null à plat */
+  rim(): { x: number; y: number }[] | null;
+  /** appelé après chaque recadrage (rotation, taille) */
+  onfit: (() => void) | null;
+  readonly stage: boolean;
   sweep(): void;
   dispose(): void;
 }
@@ -103,7 +117,7 @@ function webglOk(): boolean {
   }
 }
 
-export async function createTable3D(host: HTMLElement): Promise<Table3D | null> {
+export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): Promise<Table3D | null> {
   if (!webglOk()) return null;
   let renderer: WebGLRenderer;
   try {
@@ -115,10 +129,14 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  // rendu « cinéma » : les hautes lumières s'arrondissent au lieu de brûler
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   const cv = renderer.domElement;
-  cv.className = 't3d';
+  cv.className = stageEl ? 't3d stage' : 't3d';
   cv.setAttribute('aria-hidden', 'true');
-  host.insertBefore(cv, host.querySelector('#chain'));
+  if (stageEl) stageEl.insertBefore(cv, stageEl.firstChild);
+  else host.insertBefore(cv, host.querySelector('#chain'));
 
   const scene = new Scene();
   const cam = new PerspectiveCamera(30, 1, 0.1, 100);
@@ -140,6 +158,20 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  floor.visible = !stageEl;
+  // vue assise : une ampoule chaude au-dessus de la table, comme au lakou le soir
+  if (stageEl) {
+    const bulb = new PointLight(0xffd29a, 38, 14, 2);
+    bulb.position.set(0, 4.2, -0.6);
+    scene.add(bulb);
+    sun.intensity = 1.5;
+  }
+  const tableG = new Group();
+  scene.add(tableG);
+  let FW = 1; // taille du tapis (px de la mise en page)
+  let FH = 1;
+  const RIM = 0.62; // largeur du cadre en bois (unités)
+  const RIMH = 0.34; // hauteur du cadre au-dessus du tapis
 
   const unit = new RoundedBoxGeometry(2, 0.34, 1, 3, 0.09);
   const faceGeo = new PlaneGeometry(1.9, 0.9);
@@ -154,7 +186,7 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   let anims: Anim[] = [];
   let raf = 0;
   let dirty = true;
-  const now0 = () => ((window as unknown as { __p3t?: number }).__p3t ?? performance.now());
+  const now0 = () => (window as unknown as { __p3t?: number }).__p3t ?? performance.now();
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** résine vernie : couche brillante fine sur un corps légèrement satiné */
@@ -163,7 +195,13 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
   }
   /** face des dominos : même vernis, points gravés (la texture sert aussi de relief) */
   function faceMat(): MeshStandardMaterial {
-    return new MeshPhysicalMaterial({ roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.3, bumpScale: 2.2, envMapIntensity: 0.6 });
+    return new MeshPhysicalMaterial({
+      roughness: 0.55,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
+      bumpScale: 2.2,
+      envMapIntensity: 0.6,
+    });
   }
   function hexes(s: string): string[] {
     return s.match(/#[0-9a-f]{3,8}\b/gi) || ['#fbf6e6'];
@@ -210,8 +248,201 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
     return t;
   }
 
+  /* ---------- la table elle-même (vue assise) ---------- */
+  function noiseCanvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    draw(c.getContext('2d') as CanvasRenderingContext2D);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  /** feutre : couleur du tapis choisi, fibres fines, bords plus sombres et usure au centre */
+  function feltTex(col: string) {
+    return noiseCanvas(1024, 1024, (g) => {
+      g.fillStyle = col;
+      g.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 26000; i++) {
+        const x = Math.random() * 1024;
+        const y = Math.random() * 1024;
+        const a = Math.random() * Math.PI;
+        const l = 2 + Math.random() * 5;
+        g.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)';
+        g.lineWidth = 0.7;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+        g.stroke();
+      }
+      const w = g.createRadialGradient(512, 512, 120, 512, 512, 760);
+      w.addColorStop(0, 'rgba(255,240,210,.10)');
+      w.addColorStop(0.55, 'rgba(0,0,0,0)');
+      w.addColorStop(1, 'rgba(0,0,0,.42)');
+      g.fillStyle = w;
+      g.fillRect(0, 0, 1024, 1024);
+    });
+  }
+  /** bois verni : veines longues, nœuds, teinte miel */
+  function woodTex() {
+    return noiseCanvas(1024, 256, (g) => {
+      // les bois de la charte : bwa-clair, bwa et lank
+      const v = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+      const b = g.createLinearGradient(0, 0, 0, 256);
+      b.addColorStop(0, v('--bwa-clair') || 'peru');
+      b.addColorStop(0.55, v('--bwa') || 'sienna');
+      b.addColorStop(1, v('--lank') || 'saddlebrown');
+      g.fillStyle = b;
+      g.fillRect(0, 0, 1024, 256);
+      for (let i = 0; i < 90; i++) {
+        const y0 = Math.random() * 256;
+        const amp = 2 + Math.random() * 7;
+        const f = 0.004 + Math.random() * 0.01;
+        const ph = Math.random() * 9;
+        g.strokeStyle = Math.random() < 0.6 ? 'rgba(40,16,4,.22)' : 'rgba(255,200,140,.10)';
+        g.lineWidth = 0.6 + Math.random() * 1.8;
+        g.beginPath();
+        for (let x = 0; x <= 1024; x += 8)
+          g.lineTo(x, y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1) * amp * 0.3);
+        g.stroke();
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = Math.random() * 1024;
+        const y = 40 + Math.random() * 176;
+        const r = g.createRadialGradient(x, y, 1, x, y, 16);
+        r.addColorStop(0, 'rgba(40,14,2,.55)');
+        r.addColorStop(1, 'rgba(40,14,2,0)');
+        g.fillStyle = r;
+        g.fillRect(x - 20, y - 20, 40, 40);
+      }
+    });
+  }
+  let feltCol = '';
+  const woodMap = stageEl ? woodTex() : null;
+  if (woodMap) woodMap.wrapS = woodMap.wrapT = RepeatWrapping;
+  function buildTable() {
+    if (!stageEl) return;
+    tableG.children.slice().forEach((o) => {
+      tableG.remove(o);
+      const m = o as Mesh;
+      m.geometry?.dispose();
+    });
+    const fw = FW * K;
+    const fh = FH * K;
+    const css = getComputedStyle(document.documentElement);
+    feltCol = (css.getPropertyValue('--felt') || css.getPropertyValue('--wouj') || 'firebrick').trim();
+    const felt = new Mesh(
+      new PlaneGeometry(fw, fh),
+      new MeshStandardMaterial({ map: feltTex(feltCol), roughness: 0.96 }),
+    );
+    felt.rotation.x = -Math.PI / 2;
+    felt.receiveShadow = true;
+    tableG.add(felt);
+    const wood = new MeshPhysicalMaterial({
+      map: woodMap,
+      color: 0xffffff,
+      roughness: 0.42,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.25,
+    });
+    const side = (w: number, d: number, x: number, z: number, ry: number) => {
+      const m = new Mesh(new RoundedBoxGeometry(w, RIMH + 0.5, d, 4, 0.14), wood);
+      m.position.set(x, RIMH / 2 - 0.25, z);
+      m.rotation.y = ry;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      tableG.add(m);
+    };
+    side(fw + RIM * 2, RIM, 0, -fh / 2 - RIM / 2, 0);
+    side(fw + RIM * 2, RIM, 0, fh / 2 + RIM / 2, 0);
+    side(fh, RIM, -fw / 2 - RIM / 2, 0, Math.PI / 2);
+    side(fh, RIM, fw / 2 + RIM / 2, 0, Math.PI / 2);
+    // le plateau sous le tapis et le tablier : la table a de l'épaisseur
+    const apron = new Mesh(new BoxGeometry(fw + RIM * 2 - 0.1, 0.9, fh + RIM * 2 - 0.1), wood);
+    apron.position.y = -0.62;
+    apron.receiveShadow = true;
+    tableG.add(apron);
+    const sh = sun.shadow.camera;
+    sh.left = -fw / 2 - RIM - 1;
+    sh.right = fw / 2 + RIM + 1;
+    sh.top = fh / 2 + RIM + 1;
+    sh.bottom = -fh / 2 - RIM - 1;
+    sh.updateProjectionMatrix();
+  }
+  const TILT_S = (44 * Math.PI) / 180;
+  /* vue assise : la table entière en largeur, le bord avant juste au-dessus de ta main,
+     et de la place au-dessus du bord du fond pour les personnages */
+  function fitStage() {
+    const sw = Math.max(1, (stageEl as HTMLElement).clientWidth);
+    const sh2 = Math.max(1, (stageEl as HTMLElement).clientHeight);
+    W = Math.max(1, host.clientWidth);
+    H = Math.max(1, host.clientHeight);
+    if (W !== FW || H !== FH) {
+      FW = W;
+      FH = H;
+      buildTable();
+    }
+    renderer.setSize(sw, sh2, false);
+    cam.aspect = sw / sh2;
+    cam.fov = 36;
+    cam.clearViewOffset();
+    const hw = (W / 2) * K + RIM;
+    const hh = (H / 2) * K + RIM;
+    const pts = [
+      new Vector3(-hw, RIMH, -hh),
+      new Vector3(hw, RIMH, -hh),
+      new Vector3(-hw, RIMH, hh),
+      new Vector3(hw, RIMH, hh),
+    ];
+    let lo = 1;
+    let hi = 300;
+    for (let it = 0; it < 32; it++) {
+      const d = (lo + hi) / 2;
+      cam.position.set(0, d * Math.cos(TILT_S), d * Math.sin(TILT_S));
+      cam.lookAt(0, 0, 0);
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      const pr = pts.map((c) => c.clone().project(cam));
+      const ys = pr.map((p) => p.y);
+      const ok = pr.every((p) => Math.abs(p.x) <= 1.02) && Math.max(...ys) - Math.min(...ys) <= 1.4;
+      if (ok) hi = d;
+      else lo = d;
+    }
+    cam.position.set(0, hi * Math.cos(TILT_S), hi * Math.sin(TILT_S));
+    cam.lookAt(0, 0, 0);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    // descend l'image : le bord avant de la table vient juste au-dessus de ta main
+    const near = new Vector3(0, RIMH, hh).project(cam).y;
+    const want = -0.74;
+    cam.setViewOffset(sw, sh2, 0, ((want - near) * sh2) / 2, sw, sh2);
+    cam.updateProjectionMatrix();
+    camBase.copy(cam.position);
+    dirty = true;
+    kick();
+    api.onfit?.();
+  }
+  function rimPts() {
+    if (!stageEl) return null;
+    const hw = (W / 2) * K;
+    const hh = (H / 2) * K;
+    const r = cv.getBoundingClientRect();
+    const g = (stageEl as HTMLElement).getBoundingClientRect();
+    return [
+      new Vector3(-hw - RIM * 0.5, RIMH, -hh - RIM * 0.5),
+      new Vector3(hw + RIM * 0.5, RIMH, -hh - RIM * 0.5),
+      new Vector3(hw + RIM, RIMH, hh + RIM),
+      new Vector3(-hw - RIM, RIMH, hh + RIM),
+    ].map((v) => {
+      const p = v.project(cam);
+      return { x: r.left - g.left + ((p.x + 1) / 2) * r.width, y: r.top - g.top + ((1 - p.y) / 2) * r.height };
+    });
+  }
+
   /* place la caméra pour que tout le tapis tienne dans l'image malgré l'inclinaison */
   function fit() {
+    if (stageEl) return fitStage();
     W = Math.max(1, host.clientWidth);
     H = Math.max(1, host.clientHeight);
     renderer.setSize(W, H, false);
@@ -453,10 +684,21 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
         const hh = (H / 2) * K * 0.88;
         const slot = Math.floor(i / dirs.length) - 3;
         const to =
-          dir === 0 ? new Vector3(slot * s * 1.1, 0.17 * s, hh) :
-          dir === 2 ? new Vector3(slot * s * 1.1, 0.17 * s, -hh) :
-          dir === 1 ? new Vector3(hw, 0.17 * s, slot * s * 1.1) : new Vector3(-hw, 0.17 * s, slot * s * 1.1);
-        tmp.push({ g, a: Math.random() * Math.PI * 2, r: R0 * (0.2 + Math.random() * 0.8), sp: (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 1.6), to, d: Math.random() * 0.12 });
+          dir === 0
+            ? new Vector3(slot * s * 1.1, 0.17 * s, hh)
+            : dir === 2
+              ? new Vector3(slot * s * 1.1, 0.17 * s, -hh)
+              : dir === 1
+                ? new Vector3(hw, 0.17 * s, slot * s * 1.1)
+                : new Vector3(-hw, 0.17 * s, slot * s * 1.1);
+        tmp.push({
+          g,
+          a: Math.random() * Math.PI * 2,
+          r: R0 * (0.2 + Math.random() * 0.8),
+          sp: (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 1.6),
+          to,
+          d: Math.random() * 0.12,
+        });
       }
       const mix = 0.72;
       anim(
@@ -468,7 +710,11 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
               const e = k / mix;
               const a = t.a + t.sp * e * Math.PI * 1.6 + Math.sin(e * 9 + t.a) * 0.3;
               const r = t.r * (0.7 + 0.3 * Math.sin(e * 7 + t.a * 3));
-              t.g.position.set(Math.cos(a) * r * 1.7, 0.17 * s + (tmp.indexOf(t) % 3) * 0.02 * s, Math.sin(a) * r * 0.85);
+              t.g.position.set(
+                Math.cos(a) * r * 1.7,
+                0.17 * s + (tmp.indexOf(t) % 3) * 0.02 * s,
+                Math.sin(a) * r * 0.85,
+              );
               t.g.rotation.set(0, a * 1.7 + t.sp * e * 4, 0);
             } else {
               // chacun tire ses dominos vers lui
@@ -570,6 +816,12 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
       );
     },
 
+    onfit: null,
+    get stage() {
+      return !!stageEl;
+    },
+    rim: rimPts,
+
     screenOf(id) {
       const p = pieces.get(id);
       if (!p) return null;
@@ -613,6 +865,8 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      mo?.disconnect();
+      woodMap?.dispose();
       tex.forEach((t) => t.dispose());
       envTex.dispose();
       renderer.dispose();
@@ -622,6 +876,19 @@ export async function createTable3D(host: HTMLElement): Promise<Table3D | null> 
 
   const ro = new ResizeObserver(() => fit());
   ro.observe(host);
+  if (stageEl) ro.observe(stageEl);
+  // le tapis change de couleur dans la boutique : on repeint le feutre
+  const mo = stageEl
+    ? new MutationObserver(() => {
+        const c = (getComputedStyle(document.documentElement).getPropertyValue('--felt') || '').trim();
+        if (c && c !== feltCol) {
+          buildTable();
+          dirty = true;
+          kick();
+        }
+      })
+    : null;
+  mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
   cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
   fit();
   return api;

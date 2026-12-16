@@ -4,6 +4,7 @@
    Un « cache » invisible a la forme de la table : le bas du corps disparaît derrière le bord,
    et seules les mains qui avancent au-dessus du tapis passent devant. */
 import {
+  ACESFilmicToneMapping,
   CanvasTexture,
   CapsuleGeometry,
   Color,
@@ -43,9 +44,18 @@ import { Bone, CatmullRomCurve3, Skeleton, SkinnedMesh, Texture, TextureLoader, 
 type SculptGeo = Record<string, BufferGeometry & { userData: { mat: Uint8Array } }>;
 interface Kit {
   keep?: (m: Material) => void;
-  M: (color: string, o?: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }>) => MeshStandardMaterial;
+  M: (
+    color: string,
+    o?: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }>,
+  ) => MeshStandardMaterial;
   G: <T extends BufferGeometry>(g: T) => T;
-  mesh: (g: BufferGeometry, m: Material, p?: [number, number, number], s?: [number, number, number], r?: [number, number, number]) => Mesh;
+  mesh: (
+    g: BufferGeometry,
+    m: Material,
+    p?: [number, number, number],
+    s?: [number, number, number],
+    r?: [number, number, number],
+  ) => Mesh;
   white: Material;
   dark: Material;
   gold: Material;
@@ -58,7 +68,13 @@ interface Kit {
    ramenée à l'échelle des anciens persos (le rig est réduit de moitié). */
 /** le domino tenu en main, caché tant qu'on ne joue pas */
 function heldTile(K: Kit) {
-  const tile = K.mesh(K.G(new RoundedBoxGeometry(0.4, 0.76, 0.12, 2, 0.04)), K.M('#ffffff', { map: 'tile', rep: 1, r: 0.35 }), [0.05, -0.75, 0.35], [1, 1, 1], [0.25, 0, 0]);
+  const tile = K.mesh(
+    K.G(new RoundedBoxGeometry(0.4, 0.76, 0.12, 2, 0.04)),
+    K.M('#ffffff', { map: 'tile', rep: 1, r: 0.35 }),
+    [0.05, -0.75, 0.35],
+    [1, 1, 1],
+    [0.25, 0, 0],
+  );
   tile.visible = false;
   return tile;
 }
@@ -90,7 +106,8 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
     const hand = at(new Bone(), J['wrist.' + x], el, J['elbow.' + x]);
     return { sh, el, hand };
   };
-  const aL = arm('L'), aR = arm('R');
+  const aL = arm('L'),
+    aR = arm('R');
   rig.updateMatrixWorld(true);
 
   // buste : peau sur os
@@ -103,11 +120,24 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
   const clothMat = plain ? new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }) : K.patterned(look.topCol);
   const torso = new SkinnedMesh(tg, [skinMat, clothMat]);
   rig.add(torso);
-  torso.bind(new Skeleton([hips as Bone, chest as Bone, neckB as Bone, aL.sh as Bone, aL.el as Bone, aR.sh as Bone, aR.el as Bone]));
+  torso.bind(
+    new Skeleton([
+      hips as Bone,
+      chest as Bone,
+      neckB as Bone,
+      aL.sh as Bone,
+      aL.el as Bone,
+      aR.sh as Bone,
+      aR.el as Bone,
+    ]),
+  );
   torso.frustumCulled = false;
   // mains et tête : rigides, portées par leur os
   const handMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
-  for (const [x, a] of [['L', aL], ['R', aR]] as const) {
+  for (const [x, a] of [
+    ['L', aL],
+    ['R', aR],
+  ] as const) {
     const h = new Mesh(sc['hand.' + x], handMat);
     const w = J['wrist.' + x];
     h.position.set(-w[0], -w[1], -w[2]);
@@ -127,8 +157,24 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
     e.add(mesh(G(new SphereGeometry(0.05, 12, 8)), dark, [0, 0, 0.165], [1, 1, 0.4]));
     e.add(mesh(G(new SphereGeometry(0.022, 8, 6)), new MeshBasicMaterial({ color: '#ffffff' }), [0.035, 0.04, 0.175]));
     const skinL = M(look.skin, { r: 0.55 });
-    e.add(mesh(G(new SphereGeometry(0.178, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.4)), skinL, [0, 0, 0], [1, 1, 1], [-0.2, 0, 0]));
-    e.add(mesh(G(new SphereGeometry(0.176, 24, 12, 0, Math.PI * 2, Math.PI * 0.68, Math.PI * 0.32)), skinL, [0, 0, 0], [1, 1, 1], [0.25, 0, 0]));
+    e.add(
+      mesh(
+        G(new SphereGeometry(0.178, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.4)),
+        skinL,
+        [0, 0, 0],
+        [1, 1, 1],
+        [-0.2, 0, 0],
+      ),
+    );
+    e.add(
+      mesh(
+        G(new SphereGeometry(0.176, 24, 12, 0, Math.PI * 2, Math.PI * 0.68, Math.PI * 0.32)),
+        skinL,
+        [0, 0, 0],
+        [1, 1, 1],
+        [0.25, 0, 0],
+      ),
+    );
     head.add(e);
     eyes.push(e);
   }
@@ -136,7 +182,10 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
   const open = new Group();
   if (P.face.grin) {
     const tube = (w: number, y: number, l: number, z: number, r: number, m: Material) =>
-      mesh(G(new TubeGeometry(new CatmullRomCurve3(smileCurve(w, y, l, z).map((p) => new Vector3(...p))), 20, r, 10)), m);
+      mesh(
+        G(new TubeGeometry(new CatmullRomCurve3(smileCurve(w, y, l, z).map((p) => new Vector3(...p))), 20, r, 10)),
+        m,
+      );
     open.add(tube(0.3, -0.55, 0.14, 0.82, 0.1, M('#3a0d10', { r: 0.7 })));
     open.add(tube(0.28, -0.47, 0.13, 0.88, 0.05, M('#f6f2ea', { r: 0.25 })));
   } else {
@@ -147,15 +196,53 @@ function buildSculpt(sc: SculptGeo, look: Look, P: Perso, K: Kit) {
   // accessoires du cou
   if (look.scarf) {
     const sm = M('#ffffff', { map: 'madras', rep: 3 });
-    chest.add(mesh(G(new TorusGeometry(0.5, 0.13, 12, 36)), sm, [0, -1.5 - J.spine[1], 0.1], [1.05, 1, 0.9], [Math.PI / 2 - 0.3, 0, 0]));
+    chest.add(
+      mesh(
+        G(new TorusGeometry(0.5, 0.13, 12, 36)),
+        sm,
+        [0, -1.5 - J.spine[1], 0.1],
+        [1.05, 1, 0.9],
+        [Math.PI / 2 - 0.3, 0, 0],
+      ),
+    );
     const sm2 = M('#ffffff', { map: 'madras', rep: 1.5 });
     chest.add(mesh(G(new SphereGeometry(0.18, 16, 12)), sm2, [0.05, -1.72 - J.spine[1], 0.62], [1.2, 0.9, 0.8]));
-    for (const [dx, rz] of [[-0.12, 0.35], [0.2, -0.3]]) chest.add(mesh(G(new CylinderGeometry(0.0, 0.2, 0.55, 16, 1, true)), sm2, [dx, -2.08 - J.spine[1], 0.66], [1, 1, 0.35], [0.25, 0, rz]));
+    for (const [dx, rz] of [
+      [-0.12, 0.35],
+      [0.2, -0.3],
+    ])
+      chest.add(
+        mesh(
+          G(new CylinderGeometry(0.0, 0.2, 0.55, 16, 1, true)),
+          sm2,
+          [dx, -2.08 - J.spine[1], 0.66],
+          [1, 1, 0.35],
+          [0.25, 0, rz],
+        ),
+      );
   }
-  if (look.chain) chest.add(mesh(G(new TorusGeometry(0.5 * P.build.w, 0.035, 6, 36)), K.gold, [0, -1.72 - J.spine[1], 0.25], [1, 1, 1], [1.2, 0, 0]));
+  if (look.chain)
+    chest.add(
+      mesh(
+        G(new TorusGeometry(0.5 * P.build.w, 0.035, 6, 36)),
+        K.gold,
+        [0, -1.72 - J.spine[1], 0.25],
+        [1, 1, 1],
+        [1.2, 0, 0],
+      ),
+    );
   if (look.bowtie) {
     const bm = M('#a3672a', { r: 0.5 });
-    for (const s of [-1, 1]) chest.add(mesh(G(new CylinderGeometry(0.0, 0.14, 0.26, 4)), bm, [s * 0.12, -1.7 - J.spine[1], 0.55], [1, 1, 0.5], [0, 0, (s * Math.PI) / 2]));
+    for (const s of [-1, 1])
+      chest.add(
+        mesh(
+          G(new CylinderGeometry(0.0, 0.14, 0.26, 4)),
+          bm,
+          [s * 0.12, -1.7 - J.spine[1], 0.55],
+          [1, 1, 0.5],
+          [0, 0, (s * Math.PI) / 2],
+        ),
+      );
   }
   // le domino tenu en main (main « R » du jeu = côté +x)
   const tile = heldTile(K);
@@ -177,11 +264,22 @@ function buildHy(hy: Hy, K: Kit) {
   rig.position.y = 2.49;
   spine.add(rig);
   const J = hy.joints;
-  const par: Record<string, string> = { chest: 'hips', neck: 'chest', head: 'neck', 'sh.L': 'chest', 'el.L': 'sh.L', 'hand.L': 'el.L', 'sh.R': 'chest', 'el.R': 'sh.R', 'hand.R': 'el.R' };
+  const par: Record<string, string> = {
+    chest: 'hips',
+    neck: 'chest',
+    head: 'neck',
+    'sh.L': 'chest',
+    'el.L': 'sh.L',
+    'hand.L': 'el.L',
+    'sh.R': 'chest',
+    'el.R': 'sh.R',
+    'hand.R': 'el.R',
+  };
   const B: Record<string, Bone> = {};
   for (const n of hy.bones) {
     const b = new Bone();
-    const p = J[n], pp = par[n] ? J[par[n]] : [0, 0, 0];
+    const p = J[n],
+      pp = par[n] ? J[par[n]] : [0, 0, 0];
     b.position.set(p[0] - pp[0], p[1] - pp[1], p[2] - pp[2]);
     (par[n] ? B[par[n]] : rig).add(b);
     B[n] = b;
@@ -196,10 +294,33 @@ function buildHy(hy: Hy, K: Kit) {
   // le domino tenu en main (main « R » du jeu = côté +x)
   const tile = heldTile(K);
   B['hand.L'].add(tile);
-  const R: Arm = { sh: B['sh.L'] as unknown as Group, el: B['el.L'] as unknown as Group, hand: B['hand.L'], tile, side: 1 };
-  const L: Arm = { sh: B['sh.R'] as unknown as Group, el: B['el.R'] as unknown as Group, hand: B['hand.R'], tile: null, side: -1 };
+  const R: Arm = {
+    sh: B['sh.L'] as unknown as Group,
+    el: B['el.L'] as unknown as Group,
+    hand: B['hand.L'],
+    tile,
+    side: 1,
+  };
+  const L: Arm = {
+    sh: B['sh.R'] as unknown as Group,
+    el: B['el.R'] as unknown as Group,
+    hand: B['hand.R'],
+    tile: null,
+    side: -1,
+  };
   const open = new Group();
-  return { root, spine, neck: B.neck as unknown as Group, head: B.head as unknown as Group, eyes: [] as Object3D[], grin: null as Object3D | null, open, R, L, Rh: 1 };
+  return {
+    root,
+    spine,
+    neck: B.neck as unknown as Group,
+    head: B.head as unknown as Group,
+    eyes: [] as Object3D[],
+    grin: null as Object3D | null,
+    open,
+    R,
+    L,
+    Rh: 1,
+  };
 }
 
 export type Slot = 'A' | 'B' | 'C';
@@ -254,8 +375,19 @@ function tex(kind: string): CanvasTexture {
     x.fillStyle = j ? '#f2c21b' : '#d8261f';
     x.fillRect(0, 0, 128, 128);
     const bands: [string, number, number][] = j
-      ? [['#d8261f', 10, 14], ['#d8261f', 70, 14], ['#1c1c1c', 44, 3], ['#2e9e45', 100, 6]]
-      : [['#f2c21b', 12, 16], ['#2e9e45', 52, 10], ['#f2c21b', 80, 14], ['#1c1c1c', 106, 3], ['#ffffff', 40, 2]];
+      ? [
+          ['#d8261f', 10, 14],
+          ['#d8261f', 70, 14],
+          ['#1c1c1c', 44, 3],
+          ['#2e9e45', 100, 6],
+        ]
+      : [
+          ['#f2c21b', 12, 16],
+          ['#2e9e45', 52, 10],
+          ['#f2c21b', 80, 14],
+          ['#1c1c1c', 106, 3],
+          ['#ffffff', 40, 2],
+        ];
     x.globalAlpha = 0.78;
     for (const [col, p, w] of bands) {
       x.fillStyle = col;
@@ -273,7 +405,9 @@ function tex(kind: string): CanvasTexture {
       x.fill();
     }
     for (let i = 0; i < 12; i++) {
-      const cx = R(128), cy = R(128), col = ['#e8352d', '#f7c21b', '#f07a2a', '#e84f8a'][i % 4];
+      const cx = R(128),
+        cy = R(128),
+        col = ['#e8352d', '#f7c21b', '#f07a2a', '#e84f8a'][i % 4];
       x.fillStyle = col;
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2;
@@ -319,7 +453,15 @@ function tex(kind: string): CanvasTexture {
     x.fillStyle = '#c9bda0';
     x.fillRect(4, 62, 120, 4);
     x.fillStyle = '#1a1a1a';
-    for (const [px, py] of [[30, 20], [98, 44], [64, 32], [30, 84], [98, 108], [30, 108], [98, 84]]) {
+    for (const [px, py] of [
+      [30, 20],
+      [98, 44],
+      [64, 32],
+      [30, 84],
+      [98, 108],
+      [30, 108],
+      [98, 84],
+    ]) {
       x.beginPath();
       x.arc(px, py, 9, 0, 7);
       x.fill();
@@ -402,7 +544,23 @@ interface Pose {
   mouth: number;
   bounce: number;
 }
-const REST: Pose = { lean: 0.02, turnY: 0, hX: -0.22, hY: 0, hZ: 0, rX: -0.08, rZ: 0.08, rE: -0.25, rY: 0, lX: -0.08, lZ: 0.08, lE: -0.25, lY: 0, mouth: 0, bounce: 0 };
+const REST: Pose = {
+  lean: 0.02,
+  turnY: 0,
+  hX: -0.22,
+  hY: 0,
+  hZ: 0,
+  rX: -0.08,
+  rZ: 0.08,
+  rE: -0.25,
+  rY: 0,
+  lX: -0.08,
+  lZ: 0.08,
+  lE: -0.25,
+  lY: 0,
+  mouth: 0,
+  bounce: 0,
+};
 /** geste HY-Motion : entrée douce depuis la pose courante, sortie vers le repos */
 function motionKeys(name: string, lead = 300, tail = 600): Key[] {
   const rows = MOTIONS[name];
@@ -454,7 +612,16 @@ interface Char {
   museAt?: number;
 }
 
-function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: Hy): Omit<Char, 'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'> {
+function buildChar(
+  look: Look,
+  seed: number,
+  sc?: SculptGeo,
+  sid?: string,
+  hy?: Hy,
+): Omit<
+  Char,
+  'seat' | 'slot' | 'id' | 'pose' | 'act' | 'think' | 'blinkAt' | 'blink' | 'phase' | 'yaw' | 'rack' | 'rackN'
+> {
   const mats: Material[] = [];
   const geos: BufferGeometry[] = [];
   const M = (color: string, o: Partial<{ r: number; m: number; map: string; rep: number; side: boolean }> = {}) => {
@@ -473,7 +640,13 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
     geos.push(g);
     return g;
   };
-  const mesh = (g: BufferGeometry, m: Material, p?: [number, number, number], s?: [number, number, number], r?: [number, number, number]) => {
+  const mesh = (
+    g: BufferGeometry,
+    m: Material,
+    p?: [number, number, number],
+    s?: [number, number, number],
+    r?: [number, number, number],
+  ) => {
     const o = new Mesh(g, m);
     if (p) o.position.set(...p);
     if (s) o.scale.set(...s);
@@ -500,7 +673,11 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
   const hairM = M(look.hairCol, { r: 0.9 });
   const B = look.build;
 
-  const built = hy ? buildHy(hy, { M, G, mesh, white, dark, gold, skin, patterned, keep: (m: Material) => void mats.push(m) }) : sc ? sculptBody() : proceduralBody();
+  const built = hy
+    ? buildHy(hy, { M, G, mesh, white, dark, gold, skin, patterned, keep: (m: Material) => void mats.push(m) })
+    : sc
+      ? sculptBody()
+      : proceduralBody();
   const { root, spine, neck, head, eyes, grin, open, R, L, Rh } = built;
   // perso généré : tout est déjà dans le maillage (chapeau, cheveux, bijoux) — les accessoires vont dans un groupe hors scène
   const acc: Object3D = hy ? new Group() : head;
@@ -511,15 +688,55 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
     root.add(spine);
 
     /* buste : un tour de potier, aplati d'avant en arrière */
-    const prof = (pts: [number, number][]) => G(new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), 22));
-    const bodyPts: [number, number][] = [[0, -0.6], [0.5, -0.6], [0.55, 0.3], [0.6, 1.05], [0.6, 1.42], [0.5, 1.66], [0.3, 1.8], [0.15, 1.84]];
+    const prof = (pts: [number, number][]) =>
+      G(
+        new LatheGeometry(
+          pts.map(([r, y]) => new Vector2(r, y)),
+          22,
+        ),
+      );
+    const bodyPts: [number, number][] = [
+      [0, -0.6],
+      [0.5, -0.6],
+      [0.55, 0.3],
+      [0.6, 1.05],
+      [0.6, 1.42],
+      [0.5, 1.66],
+      [0.3, 1.8],
+      [0.15, 1.84],
+    ];
     const flat = (o: Object3D) => {
       o.scale.set(B, 1, 0.74);
       return o;
     };
     if (look.top === 'off' || look.top === 'sequin') {
-      spine.add(flat(mesh(prof(bodyPts.slice(0, 4).concat([[0.61, 1.42], [0, 1.42]] as [number, number][])), cloth)));
-      spine.add(flat(mesh(prof([[0, 1.4], [0.61, 1.4], [0.5, 1.66], [0.3, 1.8], [0.15, 1.84]]), skin)));
+      spine.add(
+        flat(
+          mesh(
+            prof(
+              bodyPts.slice(0, 4).concat([
+                [0.61, 1.42],
+                [0, 1.42],
+              ] as [number, number][]),
+            ),
+            cloth,
+          ),
+        ),
+      );
+      spine.add(
+        flat(
+          mesh(
+            prof([
+              [0, 1.4],
+              [0.61, 1.4],
+              [0.5, 1.66],
+              [0.3, 1.8],
+              [0.15, 1.84],
+            ]),
+            skin,
+          ),
+        ),
+      );
       // volant du haut
       const ruf = mesh(G(new TorusGeometry(0.6, 0.07, 6, 28)), cloth, [0, 1.42, 0], [B, 0.74, 1], [Math.PI / 2, 0, 0]);
       spine.add(ruf);
@@ -528,36 +745,81 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
     }
     // col, encolure, détails du haut
     if (look.top === 'blouse') {
-      spine.add(mesh(G(new TorusGeometry(0.3, 0.06, 6, 22)), white, [0, 1.74, 0], [B, 0.8, 1], [Math.PI / 2 - 0.15, 0, 0]));
+      spine.add(
+        mesh(G(new TorusGeometry(0.3, 0.06, 6, 22)), white, [0, 1.74, 0], [B, 0.8, 1], [Math.PI / 2 - 0.15, 0, 0]),
+      );
     }
     if (look.under) {
-      spine.add(mesh(G(new SphereGeometry(0.2, 14, 10)), M(look.under, { r: 0.8 }), [0, 1.56, 0.36 * 0.74 + 0.02], [1, 1.3, 0.35]));
+      spine.add(
+        mesh(
+          G(new SphereGeometry(0.2, 14, 10)),
+          M(look.under, { r: 0.8 }),
+          [0, 1.56, 0.36 * 0.74 + 0.02],
+          [1, 1.3, 0.35],
+        ),
+      );
     }
     if (look.top === 'shirt' || look.top === 'polo' || look.top === 'suit') {
       const colM = look.collar ? patterned(look.collar) : look.top === 'suit' ? M(look.under || '#ffffff') : cloth;
       for (const s of [-1, 1]) {
-        const col = mesh(G(new RoundedBoxGeometry(0.28, 0.07, 0.2, 2, 0.03)), colM, [s * 0.17, 1.78, 0.16], [1, 1, 1], [0.5, s * 0.5, s * -0.55]);
+        const col = mesh(
+          G(new RoundedBoxGeometry(0.28, 0.07, 0.2, 2, 0.03)),
+          colM,
+          [s * 0.17, 1.78, 0.16],
+          [1, 1, 1],
+          [0.5, s * 0.5, s * -0.55],
+        );
         spine.add(col);
       }
     }
     if (look.top === 'suit') {
-      for (const s of [-1, 1]) spine.add(mesh(G(new RoundedBoxGeometry(0.14, 0.62, 0.05, 2, 0.02)), cloth, [s * 0.17, 1.4, 0.44], [1, 1, 1], [0.08, 0, s * 0.32]));
+      for (const s of [-1, 1])
+        spine.add(
+          mesh(
+            G(new RoundedBoxGeometry(0.14, 0.62, 0.05, 2, 0.02)),
+            cloth,
+            [s * 0.17, 1.4, 0.44],
+            [1, 1, 1],
+            [0.08, 0, s * 0.32],
+          ),
+        );
     }
     if (look.top === 'tank') {
-      spine.add(mesh(G(new TorusGeometry(0.27, 0.04, 6, 22)), M(look.collar || '#ffffff'), [0, 1.74, 0.02], [B, 0.85, 1], [Math.PI / 2 - 0.2, 0, 0]));
+      spine.add(
+        mesh(
+          G(new TorusGeometry(0.27, 0.04, 6, 22)),
+          M(look.collar || '#ffffff'),
+          [0, 1.74, 0.02],
+          [B, 0.85, 1],
+          [Math.PI / 2 - 0.2, 0, 0],
+        ),
+      );
       // les épaules nues
-      for (const s of [-1, 1]) spine.add(mesh(G(new SphereGeometry(0.2, 12, 10)), skin, [s * 0.5 * B, 1.55, 0], [1, 0.8, 0.9]));
+      for (const s of [-1, 1])
+        spine.add(mesh(G(new SphereGeometry(0.2, 12, 10)), skin, [s * 0.5 * B, 1.55, 0], [1, 0.8, 0.9]));
     }
-    if (look.chain) spine.add(mesh(G(new TorusGeometry(0.24, 0.018, 6, 30)), gold, [0, 1.66, 0.14], [B, 1, 1], [1.25, 0, 0]));
+    if (look.chain)
+      spine.add(mesh(G(new TorusGeometry(0.24, 0.018, 6, 30)), gold, [0, 1.66, 0.14], [B, 1, 1], [1.25, 0, 0]));
     if (look.scarf) {
       const sc = M('#ffffff', { map: 'madras', rep: 1.5 });
-      spine.add(mesh(G(new TorusGeometry(0.2, 0.08, 8, 20)), sc, [0, 1.8, 0.02], [1, 1, 1], [Math.PI / 2 - 0.25, 0, 0]));
+      spine.add(
+        mesh(G(new TorusGeometry(0.2, 0.08, 8, 20)), sc, [0, 1.8, 0.02], [1, 1, 1], [Math.PI / 2 - 0.25, 0, 0]),
+      );
       spine.add(mesh(G(new SphereGeometry(0.11, 10, 8)), sc, [0.06, 1.66, 0.25], [1.2, 1, 0.8]));
       spine.add(mesh(G(new CapsuleGeometry(0.06, 0.22, 4, 8)), sc, [0.02, 1.52, 0.28], [1, 1, 0.6], [0.2, 0, 0.35]));
     }
     if (look.bowtie) {
       const bm = M('#a3672a', { r: 0.5 });
-      for (const s of [-1, 1]) spine.add(mesh(G(new CylinderGeometry(0.0, 0.08, 0.14, 4)), bm, [s * 0.06, 1.74, 0.24], [1, 1, 0.5], [0, 0, (s * Math.PI) / 2]));
+      for (const s of [-1, 1])
+        spine.add(
+          mesh(
+            G(new CylinderGeometry(0.0, 0.08, 0.14, 4)),
+            bm,
+            [s * 0.06, 1.74, 0.24],
+            [1, 1, 0.5],
+            [0, 0, (s * Math.PI) / 2],
+          ),
+        );
     }
 
     /* bras */
@@ -579,7 +841,15 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
       hand.position.y = -0.56;
       el.add(hand);
       hand.add(mesh(G(new SphereGeometry(0.13, 12, 10)), skin, [0, 0, 0], [0.95, 1.1, 0.8]));
-      hand.add(mesh(G(new CapsuleGeometry(0.045, 0.08, 4, 6)), skin, [side * -0.1, 0.02, 0.06], [1, 1, 1], [0.4, 0, side * 0.6]));
+      hand.add(
+        mesh(
+          G(new CapsuleGeometry(0.045, 0.08, 4, 6)),
+          skin,
+          [side * -0.1, 0.02, 0.06],
+          [1, 1, 1],
+          [0.4, 0, side * 0.6],
+        ),
+      );
       let tile: Mesh | null = null;
       if (holds) {
         const tm = M('#ffffff', { map: 'tile', rep: 1, r: 0.35 });
@@ -603,34 +873,78 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
     neck.add(head);
     head.add(mesh(G(new SphereGeometry(Rh, 28, 20)), skin, [0, 0, 0], [0.94, 1.06, 0.95]));
     head.add(mesh(G(new SphereGeometry(Rh * 0.62, 18, 12)), skin, [0, -Rh * 0.42, Rh * 0.22], [1.1, 0.8, 1])); // mâchoire
-    for (const s of [-1, 1]) head.add(mesh(G(new SphereGeometry(Rh * 0.17, 10, 8)), skin, [s * Rh * 0.93, -Rh * 0.02, 0], [0.5, 1, 0.8]));
+    for (const s of [-1, 1])
+      head.add(mesh(G(new SphereGeometry(Rh * 0.17, 10, 8)), skin, [s * Rh * 0.93, -Rh * 0.02, 0], [0.5, 1, 0.8]));
     head.add(mesh(G(new SphereGeometry(Rh * 0.16, 14, 10)), skinDk, [0, -Rh * 0.12, Rh * 0.97], [1.25, 0.9, 1])); // nez
     const eyes: Object3D[] = [];
     for (const s of [-1, 1]) {
       const e = new Group();
       e.position.set(s * Rh * 0.34, Rh * 0.12, Rh * 0.83);
       e.add(mesh(G(new SphereGeometry(Rh * 0.17, 14, 10)), white, [0, 0, 0], [1, 1.1, 0.6]));
-      e.add(mesh(G(new SphereGeometry(Rh * 0.1, 12, 8)), M('#3a2014', { r: 0.25 }), [0, -Rh * 0.01, Rh * 0.08], [1, 1, 0.5]));
+      e.add(
+        mesh(
+          G(new SphereGeometry(Rh * 0.1, 12, 8)),
+          M('#3a2014', { r: 0.25 }),
+          [0, -Rh * 0.01, Rh * 0.08],
+          [1, 1, 0.5],
+        ),
+      );
       e.add(mesh(G(new SphereGeometry(Rh * 0.05, 8, 6)), dark, [0, -Rh * 0.01, Rh * 0.12], [1, 1, 0.5]));
       e.add(mesh(G(new SphereGeometry(Rh * 0.02, 6, 4)), white, [Rh * 0.03, Rh * 0.03, Rh * 0.13]));
       head.add(e);
       eyes.push(e);
-      const brow = mesh(G(new CapsuleGeometry(Rh * 0.045, Rh * 0.22, 4, 6)), M(look.brows, { r: 0.9 }), [s * Rh * 0.34, Rh * 0.37, Rh * 0.86], [1, 1, 1], [0, 0, Math.PI / 2 + s * (look.age > 0.7 ? 0.15 : 0.08)]);
+      const brow = mesh(
+        G(new CapsuleGeometry(Rh * 0.045, Rh * 0.22, 4, 6)),
+        M(look.brows, { r: 0.9 }),
+        [s * Rh * 0.34, Rh * 0.37, Rh * 0.86],
+        [1, 1, 1],
+        [0, 0, Math.PI / 2 + s * (look.age > 0.7 ? 0.15 : 0.08)],
+      );
       head.add(brow);
     }
     // bouche : sourire fermé, ou grand sourire ouvert (dents)
     let grin: Object3D | null = null;
     const lips = M(look.lips || new Color(look.skin).multiplyScalar(0.55).getStyle(), { r: 0.45 });
     if (look.smile < 0.8) {
-      grin = mesh(G(new TorusGeometry(Rh * 0.2, Rh * 0.035, 6, 18, Math.PI * (0.5 + look.smile * 0.5))), lips, [0, -Rh * 0.42, Rh * 0.97], [1.1, 0.6 + look.smile * 0.5, 1], [0.2, 0, Math.PI + (Math.PI * (0.5 - look.smile * 0.5)) / 2]);
+      grin = mesh(
+        G(new TorusGeometry(Rh * 0.2, Rh * 0.035, 6, 18, Math.PI * (0.5 + look.smile * 0.5))),
+        lips,
+        [0, -Rh * 0.42, Rh * 0.97],
+        [1.1, 0.6 + look.smile * 0.5, 1],
+        [0.2, 0, Math.PI + (Math.PI * (0.5 - look.smile * 0.5)) / 2],
+      );
       head.add(grin);
     }
     const open = new Group();
     open.position.set(0, -Rh * 0.45, Rh * 0.93);
-    open.add(mesh(G(new SphereGeometry(Rh * 0.3, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)), M('#5a1a1e', { r: 0.6 }), [0, Rh * 0.08, 0], [1.25, 0.95, 0.42]));
-    open.add(mesh(G(new SphereGeometry(Rh * 0.12, 10, 6)), M('#d0565a', { r: 0.6 }), [0, -Rh * 0.12, Rh * 0.06], [1.6, 0.6, 0.4]));
-    open.add(mesh(G(new RoundedBoxGeometry(Rh * 0.6, Rh * 0.1, Rh * 0.06, 2, Rh * 0.03)), white, [0, Rh * 0.03, Rh * 0.08]));
-    open.add(mesh(G(new TorusGeometry(Rh * 0.31, Rh * 0.035, 6, 20, Math.PI)), lips, [0, Rh * 0.08, Rh * 0.03], [1.18, 1, 1], [0, 0, Math.PI]));
+    open.add(
+      mesh(
+        G(new SphereGeometry(Rh * 0.3, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)),
+        M('#5a1a1e', { r: 0.6 }),
+        [0, Rh * 0.08, 0],
+        [1.25, 0.95, 0.42],
+      ),
+    );
+    open.add(
+      mesh(
+        G(new SphereGeometry(Rh * 0.12, 10, 6)),
+        M('#d0565a', { r: 0.6 }),
+        [0, -Rh * 0.12, Rh * 0.06],
+        [1.6, 0.6, 0.4],
+      ),
+    );
+    open.add(
+      mesh(G(new RoundedBoxGeometry(Rh * 0.6, Rh * 0.1, Rh * 0.06, 2, Rh * 0.03)), white, [0, Rh * 0.03, Rh * 0.08]),
+    );
+    open.add(
+      mesh(
+        G(new TorusGeometry(Rh * 0.31, Rh * 0.035, 6, 20, Math.PI)),
+        lips,
+        [0, Rh * 0.08, Rh * 0.03],
+        [1.18, 1, 1],
+        [0, 0, Math.PI],
+      ),
+    );
     head.add(open);
     open.scale.y = look.smile >= 0.8 ? 1 : 0.001;
     return { root, spine, neck, head, eyes, grin, open, R, L, Rh };
@@ -644,27 +958,71 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
   if (!sc && (look.beard === 'full' || look.beard === 'stubble')) {
     const st = look.beard === 'stubble';
     const bm = st ? M(new Color(look.skin).lerp(new Color(look.beardCol), 0.45).getStyle(), { r: 0.95 }) : beardM;
-    acc.add(mesh(G(new SphereGeometry(Rh * 0.98, 22, 14, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38)), bm, [0, Rh * (st ? 0.0 : -0.1), Rh * (st ? 0.01 : 0.04)], [st ? 0.97 : 1.0, st ? 1.03 : 1.2, st ? 0.97 : 0.9]));
+    acc.add(
+      mesh(
+        G(new SphereGeometry(Rh * 0.98, 22, 14, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38)),
+        bm,
+        [0, Rh * (st ? 0.0 : -0.1), Rh * (st ? 0.01 : 0.04)],
+        [st ? 0.97 : 1.0, st ? 1.03 : 1.2, st ? 0.97 : 0.9],
+      ),
+    );
   }
-  if (!sc && look.beard === 'goatee') acc.add(mesh(G(new SphereGeometry(Rh * 0.16, 10, 8)), beardM, [0, -Rh * 0.8, Rh * 0.62], [1, 1.2, 0.8]));
-  if (!sc && look.mustache) acc.add(mesh(G(new CapsuleGeometry(Rh * 0.06, Rh * 0.28, 4, 8)), beardM, [0, -Rh * 0.27, Rh * 0.96], [1, 1, 0.7], [0, 0, Math.PI / 2]));
-  if (look.pick) acc.add(mesh(G(new CylinderGeometry(0.008, 0.008, Rh * 0.5, 4)), M('#d7b37a'), [Rh * 0.3, -Rh * 0.48, Rh * 0.98], [1, 1, 1], [0.2, 0, 1.2]));
+  if (!sc && look.beard === 'goatee')
+    acc.add(mesh(G(new SphereGeometry(Rh * 0.16, 10, 8)), beardM, [0, -Rh * 0.8, Rh * 0.62], [1, 1.2, 0.8]));
+  if (!sc && look.mustache)
+    acc.add(
+      mesh(
+        G(new CapsuleGeometry(Rh * 0.06, Rh * 0.28, 4, 8)),
+        beardM,
+        [0, -Rh * 0.27, Rh * 0.96],
+        [1, 1, 0.7],
+        [0, 0, Math.PI / 2],
+      ),
+    );
+  if (look.pick)
+    acc.add(
+      mesh(
+        G(new CylinderGeometry(0.008, 0.008, Rh * 0.5, 4)),
+        M('#d7b37a'),
+        [Rh * 0.3, -Rh * 0.48, Rh * 0.98],
+        [1, 1, 1],
+        [0.2, 0, 1.2],
+      ),
+    );
 
   // cheveux
   const hatted = look.hat !== 'none' && look.hat !== 'feathers';
-  const cap = (scale = 1.05, part = 0.42) => mesh(G(new SphereGeometry(Rh * scale, 22, 12, 0, Math.PI * 2, 0, Math.PI * part)), hairM, [0, Rh * 0.02, -Rh * 0.06], [0.96, 1.05, 0.98], [-0.42, 0, 0]);
+  const cap = (scale = 1.05, part = 0.42) =>
+    mesh(
+      G(new SphereGeometry(Rh * scale, 22, 12, 0, Math.PI * 2, 0, Math.PI * part)),
+      hairM,
+      [0, Rh * 0.02, -Rh * 0.06],
+      [0.96, 1.05, 0.98],
+      [-0.42, 0, 0],
+    );
   if (sc) {
     /* cheveux courts déjà sculptés */
   } else if (hatted && look.hat !== 'capback') {
-    if (look.hair !== 'none') for (const s of [-1, 1]) acc.add(mesh(G(new SphereGeometry(Rh * 0.3, 10, 8)), hairM, [s * Rh * 0.8, Rh * 0.3, -Rh * 0.15], [0.45, 0.75, 1]));
+    if (look.hair !== 'none')
+      for (const s of [-1, 1])
+        acc.add(
+          mesh(G(new SphereGeometry(Rh * 0.3, 10, 8)), hairM, [s * Rh * 0.8, Rh * 0.3, -Rh * 0.15], [0.45, 0.75, 1]),
+        );
   } else {
     if (look.hair === 'short' || look.hair === 'grey') acc.add(cap(1.04, 0.42));
     if (look.hair === 'twists' || look.hair === 'locs' || look.hair === 'braids') acc.add(cap(1.05, 0.46));
   }
   if (look.hair === 'twists')
     for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2, b = 0.25 + (i % 3) * 0.22;
-      acc.add(mesh(G(new SphereGeometry(Rh * 0.13, 8, 6)), hairM, [Math.cos(a) * Math.sin(b) * Rh, Math.cos(b) * Rh * 1.05, Math.sin(a) * Math.sin(b) * Rh]));
+      const a = (i / 26) * Math.PI * 2,
+        b = 0.25 + (i % 3) * 0.22;
+      acc.add(
+        mesh(G(new SphereGeometry(Rh * 0.13, 8, 6)), hairM, [
+          Math.cos(a) * Math.sin(b) * Rh,
+          Math.cos(b) * Rh * 1.05,
+          Math.sin(a) * Math.sin(b) * Rh,
+        ]),
+      );
     }
   if (look.hair === 'locs' || look.hair === 'braids') {
     const n = look.hair === 'locs' ? 22 : 30;
@@ -685,33 +1043,109 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
   }
 
   // chapeaux
-  const hatM = look.hat === 'wrap' ? M('#ffffff', { map: look.hatCol, rep: 2 }) : look.hat === 'straw' ? M(look.hatCol, { map: 'straw', rep: 6, r: 0.9 }) : look.hat === 'bucket' ? M(look.hatCol, { map: 'denim', rep: 3, r: 0.9 }) : M(look.hatCol, { r: 0.8 });
+  const hatM =
+    look.hat === 'wrap'
+      ? M('#ffffff', { map: look.hatCol, rep: 2 })
+      : look.hat === 'straw'
+        ? M(look.hatCol, { map: 'straw', rep: 6, r: 0.9 })
+        : look.hat === 'bucket'
+          ? M(look.hatCol, { map: 'denim', rep: 3, r: 0.9 })
+          : M(look.hatCol, { r: 0.8 });
   const top = new Group();
   top.position.y = Rh * 0.55;
   acc.add(top);
   if (look.hat === 'straw') {
     top.add(mesh(G(new CylinderGeometry(Rh * 0.72, Rh * 0.86, Rh * 0.6, 22)), hatM, [0, Rh * 0.32, 0]));
-    top.add(mesh(G(new CylinderGeometry(Rh * 1.6, Rh * 1.65, Rh * 0.07, 30)), hatM, [0, Rh * 0.04, 0], [1, 1, 1], [-0.12, 0, 0]));
+    top.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 1.6, Rh * 1.65, Rh * 0.07, 30)),
+        hatM,
+        [0, Rh * 0.04, 0],
+        [1, 1, 1],
+        [-0.12, 0, 0],
+      ),
+    );
     top.add(mesh(G(new CylinderGeometry(Rh * 0.87, Rh * 0.87, Rh * 0.12, 22)), M('#7a4a1c'), [0, Rh * 0.1, 0]));
   } else if (look.hat === 'flatcap') {
     top.add(mesh(G(new SphereGeometry(Rh * 1.02, 22, 12)), hatM, [0, Rh * 0.06, Rh * 0.08], [1.02, 0.42, 1.12]));
-    top.add(mesh(G(new CylinderGeometry(Rh * 0.55, Rh * 0.55, Rh * 0.05, 18, 1, false, -Math.PI / 2, Math.PI)), hatM, [0, -Rh * 0.02, Rh * 0.78], [1, 1, 0.7], [0.25, 0, 0]));
+    top.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 0.55, Rh * 0.55, Rh * 0.05, 18, 1, false, -Math.PI / 2, Math.PI)),
+        hatM,
+        [0, -Rh * 0.02, Rh * 0.78],
+        [1, 1, 0.7],
+        [0.25, 0, 0],
+      ),
+    );
   } else if (look.hat === 'bucket') {
     top.add(mesh(G(new CylinderGeometry(Rh * 0.78, Rh * 0.98, Rh * 0.6, 22)), hatM, [0, Rh * 0.22, 0]));
     top.add(mesh(G(new CylinderGeometry(Rh * 1.0, Rh * 1.42, Rh * 0.28, 26, 1, true)), hatM, [0, -Rh * 0.14, 0]));
   } else if (look.hat === 'captain') {
     top.add(mesh(G(new CylinderGeometry(Rh * 1.02, Rh * 0.94, Rh * 0.42, 24)), hatM, [0, Rh * 0.2, -Rh * 0.04]));
-    top.add(mesh(G(new CylinderGeometry(Rh * 0.96, Rh * 0.96, Rh * 0.1, 24)), M(look.hatCol2 || '#d6a24a', { r: 0.4, m: 0.5 }), [0, Rh * 0.05, -Rh * 0.04]));
-    top.add(mesh(G(new CylinderGeometry(Rh * 0.55, Rh * 0.55, Rh * 0.04, 18, 1, false, -Math.PI / 2, Math.PI)), dark, [0, Rh * 0.02, Rh * 0.72], [1, 1, 0.6], [-0.15, 0, 0]));
+    top.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 0.96, Rh * 0.96, Rh * 0.1, 24)),
+        M(look.hatCol2 || '#d6a24a', { r: 0.4, m: 0.5 }),
+        [0, Rh * 0.05, -Rh * 0.04],
+      ),
+    );
+    top.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 0.55, Rh * 0.55, Rh * 0.04, 18, 1, false, -Math.PI / 2, Math.PI)),
+        dark,
+        [0, Rh * 0.02, Rh * 0.72],
+        [1, 1, 0.6],
+        [-0.15, 0, 0],
+      ),
+    );
   } else if (look.hat === 'capback') {
-    top.add(mesh(G(new SphereGeometry(Rh * 1.04, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2)), hatM, [0, -Rh * 0.1, 0], [1, 0.8, 1]));
-    top.add(mesh(G(new CylinderGeometry(Rh * 0.6, Rh * 0.6, Rh * 0.05, 18, 1, false, Math.PI / 2, Math.PI)), hatM, [0, -Rh * 0.12, -Rh * 0.82], [1, 1, 0.8], [-0.2, 0, 0]));
+    top.add(
+      mesh(
+        G(new SphereGeometry(Rh * 1.04, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2)),
+        hatM,
+        [0, -Rh * 0.1, 0],
+        [1, 0.8, 1],
+      ),
+    );
+    top.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 0.6, Rh * 0.6, Rh * 0.05, 18, 1, false, Math.PI / 2, Math.PI)),
+        hatM,
+        [0, -Rh * 0.12, -Rh * 0.82],
+        [1, 1, 0.8],
+        [-0.2, 0, 0],
+      ),
+    );
   } else if (look.hat === 'wrap') {
-    top.add(mesh(G(new SphereGeometry(Rh * 1.1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52)), hatM, [0, -Rh * 0.3, -Rh * 0.08], [0.98, 1.1, 1]));
-    for (const s of [-1, 1]) top.add(mesh(G(new SphereGeometry(Rh * 0.36, 14, 10)), hatM, [s * Rh * 0.36, Rh * 0.6, Rh * 0.18], [1.1, 0.55, 0.32], [0.2, 0, s * 0.45]));
+    top.add(
+      mesh(
+        G(new SphereGeometry(Rh * 1.1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52)),
+        hatM,
+        [0, -Rh * 0.3, -Rh * 0.08],
+        [0.98, 1.1, 1],
+      ),
+    );
+    for (const s of [-1, 1])
+      top.add(
+        mesh(
+          G(new SphereGeometry(Rh * 0.36, 14, 10)),
+          hatM,
+          [s * Rh * 0.36, Rh * 0.6, Rh * 0.18],
+          [1.1, 0.55, 0.32],
+          [0.2, 0, s * 0.45],
+        ),
+      );
     top.add(mesh(G(new SphereGeometry(Rh * 0.16, 10, 8)), hatM, [0, Rh * 0.48, Rh * 0.3]));
   } else if (look.hat === 'feathers') {
-    top.add(mesh(G(new TorusGeometry(Rh * 0.92, Rh * 0.12, 8, 26)), M(look.hatCol, { map: 'sequin', rep: 4, r: 0.3, m: 0.4 }), [0, -Rh * 0.18, 0], [1, 1, 1], [Math.PI / 2 - 0.15, 0, 0]));
+    top.add(
+      mesh(
+        G(new TorusGeometry(Rh * 0.92, Rh * 0.12, 8, 26)),
+        M(look.hatCol, { map: 'sequin', rep: 4, r: 0.3, m: 0.4 }),
+        [0, -Rh * 0.18, 0],
+        [1, 1, 1],
+        [Math.PI / 2 - 0.15, 0, 0],
+      ),
+    );
     top.add(mesh(G(new SphereGeometry(Rh * 0.2, 10, 8)), M('#ff5db0', { r: 0.2, m: 0.5 }), [0, Rh * 0.02, Rh * 0.9]));
     const fm = [M(look.hatCol, { r: 0.9, side: true }), M(look.hatCol2 || '#ffb3d6', { r: 0.9, side: true })];
     for (let i = 0; i < 15; i++) {
@@ -725,10 +1159,29 @@ function buildChar(look: Look, seed: number, sc?: SculptGeo, sid?: string, hy?: 
   }
   if (look.glasses) {
     const gm = M('#c99a3d', { r: 0.3, m: 0.85 });
-    for (const s of [-1, 1]) acc.add(mesh(G(new TorusGeometry(Rh * 0.2, Rh * 0.022, 6, 22)), gm, [s * Rh * 0.34, Rh * 0.12, Rh * 0.98]));
-    acc.add(mesh(G(new CylinderGeometry(Rh * 0.018, Rh * 0.018, Rh * 0.24, 5)), gm, [0, Rh * 0.16, Rh * 1.0], [1, 1, 1], [0, 0, Math.PI / 2]));
+    for (const s of [-1, 1])
+      acc.add(mesh(G(new TorusGeometry(Rh * 0.2, Rh * 0.022, 6, 22)), gm, [s * Rh * 0.34, Rh * 0.12, Rh * 0.98]));
+    acc.add(
+      mesh(
+        G(new CylinderGeometry(Rh * 0.018, Rh * 0.018, Rh * 0.24, 5)),
+        gm,
+        [0, Rh * 0.16, Rh * 1.0],
+        [1, 1, 1],
+        [0, 0, Math.PI / 2],
+      ),
+    );
   }
-  if (look.hoops) for (const s of [-1, 1]) acc.add(mesh(G(new TorusGeometry(Rh * 0.16, Rh * 0.025, 6, 18)), gold, [s * Rh * 0.95, -Rh * 0.3, Rh * 0.05], [1, 1, 1], [0, s * 1.2, 0]));
+  if (look.hoops)
+    for (const s of [-1, 1])
+      acc.add(
+        mesh(
+          G(new TorusGeometry(Rh * 0.16, Rh * 0.025, 6, 18)),
+          gold,
+          [s * Rh * 0.95, -Rh * 0.3, Rh * 0.05],
+          [1, 1, 1],
+          [0, s * 1.2, 0],
+        ),
+      );
 
   // petites variations pour que deux persos ne bougent pas pareil
   root.userData.seed = seed;
@@ -751,7 +1204,12 @@ function webglOk(): boolean {
   }
 }
 
-export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Promise<Players3D | null> {
+export async function createPlayers3D(
+  game: HTMLElement,
+  tbl: HTMLElement,
+  /** vue assise : la table 3D donne elle-même ses coins à l'écran */
+  rimSrc?: () => { x: number; y: number }[] | null,
+): Promise<Players3D | null> {
   if (!webglOk()) return null;
   let renderer: WebGLRenderer;
   try {
@@ -761,6 +1219,11 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setClearColor(0x000000, 0);
+  // même rendu « cinéma » que la table, pour que tout le monde soit sous la même lumière
+  if (rimSrc) {
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+  }
   const cv = renderer.domElement;
   cv.className = 'p3d';
   cv.setAttribute('aria-hidden', 'true');
@@ -796,11 +1259,12 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   let W = 1;
   let H = 1;
   let quad: { x: number; y: number }[] = [];
+  let staged = false;
   let raf = 0;
   let last = 0;
   let turnSeat: number | null = null;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const now = () => ((window as unknown as { __p3t?: number }).__p3t ?? performance.now());
+  const now = () => (window as unknown as { __p3t?: number }).__p3t ?? performance.now();
   const anchors: Partial<Record<Slot, Anchor>> = {};
 
   function measure() {
@@ -813,10 +1277,15 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     cam.bottom = -H;
     cam.updateProjectionMatrix();
     const g = game.getBoundingClientRect();
-    quad = marks.map((m) => {
-      const r = m.getBoundingClientRect();
-      return { x: r.left - g.left, y: r.top - g.top };
-    });
+    const rq = rimSrc?.();
+    staged = !!(rq && rq.length === 4);
+    quad =
+      rq && rq.length === 4
+        ? rq
+        : marks.map((m) => {
+            const r = m.getBoundingClientRect();
+            return { x: r.left - g.left, y: r.top - g.top };
+          });
   }
   function rimAt(u: number) {
     const [a, b] = quad;
@@ -826,8 +1295,11 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     if (quad.length < 4) return;
     const tw = quad[1].x - quad[0].x;
     const top = Math.max(4, quad[0].y);
-    const sz = Math.max(14, Math.min(120, (top - 6) / 2.05, tw * 0.09));
-    const u: Record<Slot, number> = { B: 0.5, C: 0.15, A: 0.85 };
+    // vue assise : on est plus près, les personnages sont plus grands et plus écartés
+    const sz = staged
+      ? Math.max(14, Math.min(170, (top - 4) / 1.45, tw * 0.13))
+      : Math.max(14, Math.min(120, (top - 6) / 2.05, tw * 0.09));
+    const u: Record<Slot, number> = staged ? { B: 0.5, C: 0.1, A: 0.9 } : { B: 0.5, C: 0.15, A: 0.85 };
     let maxS = sz;
     chars.forEach((c) => {
       const p = rimAt(u[c.slot]);
@@ -910,7 +1382,16 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
       let target: Pose = { ...REST };
       if (c.think && !still) {
         const w = Math.sin(t / 900 + c.phase);
-        target = { ...target, lean: 0.02, hX: 0.1, hZ: 0.12 * w, hY: -0.1 * c.yaw - 0.15 * w, lX: -0.25, lZ: 0.45, lE: -2.35 };
+        target = {
+          ...target,
+          lean: 0.02,
+          hX: 0.1,
+          hZ: 0.12 * w,
+          hY: -0.1 * c.yaw - 0.15 * w,
+          lX: -0.25,
+          lZ: 0.45,
+          lE: -2.35,
+        };
         // les personnages à vrai squelette font de vrais gestes de réflexion
         if (HY_IDS.has(c.id) && !c.act && t > (c.museAt ?? Infinity)) {
           const names = MUSE.filter((n) => MOTIONS[n]);
@@ -1004,23 +1485,41 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
           old.geos.forEach((g) => g.dispose());
         }
         const look = s.id && LOOKS[s.id] ? LOOKS[s.id] : defaultLook(s.color);
-        const sc = s.id ? sculpted(s.id, () => {
-          // le perso sculpté est arrivé : on le remet à sa place
-          const cur = chars.get(s.seat);
-          if (cur && cur.id === id) {
-            cur.id = 'reload';
-            api.seats(lastList);
-          }
-        }) : undefined;
-        const hy = s.id ? hyModel(s.id, () => {
-          const cur = chars.get(s.seat);
-          if (cur && cur.id === id) {
-            cur.id = 'reload';
-            api.seats(lastList);
-          }
-        }) : undefined;
+        const sc = s.id
+          ? sculpted(s.id, () => {
+              // le perso sculpté est arrivé : on le remet à sa place
+              const cur = chars.get(s.seat);
+              if (cur && cur.id === id) {
+                cur.id = 'reload';
+                api.seats(lastList);
+              }
+            })
+          : undefined;
+        const hy = s.id
+          ? hyModel(s.id, () => {
+              const cur = chars.get(s.seat);
+              if (cur && cur.id === id) {
+                cur.id = 'reload';
+                api.seats(lastList);
+              }
+            })
+          : undefined;
         const b = buildChar(look, s.seat, hy ? undefined : sc, s.id || undefined, hy);
-        const c: Char = { ...b, seat: s.seat, slot: s.slot, id, pose: { ...REST }, act: null, think: false, blinkAt: now() + 1000 * Math.random(), blink: 0, phase: s.seat * 1.7, yaw: 0, rack: new Group(), rackN: -1 };
+        const c: Char = {
+          ...b,
+          seat: s.seat,
+          slot: s.slot,
+          id,
+          pose: { ...REST },
+          act: null,
+          think: false,
+          blinkAt: now() + 1000 * Math.random(),
+          blink: 0,
+          phase: s.seat * 1.7,
+          yaw: 0,
+          rack: new Group(),
+          rackN: -1,
+        };
         scene.add(c.root, c.rack);
         chars.set(s.seat, c);
       }
@@ -1056,7 +1555,17 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
           [LEAD * 0.9, { lean: 0.04, rX: -1.45, rZ: 0.3, rE: -1.9, hX: -0.12 }], // le domino montré devant soi
           [LEAD + 40, { lean: 0.05, rX: -1.5, rZ: 0.28, rE: -1.8, hX: -0.08 }],
           [land - 80, { lean: 0.08 + hard * 0.03, rX: -1.75 - hard * 0.15, rZ: 0.05, rE: -1.6, hX: 0 }], // élan
-          [land, { lean: 0.22 + hard * 0.06, rX: -1.12, rZ: -0.2, rE: -0.1, hX: 0.12 + hard * 0.08, mouth: hard > 0.5 ? 0.8 : 0 }], // claque
+          [
+            land,
+            {
+              lean: 0.22 + hard * 0.06,
+              rX: -1.12,
+              rZ: -0.2,
+              rE: -0.1,
+              hX: 0.12 + hard * 0.08,
+              mouth: hard > 0.5 ? 0.8 : 0,
+            },
+          ], // claque
           [land + 160 + hard * 120, { lean: 0.18, rX: -1.12, rZ: -0.18, rE: -0.2, hX: 0.05 }],
           [land + 650, {}],
         ],
@@ -1087,7 +1596,10 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     },
     mix(seat, dur) {
       if (reduce()) return;
-      const c = run(seat, [[0, {}], [dur, {}]]);
+      const c = run(seat, [
+        [0, {}],
+        [dur, {}],
+      ]);
       if (c && c.act)
         c.act.fx = (t) => {
           const on = t > 120 && t < dur - 150 ? 1 : 0;
@@ -1119,8 +1631,15 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
     },
     talk(seat) {
       if (reduce()) return;
-      const c = run(seat, [[0, {}], [1500, {}]]);
-      if (c && c.act) c.act.fx = (t) => ({ mouth: 0.25 + 0.55 * Math.abs(Math.sin(t / 95)) * (t < 1350 ? 1 : 0), hX: Math.sin(t / 260) * 0.05 });
+      const c = run(seat, [
+        [0, {}],
+        [1500, {}],
+      ]);
+      if (c && c.act)
+        c.act.fx = (t) => ({
+          mouth: 0.25 + 0.55 * Math.abs(Math.sin(t / 95)) * (t < 1350 ? 1 : 0),
+          hX: Math.sin(t / 260) * 0.05,
+        });
     },
     cheer(seat) {
       if (reduce()) return;
@@ -1177,4 +1696,3 @@ export async function createPlayers3D(game: HTMLElement, tbl: HTMLElement): Prom
   measure();
   return api;
 }
-

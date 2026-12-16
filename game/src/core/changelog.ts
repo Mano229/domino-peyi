@@ -7,6 +7,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.9.0',
+    date: '2026-12-16',
+    items: [
+      "Vue assise : en paysage, tu es à la table. Elle est dessinée en vraie 3D depuis ta chaise (cadre en bois verni, tapis en feutre), et les joueurs sont assis en face de toi",
+      'Une ampoule chaude éclaire la table, avec un rendu « cinéma » des couleurs partagé par la table et les personnages',
+    ],
+  },
+  {
     v: '5.8.1',
     date: '2026-12-16',
     items: ["Gwoup : bouton ✕ et « Fermer » pour fermer la fenêtre sans quitter le groupe ; quitter demande une confirmation"],
