@@ -140,7 +140,7 @@ function netSend(a){if(!NET||!NET.L||!NET.key)return;NET.an++;const body={t:a.t,
  if(NET.authority&&NET.authorityRoom){NET.authorityRevision++;callAuthority(SB_URL,SB_KEY,{operation:"action",roomId:NET.authorityRoom,playerId:SV.pid,secret:SV.sec,revision:NET.authorityRevision,action:{t:a.t,id:a.id,s:a.s,k:a.k}}).then(r=>{if(r.state&&isStatePayload({S:r.state})){G.S=r.state;G.pending=false;NET.authorityRevision=+r.revision||NET.authorityRevision;render()}}).catch(e=>{NET.authorityRevision=Math.max(0,NET.authorityRevision-1);G.pending=false;render();toast("Action refusée par le serveur")})}}
 function hostGone(why){netLeave();G=null;$("#cover").hidden=true;$("#vsBox").innerHTML="";$("#shame").hidden=true;show("home");modal(`<span class="sign c ol lil" style="--o:#5a2a0a">TABLE FERMÉE</span><p style="text-align:center;margin-top:10px">${esc(why||"La connexion avec la table a été perdue.")}</p><div class="mact"><button class="b3" data-a="close">D'accord</button></div>`)}
 function sendEmote(k){
- if(!G)return;const t=emoTxt(k);if(!t)return;bubble(G.view<0?0:G.view,t);G.emo=false;
+ if(!G)return;const t=emoTxt(k);if(!t)return;bubble(G.view<0?0:G.view,t);babble(G.view<0?0:G.view,t);G.emo=false;
  if(/Bonda/.test(t))VOX("bonda",G.view<0?0:G.view);else if(/lavé/.test(t))VOX("lave",G.view<0?0:G.view);
  if(NET&&NET.L)NET.L.send("emo",{id:SV.pid,k});
  else if(Math.random()<.5){const S=G.S,bots=RN(S.n).filter(i=>S.seats[i].k==="ai");if(bots.length){const i=pick(bots),c=CHARS[CI[S.seats[i].n]];if(c)setTimeout(()=>{if(G){setBub(i,pick(c.l));render()}},900)}}

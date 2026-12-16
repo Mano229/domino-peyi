@@ -7,6 +7,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.11.0',
+    date: '2026-12-16',
+    items: [
+      "Retour de la vue de table d'avant, centrée sur la partie. La vue assise reste en essai dans les réglages",
+      'La caméra glisse doucement vers le joueur qui réfléchit, sans jamais perdre le jeu de vue',
+      'Chaque réplique a maintenant un son : quand une voix enregistrée manque, chaque personnage marmonne avec son timbre',
+    ],
+  },
+  {
     v: '5.10.1',
     date: '2026-12-16',
     items: [

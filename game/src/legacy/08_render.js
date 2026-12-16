@@ -11,7 +11,7 @@ function oppHTML(i){
 function render(){
  if(!G)return;const S=G.S;
  try{
- for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass"){SFX.pass();if(p3Has(m.s))P3.knock(m.s)}else if(p3Has(m.s))P3.talk(m.s)}}}
+ for(const m of S.msgs||[]){if(m.n>G.seenMsg){G.seenMsg=m.n;if(m.v)VOX(m.v,m.s);else if(m.k!=="info"&&m.k!=="pass")babble(m.s,m.t);if(m.k==="info")toast(m.t);else{setBub(m.s,m.t);if(m.k==="pass"){SFX.pass();if(p3Has(m.s))P3.knock(m.s)}else if(p3Has(m.s))P3.talk(m.s)}}}
  if(S.clk>G.lastClk){if(G.lastClk||S.chain.length)G.clkSnd=1;G.lastClk=S.clk}
  if(S.manche!==G.sweepM){if(G.sweepM!=null)sweepChain();G.sweepM=S.manche}
  if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{if(!G||G.S!==S)return;const d=brasse(S);setTimeout(()=>{if(G&&G.S===S)banner(S)},d)},S.manche===1?3100:250)}

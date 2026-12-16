@@ -431,3 +431,6 @@ body.stage #felt { background: none !important; box-shadow: none !important; }
 body.stage #felt::after, body.stage #felt::before { display: none; }
 body.stage #game .tbl::before, body.stage #game .tbl::after { display: none; }
 #game .cup { background: none; }
+/* caméra de table (vue classique) : glisse doucement vers le joueur qui joue */
+#cam { position: absolute; inset: 0; transform-origin: 50% 45%; transition: transform 1.1s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { #cam { transition: none; } }

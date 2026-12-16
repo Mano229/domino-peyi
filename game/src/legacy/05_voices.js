@@ -46,5 +46,22 @@ function VOX(k,si){if(!SV.voice||SV.disc||!VOXT[k])return;const now=Date.now();i
  vload(v[0]).then(m=>{if(m&&m[k]){playSeg(m[k],v[1]);return}
   return vload("h1").then(m2=>{if(m2&&m2[k])playSeg(m2[k],v[0]==="f1"?1.22:v[1]);else say()})}).catch(say);
 }
+/* bulles sans voix enregistrée : chacun « marmonne » avec son timbre (grave pour les hommes, plus aigu pour les femmes),
+   une syllabe par groupe de lettres, comme dans les jeux où les personnages parlent sans mots */
+const BVOW=[[730,1090],[270,2290],[530,1840],[300,870],[570,840],[440,1020]];
+let bLast=0;
+function babble(si,t){
+ if(!SV.voice||SV.disc||!audio())return;const now=Date.now();if(now-bLast<350||now-vLast<600)return;bLast=now;
+ const v=VSET[avOfSeat(si)]||VSET[0],f0=(v[0]==="f1"?215:112)*v[1],txt=String(t||"");
+ const reac=/^§r/.test(txt),n=reac?2:Math.max(2,Math.min(9,Math.round(txt.replace(/[^a-zA-ZÀ-ÿ]/g,"").length/3)));
+ const out=AC.createGain();out.gain.value=.75*Math.min(1,SV.vvol==null?1:SV.vvol);out.connect(VG||SG);
+ let tt=AC.currentTime+.03;const up=/[?!]$/.test(txt.trim());
+ for(let i=0;i<n;i++){const last=i===n-1,d=.075+Math.random()*.055,f=f0*(1+(Math.random()-.4)*.28)*(last?(up?1.25:.82):1),[F1,F2]=BVOW[(Math.random()*BVOW.length)|0];
+  const o=AC.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(f,tt);o.frequency.linearRampToValueAtTime(f*(.9+Math.random()*.2),tt+d);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(1,tt+.018);g.gain.exponentialRampToValueAtTime(.0001,tt+d);
+  const b1=AC.createBiquadFilter();b1.type="bandpass";b1.frequency.value=F1;b1.Q.value=4;const b2=AC.createBiquadFilter();b2.type="bandpass";b2.frequency.value=F2;b2.Q.value=5;const g2=AC.createGain();g2.gain.value=.5;
+  o.connect(b1);o.connect(b2);b1.connect(g);b2.connect(g2);g2.connect(g);g.connect(out);o.start(tt);o.stop(tt+d+.02);tt+=d+.025+Math.random()*.03}
+ duck(tt-AC.currentTime);
+}
 function boo(){if(!audio())return;const t=AC.currentTime;for(let k=0;k<5;k++)osc("sawtooth",140+k*12,t+k*.05,.15,.06,.9,SG,600,110)}
 

@@ -5,7 +5,7 @@ const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 let T3=null,T3P=null;
 function t3Skin(){const k=SKV[SV.skin]||SKV.ivwa;return[k[0],k[1],k[2]]}
 /* vue assise (« scène ») : en paysage, la table entière est dessinée en 3D depuis ta chaise */
-const stOn=()=>SV.t3&&SV.stage!==false&&SV.p3!==false&&innerWidth>innerHeight;
+const stOn=()=>SV.t3&&SV.stage===true&&SV.p3!==false&&innerWidth>innerHeight;
 function t3Apply(){
  const felt=$("#felt");if(!felt)return;
  if(!SV.t3){if(T3){T3.dispose();T3=null}T3P=null;felt.classList.remove("t3");document.body.classList.remove("stage");return}
@@ -26,9 +26,25 @@ function p3Apply(){
  /* vue assise : on attend la table, les personnages vivent dans sa scène */
  if(stOn()&&!(T3&&T3.stage))return;
  const host=T3&&T3.stage?T3.share():null;
- P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#game"),$("#tbl"),()=>T3&&T3.stage?T3.rim():null,host)).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
+ P3P=import("/src/three/players3d.ts").then(m=>m.createPlayers3D($("#cam")||$("#game"),$("#tbl"),()=>T3&&T3.stage?T3.rim():null,host)).then(p=>{P3P=null;if(!p||!p3On()){if(p)p.dispose();return}P3=p;document.body.classList.add("p3");requestAnimationFrame(()=>{if(P3){P3.relayout();if(G)render()}})}).catch(e=>{console.warn("joueurs 3D indisponibles",e);P3P=null});
 }
 addEventListener("resize",()=>{const want=p3On();if(!!P3!==want||!want)p3Apply()});
+/* ---------- caméra de table : un léger mouvement vers celui qui joue, sans jamais perdre le jeu de vue ----------
+   La table, les joueurs 3D et leurs étiquettes sont dans #cam ; ta main et les boutons restent fixes. */
+{const g=$("#game");if(g&&!$("#cam")){const c=document.createElement("div");c.id="cam";g.insertBefore(c,g.firstChild);
+ ["#game > .scene","#opB","#ohB","#opA","#ohA","#opC","#ohC"].forEach(q=>{const e=$(q);if(e)c.appendChild(e)})}}
+let camKey="";
+function camFocus(slot,anc){
+ const c=$("#cam");if(!c)return;
+ const k=slot&&anc&&!RM()&&!document.body.classList.contains("stage")?slot+Math.round(anc.x)+Math.round(anc.rim):"";
+ if(k===camKey)return;camKey=k;
+ if(!k){c.style.transform="";return}
+ const W=c.clientWidth,H=c.clientHeight;
+ const tx=Math.max(-W*.06,Math.min(W*.06,(W/2-anc.x)*.14)),ty=Math.max(0,Math.min(H*.05,(H*.42-anc.rim)*.12));
+ c.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(1.06)`;
+}
+/* rotation : la caméra revient au centre avant que les joueurs se replacent */
+addEventListener("resize",()=>{const c=$("#cam");if(c){c.style.transition="none";c.style.transform="";camKey="";void c.offsetWidth;c.style.transition=""}});
 /* qui est assis où, à qui le tour, et les étiquettes (nom, score, dominos) à côté de chaque perso */
 function p3Sync(S){
  if(!P3)return;
@@ -36,6 +52,7 @@ function p3Sync(S){
  P3.seats(sp.map(([k,i])=>{const s=S.seats[i],c=CHARS[seatAv(s)];return{slot:k,seat:i,id:c?c.id:null,color:okCol(s.c)}}));
  const ts=S.phase==="play"?S.turn:null,tk=ts!=null&&S.seats[ts]&&(S.seats[ts].k==="ai"||S.seats[ts].k==="away");
  P3.turn(sp.some(x=>x[1]===ts)?ts:null,!!tk);
+ {const f=sp.find(x=>x[1]===ts);camFocus(f&&S.phase==="play"?f[0]:null,f?P3.anchor(f[0]):null)}
  const gr=$("#game").getBoundingClientRect();
  const dealing=G.dealing&&Date.now()<G.dealing;
  sp.forEach(([k,i])=>{const o=$("#oh"+k),play=S.phase==="play";P3.rack(i,play&&!dealing?S.hands[i].length:0);if(o)o.style.visibility=play||dealing?"hidden":""});

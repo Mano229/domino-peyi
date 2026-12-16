@@ -1296,6 +1296,8 @@ export async function createPlayers3D(
     cam.bottom = -H;
     cam.updateProjectionMatrix();
     const g = game.getBoundingClientRect();
+    const sx = g.width / W || 1;
+    const sy = g.height / H || 1;
     const rq = rimSrc?.();
     staged = !!(rq && rq.length === 4);
     quad =
@@ -1303,7 +1305,8 @@ export async function createPlayers3D(
         ? rq
         : marks.map((m) => {
             const r = m.getBoundingClientRect();
-            return { x: r.left - g.left, y: r.top - g.top };
+            // la caméra de table peut être en train de zoomer : on mesure dans le repère non zoomé
+            return { x: (r.left - g.left) / sx, y: (r.top - g.top) / sy };
           });
   }
   function rimAt(u: number) {
