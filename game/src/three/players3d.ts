@@ -498,7 +498,7 @@ function sculpted(id: string, ready: () => void): SculptGeo | undefined {
 }
 
 /* ---------- persos générés en 3D (Hunyuan) : maillage + texture, chargés à la demande ---------- */
-const HY_IDS = new Set(['dede', 'lucette', 'tijo', 'fanfan', 'rosette', 'tatie']);
+const HY_IDS = new Set(['dede', 'lucette', 'tijo', 'fanfan', 'rosette', 'tatie', 'tipaul', 'simeon', 'sonson']);
 const hyCache = new Map<string, Hy | 'loading' | 'none'>();
 function hyModel(id: string, ready: () => void): Hy | undefined {
   if (!HY_IDS.has(id)) return undefined;

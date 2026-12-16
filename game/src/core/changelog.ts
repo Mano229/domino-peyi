@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.12.1',
+    date: '2026-12-16',
+    items: [
+      'Ti-Paul, Siméon et Sonson passent à leur tour en vraie 3D sculptée',
+    ],
+  },
+  {
     v: '5.12.0',
     date: '2026-12-16',
     items: [
