@@ -430,3 +430,4 @@ body.stage #game .tbl { background: none; box-shadow: none; transform: none; }
 body.stage #felt { background: none !important; box-shadow: none !important; }
 body.stage #felt::after, body.stage #felt::before { display: none; }
 body.stage #game .tbl::before, body.stage #game .tbl::after { display: none; }
+#game .cup { background: none; }

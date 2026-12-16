@@ -1315,9 +1315,15 @@ export async function createPlayers3D(
   function placeShared(h: Shared) {
     const f = h.frame();
     const tw = f.fw + f.rim * 2;
-    const s = Math.min(1.7, tw * 0.1);
+    let s = Math.min(1.7, tw * 0.1);
     const zBack = -f.fh / 2 - f.rim * 0.55;
     h.cam.updateMatrixWorld();
+    // la tête doit rester dans l'écran : on rapetisse jusqu'à ce que le haut du chapeau tienne
+    for (let i = 0; i < 14; i++) {
+      const top = toPx(new Vector3(0, f.rimh + s * 0.3 + s * 1.75, zBack - s * 0.35)).y;
+      if (top >= 6 + (H < 420 ? 0 : 10)) break;
+      s *= 0.93;
+    }
     chars.forEach((c) => {
       const sc = c.slot === 'B' ? s : s * 0.94;
       const x = (seatW[c.slot] - 0.5) * (f.fw + f.rim);

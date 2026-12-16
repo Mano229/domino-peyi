@@ -277,16 +277,18 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     t.anisotropy = 8;
     return t;
   }
-  /** feutre : couleur du tapis choisi, fibres fines, bords plus sombres et usure au centre */
-  function feltTex(col: string) {
-    return noiseCanvas(1024, 1024, (g) => {
+  /** feutre : le tapis choisi en boutique (image pré-rendue de son motif), avec fibres fines,
+   *  bords plus sombres et usure au centre ; sans image, la couleur du tapis */
+  function feltTex(col: string, img?: HTMLImageElement) {
+    return noiseCanvas(1024, 512, (g) => {
       g.fillStyle = col;
-      g.fillRect(0, 0, 1024, 1024);
-      for (let i = 0; i < 26000; i++) {
+      g.fillRect(0, 0, 1024, 512);
+      if (img) g.drawImage(img, 0, 0, 1024, 512);
+      for (let i = 0; i < 16000; i++) {
         const x = Math.random() * 1024;
-        const y = Math.random() * 1024;
+        const y = Math.random() * 512;
         const a = Math.random() * Math.PI;
-        const l = 2 + Math.random() * 5;
+        const l = 2 + Math.random() * 4;
         g.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)';
         g.lineWidth = 0.7;
         g.beginPath();
@@ -294,13 +296,34 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
         g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
         g.stroke();
       }
-      const w = g.createRadialGradient(512, 512, 120, 512, 512, 760);
-      w.addColorStop(0, 'rgba(255,240,210,.10)');
+      g.save();
+      g.scale(1, 0.5);
+      const w = g.createRadialGradient(512, 512, 140, 512, 512, 800);
+      w.addColorStop(0, 'rgba(255,240,210,.08)');
       w.addColorStop(0.55, 'rgba(0,0,0,0)');
-      w.addColorStop(1, 'rgba(0,0,0,.42)');
+      w.addColorStop(1, 'rgba(0,0,0,.4)');
       g.fillStyle = w;
       g.fillRect(0, 0, 1024, 1024);
+      g.restore();
     });
+  }
+  const tapis = new Map<string, HTMLImageElement | null>();
+  /** image du tapis (chargée une fois) ; rappelle buildTable quand elle arrive */
+  function tapisImg(id: string) {
+    if (tapis.has(id)) return tapis.get(id) || undefined;
+    tapis.set(id, null);
+    const im = new Image();
+    im.onload = () => {
+      tapis.set(id, im);
+      if (host.dataset.tapi === id) {
+        feltCol = '';
+        buildTable();
+        dirty = true;
+        kick();
+      }
+    };
+    im.src = 'tapis/' + id + '.jpg';
+    return undefined;
   }
   /** bois verni : veines longues, nœuds, teinte miel */
   function woodTex() {
@@ -350,10 +373,12 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     const fh = FH * K;
     const css = getComputedStyle(document.documentElement);
     feltCol = (css.getPropertyValue('--felt') || css.getPropertyValue('--wouj') || 'firebrick').trim();
+    const tid = host.dataset.tapi || '';
     const felt = new Mesh(
       new PlaneGeometry(fw, fh),
-      new MeshStandardMaterial({ map: feltTex(feltCol), roughness: 0.96 }),
+      new MeshStandardMaterial({ map: feltTex(feltCol, tid ? tapisImg(tid) : undefined), roughness: 0.96 }),
     );
+    feltCol += '|' + tid;
     felt.rotation.x = -Math.PI / 2;
     felt.receiveShadow = true;
     tableG.add(felt);
@@ -390,7 +415,7 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     sh.bottom = -ext;
     sh.updateProjectionMatrix();
   }
-  const TILT_S = (44 * Math.PI) / 180;
+  const TILT_S = (36 * Math.PI) / 180;
   /* vue assise : la table entière en largeur, le bord avant juste au-dessus de ta main,
      et de la place au-dessus du bord du fond pour les personnages */
   function fitStage() {
@@ -407,14 +432,10 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     cam.aspect = sw / sh2;
     cam.fov = 36;
     cam.clearViewOffset();
-    const hw = (W / 2) * K + RIM;
-    const hh = (H / 2) * K + RIM;
-    const pts = [
-      new Vector3(-hw, RIMH, -hh),
-      new Vector3(hw, RIMH, -hh),
-      new Vector3(-hw, RIMH, hh),
-      new Vector3(hw, RIMH, hh),
-    ];
+    // on cadre le tapis (le bois peut déborder sur les côtés) : les dominos restent grands
+    const hw = (W / 2) * K;
+    const hh = (H / 2) * K;
+    const pts = [new Vector3(-hw, 0, -hh), new Vector3(hw, 0, -hh), new Vector3(-hw, 0, hh), new Vector3(hw, 0, hh)];
     let lo = 1;
     let hi = 300;
     for (let it = 0; it < 32; it++) {
@@ -425,7 +446,7 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
       cam.updateMatrixWorld();
       const pr = pts.map((c) => c.clone().project(cam));
       const ys = pr.map((p) => p.y);
-      const ok = pr.every((p) => Math.abs(p.x) <= 1.02) && Math.max(...ys) - Math.min(...ys) <= 1.4;
+      const ok = pr.every((p) => Math.abs(p.x) <= 1.0) && Math.max(...ys) - Math.min(...ys) <= 1.12;
       if (ok) hi = d;
       else lo = d;
     }
@@ -433,9 +454,9 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    // descend l'image : le bord avant de la table vient juste au-dessus de ta main
-    const near = new Vector3(0, RIMH, hh).project(cam).y;
-    const want = -0.74;
+    // le bord avant du tapis juste au-dessus de ta main
+    const near = new Vector3(0, 0, hh).project(cam).y;
+    const want = -0.62;
     cam.setViewOffset(sw, sh2, 0, ((want - near) * sh2) / 2, sw, sh2);
     cam.updateProjectionMatrix();
     camBase.copy(cam.position);
@@ -910,17 +931,18 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
   const ro = new ResizeObserver(() => fit());
   ro.observe(host);
   if (stageEl) ro.observe(stageEl);
-  // le tapis change de couleur dans la boutique : on repeint le feutre
+  // le tapis change dans la boutique : on repeint le feutre
   const mo = stageEl
     ? new MutationObserver(() => {
         const c = (getComputedStyle(document.documentElement).getPropertyValue('--felt') || '').trim();
-        if (c && c !== feltCol) {
+        if (c + '|' + (host.dataset.tapi || '') !== feltCol) {
           buildTable();
           dirty = true;
           kick();
         }
       })
     : null;
+  mo?.observe(host, { attributes: true, attributeFilter: ['data-tapi'] });
   mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
   cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
   fit();

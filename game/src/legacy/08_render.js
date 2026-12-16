@@ -16,7 +16,7 @@ function render(){
  if(S.manche!==G.sweepM){if(G.sweepM!=null)sweepChain();G.sweepM=S.manche}
  if(S.manche!==G.lastManche&&S.phase==="play"){G.lastManche=S.manche;setTimeout(()=>{if(!G||G.S!==S)return;const d=brasse(S);setTimeout(()=>{if(G&&G.S===S)banner(S)},d)},S.manche===1?3100:250)}
  const v=G.view<0?0:G.view;
- $("#felt").style.background=(TABLES.find(t=>t.id===(G.table||SV.table))||TABLES[0]).bg;
+ {const tb=TABLES.find(t=>t.id===(G.table||SV.table))||TABLES[0],f=$("#felt");f.style.background=tb.bg;if(f.dataset.tapi!==tb.id)f.dataset.tapi=tb.id}
  const cov=$("#cover");
  if(G.kind==="hot"&&localHumans().length>1&&S.phase==="play"&&(S.seats[S.turn].k==="me"||S.seats[S.turn].k==="loc")&&G.okKey!==S.gid+":"+S.manche+":"+S.tc&&Date.now()>G.hold){$("#cvName").textContent=S.seats[S.turn].n;cov.hidden=false}else cov.hidden=true;
  const vis=canSeeHand();
