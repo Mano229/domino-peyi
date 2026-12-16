@@ -7,6 +7,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.8.1',
+    date: '2026-12-16',
+    items: ["Gwoup : bouton ✕ et « Fermer » pour fermer la fenêtre sans quitter le groupe ; quitter demande une confirmation"],
+  },
+  {
     v: '5.8.0',
     date: '2026-12-15',
     items: [

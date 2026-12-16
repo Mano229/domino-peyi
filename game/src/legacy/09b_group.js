@@ -37,6 +37,7 @@ function grpIn(m){
  if(!grpOk(m)||GRP.log.some(x=>x.id===m.id))return;m={id:m.id,p:m.p,n:clean(m.n),av:Number.isInteger(m.av)?m.av:0,x:grpClean(m.x),t:Math.min(+m.t,Date.now())};if(!m.x)return;
  GRP.log.push(m);GRP.log=GRP.log.slice(-GRP_MAX);grpSaveLog();
  if(GRP.muted.has(m.p))return grpRender();
+ GRP.open=!!$("#gChat")&&!$("#modal").hidden;
  if(!GRP.open){GRP.unread++;SFX.tick();if(!G)toast(m.n+" : "+m.x.slice(0,60))}
  grpRender();
 }
@@ -101,15 +102,16 @@ function grpOpen(){
  GRP.open=true;GRP.unread=0;grpFab();
  if(!SV.grp){modal(`<span class="sign c ol lil">MON GWOUP</span><p style="text-align:center;margin-top:8px">Un groupe, c'est ta bande : vous voyez qui est connecté, vous vous écrivez, vous vous parlez, et vous vous invitez à une table, même hors partie.</p>
   <input class="fld" id="gName" maxlength="24" placeholder="Nom du groupe (ex. Fanmi Foutou)" aria-label="Nom du groupe"><button class="b3" data-ga="create">Créer un groupe</button>
-  <p class="lab" style="text-align:center;margin:10px 0 0">ou</p><input class="fld" id="gCode" maxlength="6" placeholder="Code du groupe" autocapitalize="characters" style="text-transform:uppercase" aria-label="Code du groupe"><button class="b3 bl" data-ga="join">Rejoindre</button>`);return}
+  <p class="lab" style="text-align:center;margin:10px 0 0">ou</p><input class="fld" id="gCode" maxlength="6" placeholder="Code du groupe" autocapitalize="characters" style="text-transform:uppercase" aria-label="Code du groupe"><button class="b3 bl" data-ga="join">Rejoindre</button><div class="mact"><button class="b3 g sm" data-a="close">Fermer</button></div>`);return}
  const g=SV.grp;
- modal(`<span class="sign c ol lil">${esc((g.n||"MON GWOUP").toUpperCase())}</span>
+ modal(`<button class="gx" data-a="close" aria-label="Fermer (tu restes dans le groupe)">✕</button><span class="sign c ol lil">${esc((g.n||"MON GWOUP").toUpperCase())}</span>
  <div class="gtop"><span class="gcode">${esc(g.c)}</span><button class="b3 bl sm" data-ga="share">Partager le code</button><button class="b3 sm" data-ga="mic" id="gMic"></button></div>
  <div class="gmem" id="gMem"></div>
  <div class="gchat" id="gChat" aria-live="polite"></div>
  <div class="gsend"><input class="fld" id="gTxt" maxlength="${GRP_LEN}" placeholder="Écris au groupe…" aria-label="Message au groupe" enterkeyhint="send"><button class="b3" data-ga="send" aria-label="Envoyer">➤</button></div>
- <div class="mact"><button class="b3 g sm" data-ga="leave">Quitter le groupe</button>${NET&&NET.code?`<button class="b3 sm" data-ga="inv">Inviter à ma table</button>`:`<button class="b3 sm" data-ga="table">Créer une table et inviter</button>`}</div>
- <p class="hint">Les messages restent sur vos téléphones. Touche un membre pour le rendre muet chez toi.</p>`);
+ <div class="mact">${NET&&NET.code?`<button class="b3 sm" data-ga="inv">Inviter à ma table</button>`:`<button class="b3 sm" data-ga="table">Créer une table et inviter</button>`}<button class="b3 bl" data-a="close">Fermer</button></div>
+ <p class="hint">Fermer garde le groupe : tu restes connecté et tu reçois les messages. Les messages restent sur vos téléphones. Touche un membre pour le rendre muet chez toi.</p>
+ <div class="mact"><button class="b3 g sm" data-ga="leave" id="gLeave">Quitter le groupe</button></div>`);
  const t=$("#gTxt");if(t)t.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(grpSend(t.value))t.value=""}};
  grpRender();
 }
@@ -138,7 +140,7 @@ $("#mbox").addEventListener("click",e=>{
  else if(a==="send"){const t=$("#gTxt");if(t&&grpSend(t.value))t.value=""}
  else if(a==="mic")GVC.toggle();
  else if(a==="share"){const g=SV.grp,u=location.origin+location.pathname+"?g="+g.c,txt="Rejoins mon groupe Domino Péyi « "+(g.n||"")+" » avec le code "+g.c+" : "+u;if(navigator.share)navigator.share({title:"Domino Péyi",text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast("Code copié")}catch(e){toast("Code : "+g.c)}}}
- else if(a==="leave"){grpClose();if(SV.grp)lsSet(grpKey(SV.grp.c),"[]");SV.grp=null;save();closeModal();grpFab();toast("Tu as quitté le groupe")}
+ else if(a==="leave"){if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Sûr ? Touche encore pour quitter";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Quitter le groupe"}},4000);return}grpClose();if(SV.grp)lsSet(grpKey(SV.grp.c),"[]");SV.grp=null;save();closeModal();grpFab();toast("Tu as quitté le groupe")}
  else if(a==="inv"){grpInvite();grpRender()}
  else if(a==="table"){closeModal();if(!SV.name){welcome();return}GRP.autoInv=true;hostCreate()}
  else if(a==="joininv"){const c=GRP.inv&&GRP.inv.c;closeModal();if(!c)return;if(G)leaveGame();lsSet("dplast",c+"|"+Date.now());clientJoin(c)}
