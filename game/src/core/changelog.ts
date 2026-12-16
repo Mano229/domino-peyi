@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.12.2',
+    date: '2026-12-16',
+    items: [
+      'Manginette, Papa Lolo et Tonton Gaby passent en 3D sculptée : toute la bande est maintenant en vraie 3D',
+    ],
+  },
+  {
     v: '5.12.1',
     date: '2026-12-16',
     items: [
