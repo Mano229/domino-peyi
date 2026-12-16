@@ -7,6 +7,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.14.0',
+    date: '2026-12-16',
+    items: [
+      'Personnages refaits en 3D haute résolution : plis, traits du visage, tresses et dreadlocks en relief',
+      'Vraies textures sur les côtés de la tête (oreilles, tempes, cheveux) grâce à des vues de trois quarts',
+      'Textures plus fines (2048) et plus nettes',
+    ],
+  },
+  {
     v: '5.13.0',
     date: '2026-12-16',
     items: [

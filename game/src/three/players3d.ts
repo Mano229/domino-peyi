@@ -524,7 +524,7 @@ function hyMaterial(tex: Texture, ao: boolean) {
         `{
           // la texture est projetée de face : sur les flancs elle s'étire, on l'y adoucit
           float side = 1.0 - smoothstep(0.1, 0.5, vFace);
-          vec4 tc = texture2D(map, vMapUv, side * 2.5);
+          vec4 tc = texture2D(map, vMapUv, side * 0.6);
           diffuseColor *= tc;
           float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
           diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, 1.08);
