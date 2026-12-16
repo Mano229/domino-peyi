@@ -7,6 +7,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.11.1',
+    date: '2026-12-16',
+    items: [
+      "Les bras ont du poids : ils prennent de l'élan, dépassent un peu et reviennent, au lieu de glisser d'une pose à l'autre",
+      'Quand un joueur pose, son bras et son buste vont vers l’endroit exact où tombe le domino',
+    ],
+  },
+  {
     v: '5.11.0',
     date: '2026-12-16',
     items: [

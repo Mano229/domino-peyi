@@ -159,7 +159,7 @@ function flyTile(S,v){
  if(da&&da.v>3)lvl2=Math.max(lvl,3);else if(da&&da.v>1.5)lvl2=Math.max(lvl,2);let src=null;if(S.hb===v)src=da?{getBoundingClientRect:()=>({left:da.x,top:da.y,width:1,height:1})}:$(".hand");else{const sp=spots().find(x=>x[1]===S.hb);if(sp)src=$("#op"+sp[0]+" .fr")}
  if(T3){const D=fin?1150:dbl?580:500;let f=null;if(src){const a=src.getBoundingClientRect();f={x:a.left+a.width/2,y:a.top+a.height/2}}
   /* un adversaire en 3D lève le domino, puis il part de sa main */
-  const lead=p3Has(S.hb)?P3.play(S.hb,D,fin||lvl2>=3?3:lvl2):0;
+  const lead=p3Has(S.hb)?P3.play(S.hb,D,fin||lvl2>=3?3:lvl2,T3.screenOf(c)):0;
   const go=()=>{if(!T3)return;if(lead){const h=P3&&P3.handAt(S.hb);if(h)f=h}T3.drop(c,f,D,fin||lvl2>=3);setTimeout(()=>{impact(lvl2,t);T3.nudge(lvl2/3)},D*.78);if(fin)setTimeout(()=>T3&&T3.celebrate(c),D+80)};
   if(lead){T3.hide(c);setTimeout(go,lead)}else go();return true}
  if(!src)return later();const a=src.getBoundingClientRect(),b=t.getBoundingClientRect();if(!a.width||!b.width)return later();

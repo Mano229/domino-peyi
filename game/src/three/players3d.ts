@@ -345,7 +345,8 @@ export interface Players3D {
   /** à qui le tour (les ordis réfléchissent visiblement) */
   turn(seat: number | null, thinking: boolean): void;
   /** lève le domino puis le claque ; renvoie le délai avant que le domino quitte la main (ms) */
-  play(seat: number, dur: number, lvl: number): number;
+  /** pose un domino ; target = point visé à l'écran (le bras va vers lui) */
+  play(seat: number, dur: number, lvl: number, target?: { x: number; y: number } | null): number;
   /** position à l'écran de la main qui tient le domino */
   handAt(seat: number): { x: number; y: number } | null;
   knock(seat: number): void;
@@ -613,6 +614,8 @@ interface Char {
   rackN: number;
   /** prochain geste de réflexion (personnages à vrai squelette) */
   museAt?: number;
+  /** vitesses du ressort de pose */
+  vel?: Partial<Record<keyof Pose, number>>;
 }
 
 function buildChar(
@@ -1477,10 +1480,19 @@ export async function createPlayers3D(
           if (c.R.tile) c.R.tile.visible = false;
         }
       }
-      const k = 1 - Math.exp(-dt * (c.act ? 22 : 8));
+      // ressort amorti : les bras ont du poids, ils dépassent un peu leur cible et reviennent
       const p = c.pose;
+      const vel = (c.vel ??= {});
+      const w = c.act ? 19 : 8;
+      const z = 0.72;
+      const h = Math.min(dt, 0.05) / 2;
       (Object.keys(target) as (keyof Pose)[]).forEach((key) => {
-        p[key] = lerp(p[key], target[key], k);
+        let v = vel[key] ?? 0;
+        for (let i = 0; i < 2; i++) {
+          v += (w * w * (target[key] - p[key]) - 2 * z * w * v) * h;
+          p[key] += v * h;
+        }
+        vel[key] = v;
       });
       // respiration, petit balancement, clignement
       const br = still ? 0 : Math.sin(t / 1100 + c.phase) * 0.012;
@@ -1612,31 +1624,71 @@ export async function createPlayers3D(
       });
       kick();
     },
-    play(seat, dur, lvl) {
+    play(seat, dur, lvl, target) {
       if (reduce()) return 0;
       const LEAD = 360;
       const hard = lvl >= 3 ? 1 : lvl >= 2 ? 0.6 : 0.25;
       const land = LEAD + dur * 0.74;
+      // où tombe le domino par rapport au joueur : le bras va vers lui, le buste suit
+      let lat = 0;
+      let far = 0.4;
+      const ch = charOf(seat);
+      const a = ch ? anchors[ch.slot] : null;
+      if (a && target) {
+        const g = game.getBoundingClientRect();
+        const sx = g.width / W || 1;
+        const tx = (target.x - g.left) / sx;
+        const ty = (target.y - g.top) / sx;
+        lat = Math.max(-1, Math.min(1, (tx - a.x) / (a.size * 2.4)));
+        far = Math.max(0, Math.min(1, (ty - a.rim) / (a.size * 2.2)));
+      }
+      const turn = -lat * 0.32;
+      // vers l'autre épaule, le bras croise devant le buste ; de son côté, il s'ouvre à peine (sinon il se lève)
+      const rz = 0.05 + lat * (lat < 0 ? 0.55 : 0.12);
       const c = run(
         seat,
         [
           [0, {}],
           [LEAD * 0.9, { lean: 0.04, rX: -1.45, rZ: 0.3, rE: -1.9, hX: -0.12 }], // le domino montré devant soi
           [LEAD + 40, { lean: 0.05, rX: -1.5, rZ: 0.28, rE: -1.8, hX: -0.08 }],
-          [land - 80, { lean: 0.08 + hard * 0.03, rX: -1.75 - hard * 0.15, rZ: 0.05, rE: -1.6, hX: 0 }], // élan
+          [
+            land - 80,
+            {
+              lean: 0.08 + hard * 0.03,
+              turnY: turn * 0.6,
+              rX: -1.75 - hard * 0.15,
+              rZ: rz * 0.5,
+              rE: -1.6,
+              hX: 0,
+              hY: turn * 0.5,
+            },
+          ], // élan
           [
             land,
             {
-              lean: 0.22 + hard * 0.06,
-              rX: -1.12,
-              rZ: -0.2,
+              lean: 0.18 + hard * 0.06 + far * 0.1,
+              turnY: turn,
+              rX: -1.1 - far * 0.1,
+              rZ: rz - 0.25,
               rE: -0.1,
-              hX: 0.12 + hard * 0.08,
+              hX: 0.12 + hard * 0.08 + far * 0.08,
+              hY: turn * 0.8,
               mouth: hard > 0.5 ? 0.8 : 0,
             },
-          ], // claque
-          [land + 160 + hard * 120, { lean: 0.18, rX: -1.12, rZ: -0.18, rE: -0.2, hX: 0.05 }],
-          [land + 650, {}],
+          ], // claque, la main là où tombe le domino
+          [
+            land + 160 + hard * 120,
+            {
+              lean: 0.15 + far * 0.08,
+              turnY: turn * 0.8,
+              rX: -1.1 - far * 0.08,
+              rZ: rz - 0.23,
+              rE: -0.2,
+              hX: 0.05,
+              hY: turn * 0.5,
+            },
+          ],
+          [land + 700, {}],
         ],
         { tileUntil: LEAD },
       );
