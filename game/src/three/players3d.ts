@@ -39,6 +39,7 @@ import { joints } from './bodies';
 import { eyeSpots, smileCurve } from './heads';
 import type { V3 } from './sculpt';
 import { MOTIONS, MOTION_FIELDS } from './motions';
+import type { Shared } from './table3d';
 import { Bone, CatmullRomCurve3, Skeleton, SkinnedMesh, Texture, TextureLoader, TubeGeometry } from 'three';
 
 type SculptGeo = Record<string, BufferGeometry & { userData: { mat: Uint8Array } }>;
@@ -337,6 +338,8 @@ export interface Anchor {
   size: number;
 }
 export interface Players3D {
+  /** vit dans la scène de la table (vue assise) */
+  readonly shared: boolean;
   /** qui est assis où (les places sans personnage disparaissent) */
   seats(list: SeatInfo[]): void;
   /** à qui le tour (les ordis réfléchissent visiblement) */
@@ -1209,25 +1212,29 @@ export async function createPlayers3D(
   tbl: HTMLElement,
   /** vue assise : la table 3D donne elle-même ses coins à l'écran */
   rimSrc?: () => { x: number; y: number }[] | null,
+  /** vue assise : les personnages vivent dans la scène de la table (même lumière, mêmes ombres) */
+  host?: Shared | null,
 ): Promise<Players3D | null> {
-  if (!webglOk()) return null;
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-  } catch {
-    return null;
+  if (!host && !webglOk()) return null;
+  let renderer: WebGLRenderer | null = null;
+  let cv: HTMLCanvasElement | null = null;
+  if (!host) {
+    try {
+      renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    } catch {
+      return null;
+    }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setClearColor(0x000000, 0);
+    if (rimSrc) {
+      renderer.toneMapping = ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+    }
+    cv = renderer.domElement;
+    cv.className = 'p3d';
+    cv.setAttribute('aria-hidden', 'true');
+    game.appendChild(cv);
   }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.setClearColor(0x000000, 0);
-  // même rendu « cinéma » que la table, pour que tout le monde soit sous la même lumière
-  if (rimSrc) {
-    renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-  }
-  const cv = renderer.domElement;
-  cv.className = 'p3d';
-  cv.setAttribute('aria-hidden', 'true');
-  game.appendChild(cv);
 
   // repères aux 4 coins de la table, pour connaître sa forme réelle à l'écran (elle est inclinée en CSS)
   const marks = ['0% 0%', '100% 0%', '100% 100%', '0% 100%'].map((p) => {
@@ -1239,15 +1246,27 @@ export async function createPlayers3D(
     return i;
   });
 
-  const scene = new Scene();
+  // à plat : une scène à part, vue de face en pixels ; assis : un groupe dans la scène de la table
+  const own = new Scene();
+  const scene = host ? new Group() : own;
+  if (host) host.scene.add(scene);
   const cam = new OrthographicCamera(0, 1, 0, -1, -5000, 5000);
   cam.position.z = 1000;
-  scene.add(new HemisphereLight(0xfff4e4, 0x7a4a2c, 1.9));
-  const key = new DirectionalLight(0xfff0d8, 2.4);
-  key.position.set(-0.45, 0.55, 1);
-  const rim = new DirectionalLight(0xffc48a, 1.6);
-  rim.position.set(0.8, 0.6, -0.9);
-  scene.add(key, rim);
+  if (!host) {
+    own.add(new HemisphereLight(0xfff4e4, 0x7a4a2c, 1.9));
+    const key = new DirectionalLight(0xfff0d8, 2.4);
+    key.position.set(-0.45, 0.55, 1);
+    const rim = new DirectionalLight(0xffc48a, 1.6);
+    rim.position.set(0.8, 0.6, -0.9);
+    own.add(key, rim);
+  } else {
+    // contre-jour chaud : détache les silhouettes du décor
+    const back = new DirectionalLight(0xffc48a, 1.2);
+    back.position.set(3, 5, -9);
+    const face = new DirectionalLight(0xfff0d8, 0.9);
+    face.position.set(-1, 4, 8);
+    scene.add(back, face);
+  }
   const occM = new MeshBasicMaterial({ colorWrite: false });
   const rackGeo = new RoundedBoxGeometry(0.22, 0.4, 0.08, 2, 0.025);
   const rackMat = new MeshStandardMaterial({ color: new Color(CREAM), roughness: 0.4 });
@@ -1270,7 +1289,7 @@ export async function createPlayers3D(
   function measure() {
     W = Math.max(1, game.clientWidth);
     H = Math.max(1, game.clientHeight);
-    renderer.setSize(W, H, false);
+    renderer?.setSize(W, H, false);
     cam.left = 0;
     cam.right = W;
     cam.top = 0;
@@ -1291,7 +1310,45 @@ export async function createPlayers3D(
     const [a, b] = quad;
     return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) };
   }
+  /* vue assise : chaque perso assis derrière le bord du fond, en unités de la table */
+  const seatW = { B: 0.5, C: 0.1, A: 0.9 } as Record<Slot, number>;
+  function placeShared(h: Shared) {
+    const f = h.frame();
+    const tw = f.fw + f.rim * 2;
+    const s = Math.min(1.7, tw * 0.1);
+    const zBack = -f.fh / 2 - f.rim * 0.55;
+    h.cam.updateMatrixWorld();
+    chars.forEach((c) => {
+      const sc = c.slot === 'B' ? s : s * 0.94;
+      const x = (seatW[c.slot] - 0.5) * (f.fw + f.rim);
+      c.yaw = c.slot === 'A' ? -0.38 : c.slot === 'C' ? 0.38 : 0;
+      // assis : la table coupe le buste sous la poitrine, les avant-bras reposent sur le bord
+      c.root.position.set(x, f.rimh + sc * 0.3, zBack - sc * 0.35);
+      c.root.scale.setScalar(sc);
+      c.root.rotation.set(0.06, c.yaw, 0);
+      c.root.traverse((o) => {
+        if ((o as Mesh).isMesh) o.castShadow = true;
+      });
+      c.rack.position.set(x * 0.9, sc * 0.19, -f.fh / 2 + sc * 0.42);
+      c.rack.scale.setScalar(sc * 0.95);
+      c.rack.rotation.set(-0.05, c.yaw * 0.6, 0);
+      const pr = toPx(new Vector3(x, f.rimh, -f.fh / 2 - f.rim * 0.5));
+      const top = toPx(new Vector3(x, c.root.position.y + sc * 1.65, c.root.position.z));
+      const side = toPx(new Vector3(x + sc, f.rimh, -f.fh / 2 - f.rim * 0.5));
+      anchors[c.slot] = { x: pr.x, rim: pr.y, top: top.y, size: Math.abs(side.x - pr.x) };
+    });
+    h.invalidate();
+  }
+  /** point de la scène → pixels de l'écran de jeu */
+  function toPx(v: Vector3) {
+    if (!host) return { x: v.x, y: -v.y };
+    const r = host.cv.getBoundingClientRect();
+    const g = game.getBoundingClientRect();
+    const p = v.clone().project(host.cam);
+    return { x: r.left - g.left + ((p.x + 1) / 2) * r.width, y: r.top - g.top + ((1 - p.y) / 2) * r.height };
+  }
   function place() {
+    if (host) return placeShared(host);
     if (quad.length < 4) return;
     const tw = quad[1].x - quad[0].x;
     const top = Math.max(4, quad[0].y);
@@ -1436,7 +1493,8 @@ export async function createPlayers3D(
       c.open.scale.y = Math.max(0.001, m);
       if (c.grin) c.grin.visible = m < 0.3;
     });
-    renderer.render(scene, cam);
+    if (host) host.invalidate();
+    else renderer?.render(own, cam);
     if (!reduce() || busy) kick();
   }
 
@@ -1461,7 +1519,8 @@ export async function createPlayers3D(
     const v = new Vector3();
     o.getWorldPosition(v);
     const g = game.getBoundingClientRect();
-    return { x: g.left + v.x, y: g.top - v.y };
+    const p = toPx(v);
+    return { x: g.left + p.x, y: g.top + p.y };
   }
 
   const ro = new ResizeObserver(() => api.relayout());
@@ -1469,6 +1528,7 @@ export async function createPlayers3D(
   window.addEventListener('orientationchange', () => setTimeout(() => api.relayout(), 300));
 
   const api: Players3D = {
+    shared: !!host,
     seats(list) {
       lastList = list;
       const keep = new Set<number>();
@@ -1683,8 +1743,12 @@ export async function createPlayers3D(
       marks.forEach((m) => m.remove());
       rackGeo.dispose();
       rackMat.dispose();
-      renderer.dispose();
-      cv.remove();
+      if (host) {
+        host.scene.remove(scene);
+        host.invalidate();
+      }
+      renderer?.dispose();
+      cv?.remove();
     },
   };
   document.addEventListener('visibilitychange', () => {

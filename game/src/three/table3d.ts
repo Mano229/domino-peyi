@@ -33,6 +33,17 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+/** Vue assise : ce que la table partage avec les personnages pour qu'ils vivent dans la même scène. */
+export interface Shared {
+  scene: Scene;
+  cam: PerspectiveCamera;
+  cv: HTMLCanvasElement;
+  /** redessine à la prochaine image */
+  invalidate(): void;
+  /** tapis (unités), largeur et hauteur du cadre */
+  frame(): { fw: number; fh: number; rim: number; rimh: number };
+}
+
 /** Un domino posé, en pixels du tapis (même repère que la mise en page HTML). */
 export interface Tile3D {
   id: number;
@@ -66,6 +77,8 @@ export interface Table3D {
   /** appelé après chaque recadrage (rotation, taille) */
   onfit: (() => void) | null;
   readonly stage: boolean;
+  /** vue assise : la scène à partager avec les personnages */
+  share(): Shared | null;
   sweep(): void;
   dispose(): void;
 }
@@ -165,6 +178,11 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     bulb.position.set(0, 4.2, -0.6);
     scene.add(bulb);
     sun.intensity = 1.5;
+    // le soleil passe derrière les joueurs : leurs ombres tombent sur la table, vers toi
+    sun.position.set(-2.5, 9, -5);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 30;
   }
   const tableG = new Group();
   scene.add(tableG);
@@ -364,10 +382,12 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
     apron.receiveShadow = true;
     tableG.add(apron);
     const sh = sun.shadow.camera;
-    sh.left = -fw / 2 - RIM - 1;
-    sh.right = fw / 2 + RIM + 1;
-    sh.top = fh / 2 + RIM + 1;
-    sh.bottom = -fh / 2 - RIM - 1;
+    // le cône d'ombre couvre la table et les joueurs assis derrière
+    const ext = Math.max(fw, fh) / 2 + RIM + 3;
+    sh.left = -ext;
+    sh.right = ext;
+    sh.top = ext;
+    sh.bottom = -ext;
     sh.updateProjectionMatrix();
   }
   const TILT_S = (44 * Math.PI) / 180;
@@ -821,6 +841,19 @@ export async function createTable3D(host: HTMLElement, stageEl?: HTMLElement): P
       return !!stageEl;
     },
     rim: rimPts,
+    share() {
+      if (!stageEl) return null;
+      return {
+        scene,
+        cam,
+        cv,
+        invalidate() {
+          dirty = true;
+          kick();
+        },
+        frame: () => ({ fw: W * K, fh: H * K, rim: RIM, rimh: RIMH }),
+      };
+    },
 
     screenOf(id) {
       const p = pieces.get(id);

@@ -7,6 +7,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.10.0',
+    date: '2026-12-16',
+    items: [
+      "Vue assise : les joueurs sont maintenant vraiment à la table, dans la même scène 3D. Mêmes lumières, ombres sur la table, avant-bras posés sur le bord du bois",
+      'Leurs dominos sont debout sur le tapis, devant eux',
+    ],
+  },
+  {
     v: '5.9.0',
     date: '2026-12-16',
     items: [
