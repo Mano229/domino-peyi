@@ -7,6 +7,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.13.0',
+    date: '2026-12-16',
+    items: [
+      'Les adversaires s\'installent dans les coins de la table : bien écartés, à 3 comme à 4',
+      'Finition des personnages 3D : ombres de contact, contours chauds, flancs adoucis',
+      'Gabarits harmonisés : plus de géant ni de tout petit autour de la table',
+    ],
+  },
+  {
     v: '5.12.2',
     date: '2026-12-16',
     items: [

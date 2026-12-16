@@ -236,7 +236,7 @@ export function decodeHy(ab: ArrayBuffer): HyGeo {
   const dv = new DataView(ab);
   if (dv.getUint32(0, true) !== 0x31485044) throw new Error('perso 3D : format inconnu');
   const jl = dv.getUint32(4, true);
-  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, jl))) as { nv: number; ni: number; bones: string[]; joints: HyGeo['joints'] };
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, jl))) as { nv: number; ni: number; bones: string[]; joints: HyGeo['joints']; ao?: number };
   let o = 8 + jl + ((4 - ((8 + jl) % 4)) % 4);
   const nv = h.nv;
   const pos = new Float32Array(ab.slice(o, o + nv * 12));
@@ -259,5 +259,7 @@ export function decodeHy(ab: ArrayBuffer): HyGeo {
   g.setAttribute('skinIndex', new BufferAttribute(si, 4));
   g.setAttribute('skinWeight', new BufferAttribute(sw, 4));
   g.setIndex(new BufferAttribute(idx, 1));
+  // occlusion ambiante précalculée par sommet (creux sous le chapeau, le menton, les bras)
+  if (h.ao && o + nv <= ab.byteLength) g.setAttribute('ao', new BufferAttribute(new Uint8Array(ab.slice(o, o + nv)), 1, true));
   return { geo: g, bones: h.bones, joints: h.joints };
 }

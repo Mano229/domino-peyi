@@ -286,7 +286,7 @@ function buildHy(hy: Hy, K: Kit) {
     B[n] = b;
   }
   rig.updateMatrixWorld(true);
-  const mat = new MeshStandardMaterial({ map: hy.tex, roughness: 0.62 });
+  const mat = hyMaterial(hy.tex, !!hy.geo.getAttribute('ao'));
   K.keep?.(mat);
   const body = new SkinnedMesh(hy.geo, mat);
   rig.add(body);
@@ -495,6 +495,56 @@ function sculpted(id: string, ready: () => void): SculptGeo | undefined {
       .catch(() => sculptCache.set(id, 'none'));
   }
   return undefined;
+}
+
+/* Les modèles générés n'ont pas tous la même tête : on rapproche leur gabarit (hauteur au-dessus des épaules),
+   en douceur et dans des bornes, pour une tablée homogène. */
+function hyFit(id: string | null) {
+  const h = id ? hyCache.get(id) : undefined;
+  if (!h || typeof h === 'string') return 1;
+  const m = h.joints.top[1] - h.joints['sh.L'][1];
+  return m > 0.5 ? Math.min(1.3, Math.max(0.85, Math.pow(3.3 / m, 0.7))) : 1;
+}
+
+/* Finition des persos 3D : ombre de contact (AO), côtés adoucis là où la texture de face s'étire,
+   lumière de contour chaude et légère profondeur de couleur. */
+function hyMaterial(tex: Texture, ao: boolean) {
+  const m = new MeshStandardMaterial({ map: tex, roughness: 0.58 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vFace;\nvarying float vAo;' + (ao ? '\nattribute float ao;' : ''))
+      .replace(
+        '#include <beginnormal_vertex>',
+        '#include <beginnormal_vertex>\nvFace = abs(normalize(objectNormal).z);\nvAo = ' + (ao ? 'ao' : '1.0') + ';',
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vFace;\nvarying float vAo;')
+      .replace(
+        '#include <map_fragment>',
+        `{
+          // la texture est projetée de face : sur les flancs elle s'étire, on l'y adoucit
+          float side = 1.0 - smoothstep(0.1, 0.5, vFace);
+          vec4 tc = texture2D(map, vMapUv, side * 2.5);
+          diffuseColor *= tc;
+          float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, 1.08);
+          float occ = mix(0.5, 1.0, smoothstep(0.0, 0.9, vAo));
+          diffuseColor.rgb *= occ;
+        }`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `{
+          vec3 vd = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+          float fr = pow(1.0 - saturate(dot(normalize(normal), vd)), 3.0);
+          // contour chaud teinté par la matière (effet peau / tissu éclairé par derrière), pas un liseré gris
+          outgoingLight += diffuseColor.rgb * vec3(1.25, 0.95, 0.7) * fr * 0.55 * smoothstep(0.3, 1.0, vAo);
+        }
+        #include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => 'hy' + (ao ? 1 : 0);
+  return m;
 }
 
 /* ---------- persos générés en 3D (Hunyuan) : maillage + texture, chargés à la demande ---------- */
@@ -1317,7 +1367,7 @@ export async function createPlayers3D(
     return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) };
   }
   /* vue assise : chaque perso assis derrière le bord du fond, en unités de la table */
-  const seatW = { B: 0.5, C: 0.1, A: 0.9 } as Record<Slot, number>;
+  const seatW = { B: 0.5, C: -0.04, A: 1.04 } as Record<Slot, number>;
   function placeShared(h: Shared) {
     const f = h.frame();
     const tw = f.fw + f.rim * 2;
@@ -1330,13 +1380,14 @@ export async function createPlayers3D(
       if (top >= 6 + (H < 420 ? 0 : 10)) break;
       s *= 0.93;
     }
+    const three = ![...chars.values()].some((c) => c.slot === 'C');
     chars.forEach((c) => {
       const sc = c.slot === 'B' ? s : s * 0.94;
-      const x = (seatW[c.slot] - 0.5) * (f.fw + f.rim);
-      c.yaw = c.slot === 'A' ? -0.38 : c.slot === 'C' ? 0.38 : 0;
+      const x = ((three && c.slot === 'B' ? seatW.C : seatW[c.slot]) - 0.5) * (f.fw + f.rim);
+      c.yaw = c.slot === 'A' ? -0.38 : c.slot === 'C' || (three && c.slot === 'B') ? 0.38 : 0;
       // assis : la table coupe le buste sous la poitrine, les avant-bras reposent sur le bord
       c.root.position.set(x, f.rimh + sc * 0.3, zBack - sc * 0.35);
-      c.root.scale.setScalar(sc);
+      c.root.scale.setScalar(sc * hyFit(c.id));
       c.root.rotation.set(0.06, c.yaw, 0);
       c.root.traverse((o) => {
         if ((o as Mesh).isMesh) o.castShadow = true;
@@ -1368,16 +1419,23 @@ export async function createPlayers3D(
     const sz = staged
       ? Math.max(14, Math.min(170, (top - 4) / 1.45, tw * 0.13))
       : Math.max(14, Math.min(120, (top - 6) / 2.05, tw * 0.09));
-    const u: Record<Slot, number> = staged ? { B: 0.5, C: 0.1, A: 0.9 } : { B: 0.5, C: 0.15, A: 0.85 };
+    const u: Record<Slot, number> = staged ? { B: 0.5, C: 0.02, A: 0.98 } : { B: 0.5, C: 0.03, A: 0.97 };
+    // à trois, les deux adversaires prennent chacun un coin du fond : bien écartés et symétriques
+    if (![...chars.values()].some((c) => c.slot === 'C')) u.B = u.C;
     let maxS = sz;
     chars.forEach((c) => {
       const p = rimAt(u[c.slot]);
       const s = c.slot === 'B' ? sz : sz * 0.92;
-      maxS = Math.max(maxS, s);
+      // écartés vers les coins, mais toujours entiers à l'écran (et pas sous le bouton menu en haut à droite)
+      const sf = s * hyFit(c.id);
+      p.x = Math.min(Math.max(p.x, sf * 0.85 + 8), W - sf * 0.85 - (p.y - s * 1.75 < 60 ? 60 : 8));
+      // le buste reste derrière la table : pas de corps qui dépasse sur le côté
+      p.x = Math.min(Math.max(p.x, quad[0].x + sf * 0.75), quad[1].x - sf * 0.75);
+      maxS = Math.max(maxS, sf);
       // le bord de la table coupe le buste un peu sous la poitrine
       c.root.position.set(p.x, -(p.y - s * 0.12), 0);
-      c.root.scale.setScalar(s);
-      c.yaw = c.slot === 'A' ? -0.42 : c.slot === 'C' ? 0.42 : 0;
+      c.root.scale.setScalar(sf);
+      c.yaw = c.slot === 'A' ? -0.55 : c.slot === 'C' || u.B < 0.5 ? 0.55 : 0;
       c.root.rotation.set(0.3, c.yaw, 0);
       anchors[c.slot] = { x: p.x, rim: p.y, top: p.y - s * 1.75, size: s };
     });
@@ -1397,10 +1455,12 @@ export async function createPlayers3D(
     }
     const sh = new Shape();
     const [a, b, c2, d] = quad;
-    sh.moveTo(a.x, -a.y);
-    sh.lineTo(b.x, -b.y);
-    sh.lineTo(Math.max(b.x, c2.x), -H - 10);
-    sh.lineTo(Math.min(a.x, d.x), -H - 10);
+    // un peu plus large que le tapis : le bras extérieur des joueurs des coins passe derrière le bord en bois
+    const ex = maxS * 0.45;
+    sh.moveTo(a.x - ex, -a.y);
+    sh.lineTo(b.x + ex, -b.y);
+    sh.lineTo(Math.max(b.x, c2.x) + ex, -H - 10);
+    sh.lineTo(Math.min(a.x, d.x) - ex, -H - 10);
     sh.closePath();
     occ = new Mesh(new ShapeGeometry(sh), occM);
     occ.position.z = occZ;
