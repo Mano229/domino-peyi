@@ -7,6 +7,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    v: '5.12.0',
+    date: '2026-12-16',
+    items: [
+      'Ti-Jo, Fanfan, Rosette et Tatie passent en vraie 3D sculptée, comme Dédé et Lucette',
+    ],
+  },
+  {
     v: '5.11.1',
     date: '2026-12-16',
     items: [
